@@ -1,5 +1,5 @@
-Caso: caso_03_voraz_no_optimo   (código v0.1.0, 2026-11-06T09:17:46, Python 3.14.7)
-Archivo: casos\caso_03_voraz_no_optimo.json
+Caso: caso_03_voraz_no_optimo   (código v0.2.0, 2026-11-23T21:38:56, Python 3.12.10)
+Archivo: casos/caso_03_voraz_no_optimo.json (formato propio)
 
 === Parte 1: aceleración de la cadena (programación dinámica) ===
 n = 3 etapas, presupuesto B = 100, duración normal = 22
@@ -17,13 +17,13 @@ Decisiones (1 = el máximo eligió acelerar la etapa i; fila 0 sin decisión):
   i = 2    0  0  0  0  0  1  1  1  1  1  1
   i = 3    0  0  0  1  1  1  1  1  1  1  1
 Reconstrucción (de la última etapa a la primera):
-  etapa   3: b = 10, DP[i][b] = 14, DP[i-1][b] = 7 -> acelerar (b siguiente = 7)
-  etapa   2: b = 7, DP[i][b] = 7, DP[i-1][b] = 3 -> acelerar (b siguiente = 2)
-  etapa   1: b = 2, DP[i][b] = 3, DP[i-1][b] = 0 -> acelerar (b siguiente = 0)
-Etapas aceleradas: [1, 2, 3]
+  etapa   3 (respuesta): b = 10, DP[i][b] = 14, DP[i-1][b] = 7 -> acelerar (b siguiente = 7)
+  etapa   2 (validacion): b = 7, DP[i][b] = 7, DP[i-1][b] = 3 -> acelerar (b siguiente = 2)
+  etapa   1 (recepcion): b = 2, DP[i][b] = 3, DP[i-1][b] = 0 -> acelerar (b siguiente = 0)
+Etapas aceleradas: ['recepcion', 'validacion', 'respuesta'] (posiciones [1, 2, 3])
 Costo total = 10 <= B = 100; reducción = 14; duración mínima = 8
 Verificación: {'costo_dentro_del_presupuesto': True, 'reduccion_coincide_con_tabla': True, 'd_menor_o_igual_t': True}
-Tiempo (ms): mediana = 0.0064, mínimo = 0.006
+Tiempo (ms): mediana = 0.0075, mínimo = 0.0068
 
 === Parte 2: cobertura de auditoría (voraz) ===
 n = 3 interacciones, r = 6 categorías, d = 4
@@ -34,5 +34,5 @@ Elecciones del voraz:
   paso 3: interacción I2 cubre 1 nuevas ['veracidad']; quedan 0
 Interacciones auditadas: ['I3', 'I1', 'I2'] (3 auditorías)
 Verificación: {'cubre_todas_las_categorias': True}
-Óptimo exacto (fuerza bruta): 2 -> ['I1', 'I2']; razón voraz/óptimo = 1.5; cota H(d) = 2.083333; cumple la cota: True
-Tiempo voraz (ms): mediana = 0.0075, mínimo = 0.0074
+Óptimo exacto (programación dinámica sobre subconjuntos de categorías): 2 -> ['I1', 'I2']; razón voraz/óptimo = 1.5; cota H(d) = 2.083333; cumple la cota: True
+Tiempo voraz (ms): mediana = 0.0074, mínimo = 0.0068

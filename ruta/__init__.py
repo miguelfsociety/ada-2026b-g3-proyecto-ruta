@@ -6,4 +6,4 @@ Solución base:
   con un método exacto de verificación para instancias pequeñas.
 """
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"

@@ -21,8 +21,9 @@ from .modelos import InstanciaAceleracion
 # Límite de seguridad para la tabla (celdas). Por encima se aborta con un
 # mensaje claro en vez de agotar la memoria (el algoritmo es pseudo-polinomial).
 LIMITE_CELDAS = 50_000_000
-# La tabla completa solo se copia a la traza si es pequeña.
-LIMITE_CELDAS_TRAZA = 600
+# La tabla completa solo se copia a la traza si no es muy grande
+# (la del caso del monitor, 21 x 73 = 1533 celdas, se incluye completa).
+LIMITE_CELDAS_TRAZA = 5000
 
 
 class PresupuestoDemasiadoGrande(MemoryError):
@@ -39,10 +40,14 @@ class ResultadoAceleracion:
     presupuesto: int
     presupuesto_efectivo: int
     traza: dict = field(default_factory=dict)
+    # Identificadores de las etapas aceleradas (p. ej. "E02"), si las etapas tienen nombre
+    ids_etapas_aceleradas: list[str] = field(default_factory=list)
 
     def como_dict(self) -> dict:
-        return {
-            "etapas_aceleradas": self.etapas_aceleradas,
+        salida = {"etapas_aceleradas": self.etapas_aceleradas}
+        if self.ids_etapas_aceleradas:
+            salida["etapas_aceleradas_id"] = self.ids_etapas_aceleradas
+        return salida | {
             "costo_total": self.costo,
             "presupuesto": self.presupuesto,
             "reduccion_total": self.reduccion,
@@ -88,7 +93,8 @@ def resolver(inst: InstanciaAceleracion, registrar_traza: bool = False) -> Resul
         b_sig = b - c[i - 1] if acelerar else b
         if registrar_traza:
             pasos.append({
-                "etapa": i, "b": b, "DP[i][b]": actual, "DP[i-1][b]": arriba,
+                "etapa": i, "id": inst.etapas[i - 1].nombre,
+                "b": b, "DP[i][b]": actual, "DP[i-1][b]": arriba,
                 "decision": "acelerar" if acelerar else "no acelerar",
                 "b_siguiente": b_sig,
             })
@@ -104,6 +110,8 @@ def resolver(inst: InstanciaAceleracion, registrar_traza: bool = False) -> Resul
         duracion_normal=inst.duracion_normal,
         duracion_minima=inst.duracion_normal - reduccion,
         presupuesto=B, presupuesto_efectivo=Bef,
+        ids_etapas_aceleradas=([inst.etapas[i - 1].nombre for i in A]
+                               if all(e.nombre for e in inst.etapas) else []),
     )
 
     if registrar_traza:

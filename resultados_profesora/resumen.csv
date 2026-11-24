@@ -1,0 +1,3 @@
+caso,parte,version_codigo,n,B_o_r,resultado,tiempo_mediana_ms,tiempo_min_ms,detalle
+entrada_G3_mochila_20_nodos,aceleracion,0.2.0,20,72,446,0.1297,0.1263,"acelerar ['E02', 'E03', 'E04', 'E06', 'E08', 'E12']; costo 72; reducción 55"
+entrada_G3_mochila_20_nodos,auditoria,0.2.0,20,12,4,0.03,0.0271,"auditar ['E01', 'E16', 'E06', 'E03']; óptimo 4 (programación dinámica sobre subconjuntos de categorías)"

@@ -7,8 +7,12 @@
   y cada una revisa las n interacciones: O(n·r·min(n, r)). Garantía clásica:
   usa a lo sumo H(d) veces el óptimo, con d = máx |S_j| y H(d) <= H_r
   (Johnson, 1974; Chvátal, 1979).
-- `exacta`: óptimo por fuerza bruta (subconjuntos por tamaño creciente), solo
-  para instancias pequeñas; sirve para verificar la garantía del voraz.
+- Dos métodos exactos, exponenciales, que solo sirven para verificar el voraz:
+  - `exacta_por_categorias`: programación dinámica sobre subconjuntos de
+    categorías, Θ(n·2^r) tiempo y Θ(2^r) memoria; se usa si r <= MAX_R_EXACTA.
+  - `exacta`: fuerza bruta sobre subconjuntos de interacciones por tamaño
+    creciente, Θ(n·r·2^n) en el peor caso; se usa si r > MAX_R_EXACTA y
+    n <= MAX_N_EXACTA.
 
 Los conjuntos se representan como máscaras de bits (enteros de Python): el bit
 k vale 1 si la interacción cubre la categoría k.
@@ -22,6 +26,10 @@ from itertools import combinations
 from .modelos import InstanciaAuditoria
 
 MAX_N_EXACTA = 20
+MAX_R_EXACTA = 16
+
+METODO_POR_CATEGORIAS = "programación dinámica sobre subconjuntos de categorías"
+METODO_FUERZA_BRUTA = "fuerza bruta"
 
 
 class AuditoriaInfactible(ValueError):
@@ -137,3 +145,64 @@ def exacta(inst: InstanciaAuditoria, max_n: int = MAX_N_EXACTA) -> list[int] | N
             if union == universo:
                 return list(combo)
     return None  # inalcanzable si la instancia es factible
+
+
+def exacta_por_categorias(inst: InstanciaAuditoria, max_r: int = MAX_R_EXACTA) -> list[int] | None:
+    """Auditoría mínima por programación dinámica sobre subconjuntos de categorías.
+
+    Devuelve los índices (desde 0, en orden creciente) de una auditoría mínima,
+    o None si r > max_r.
+
+    OPT[m] es el menor número de interacciones cuya unión es exactamente la
+    máscara m (infinito si ninguna selección la produce). Con OPT[∅] = 0, se
+    recorren las máscaras en orden creciente y, desde cada estado alcanzado,
+    se prueba agregar cada interacción j, que lleva al estado m | S_j. Como
+    m | S_j >= m, cuando se procesa un estado su valor ya es definitivo. Toda
+    auditoría factible, tomada en cualquier orden, es un camino de ∅ a U, así
+    que OPT[U] es el óptimo. Hay 2^r estados y n transiciones por estado:
+    Θ(n·2^r) tiempo y Θ(2^r) memoria. Con pocas categorías calcula el óptimo
+    para cualquier número de interacciones.
+    """
+    if inst.r > max_r:
+        return None
+    factible, faltan = verificar_factibilidad(inst)
+    if not factible:
+        raise AuditoriaInfactible(f"ninguna interacción cubre las categorías {faltan}")
+    m = _mascaras(inst)
+    universo = (1 << inst.r) - 1
+    infinito = inst.n + 1
+    opt = [infinito] * (universo + 1)
+    previo = [-1] * (universo + 1)       # estado anterior en el camino óptimo
+    agregada = [-1] * (universo + 1)     # interacción que llevó a este estado
+    opt[0] = 0
+    for estado in range(universo + 1):
+        k = opt[estado]
+        if k == infinito:                # estado no alcanzado
+            continue
+        for j, mj in enumerate(m):
+            nuevo = estado | mj
+            if k + 1 < opt[nuevo]:
+                opt[nuevo], previo[nuevo], agregada[nuevo] = k + 1, estado, j
+    seleccion = []
+    estado = universo
+    while estado:
+        seleccion.append(agregada[estado])
+        estado = previo[estado]
+    return sorted(seleccion)
+
+
+def optimo_exacto(inst: InstanciaAuditoria, max_r: int = MAX_R_EXACTA,
+                  max_n: int = MAX_N_EXACTA) -> tuple[list[int] | None, str]:
+    """Elige el método exacto viable para la instancia.
+
+    Devuelve (selección óptima con índices desde 0, método usado), o
+    (None, motivo) si ninguno de los dos métodos es viable. Un límite
+    negativo desactiva el método correspondiente.
+    """
+    if 0 <= max_r and inst.r <= max_r:
+        return exacta_por_categorias(inst, max_r=max_r), METODO_POR_CATEGORIAS
+    if 0 <= max_n and inst.n <= max_n:
+        return exacta(inst, max_n=max_n), METODO_FUERZA_BRUTA
+    motivo_r = "desactivado" if max_r < 0 else f"r = {inst.r} > {max_r}"
+    motivo_n = "desactivado" if max_n < 0 else f"n = {inst.n} > {max_n}"
+    return None, f"omitida (por categorías: {motivo_r}; fuerza bruta: {motivo_n})"

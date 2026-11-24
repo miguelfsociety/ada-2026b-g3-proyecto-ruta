@@ -1,10 +1,29 @@
 """Lectura y validación de casos de prueba en formato JSON.
 
 Este es el ÚNICO módulo que conoce el formato de archivo. Si los casos de la
-profesora llegan en otro formato, basta con adaptar `caso_desde_dict` (o
-agregar un lector nuevo) sin tocar la lógica de los algoritmos.
+docente llegan en otro formato, basta con agregar un lector aquí sin tocar la
+lógica de los algoritmos. `caso_desde_dict` detecta el formato de cada archivo:
 
-Formato aceptado (ver README para ejemplos completos):
+1. Formato de la docente (reconocido por los campos "parametros" y "etapas"),
+   el del caso de prueba entregado por el monitor:
+
+{
+  "parametros": {"numero_etapas": 20, "presupuesto_aceleracion_B": 72,
+                 "numero_categorias_riesgo": 12, ...},
+  "flujo": [ {"origen": "E01", "destino": "E02"}, ... ],
+  "categorias_riesgo": [ {"id": "R01", "categoria": "sesgo", "importancia": 4}, ... ],
+  "etapas": [ {"id": "E01", "duracion_normal": 18, "costo_aceleracion": 7,
+               "reduccion_tiempo_si_acelera": 5,
+               "riesgos_cubiertos_auditoria_completa": ["R01", "R02"],
+               "variaciones_auditoria": [...]}, ... ]
+}
+
+   El flujo debe ser una cadena simple que recorra todas las etapas; las
+   etapas se ordenan según esa cadena. Cada etapa es también una interacción
+   candidata para la auditoría, con la cobertura de su auditoría completa.
+   Los campos de las variantes se leen pero no se usan (quedan en las notas).
+
+2. Formato propio del proyecto (ver README para ejemplos completos):
 
 {
   "id": "caso_01",
@@ -73,15 +92,20 @@ def _leer_aceleracion(datos: dict) -> InstanciaAceleracion:
             (t, c, d), nombre = e, ""
         else:
             raise ErrorDeFormato(f"etapa {i}: use {{'t','c','d'}} o [t, c, d]")
-        t = _numero(t, f"etapa {i}: t")
-        c = _entero(c, f"etapa {i}: c")
-        d = _numero(d, f"etapa {i}: d")
-        if c < 0:
-            raise ErrorDeFormato(f"etapa {i}: el costo c debe ser >= 0")
-        if not (0 <= d <= t):
-            raise ErrorDeFormato(f"etapa {i}: se exige 0 <= d <= t (d={d}, t={t})")
-        etapas.append(Etapa(t=t, c=c, d=d, nombre=nombre))
+        etapas.append(_etapa(t, c, d, nombre, f"etapa {i}"))
     return InstanciaAceleracion(etapas=etapas, presupuesto=B)
+
+
+def _etapa(t: Any, c: Any, d: Any, nombre: str, etiqueta: str) -> Etapa:
+    """Valida las condiciones de la formalización: c entero >= 0 y 0 <= d <= t."""
+    t = _numero(t, f"{etiqueta}: t")
+    c = _entero(c, f"{etiqueta}: c")
+    d = _numero(d, f"{etiqueta}: d")
+    if c < 0:
+        raise ErrorDeFormato(f"{etiqueta}: el costo c debe ser >= 0")
+    if not (0 <= d <= t):
+        raise ErrorDeFormato(f"{etiqueta}: se exige 0 <= d <= t (d={d}, t={t})")
+    return Etapa(t=t, c=c, d=d, nombre=nombre)
 
 
 def _leer_auditoria(datos: dict) -> InstanciaAuditoria:
@@ -130,9 +154,165 @@ def _leer_auditoria(datos: dict) -> InstanciaAuditoria:
                               nombres_interacciones=nombres_int)
 
 
+# ---------------------------------------------------------------- formato docente
+
+def es_formato_docente(datos: Any) -> bool:
+    return isinstance(datos, dict) and "parametros" in datos and "etapas" in datos
+
+
+def _orden_de_la_cadena(ids: list[str], flujo: list) -> list[str]:
+    """Devuelve las etapas en el orden de la cadena que describe el flujo.
+
+    Exige una cadena simple que recorra todas las etapas: cada etapa con a lo
+    sumo un sucesor y un predecesor, una sola etapa inicial y ningún ciclo.
+    """
+    conocidas = set(ids)
+    sucesor: dict[str, str] = {}
+    predecesor: dict[str, str] = {}
+    for k, arista in enumerate(flujo, start=1):
+        if not isinstance(arista, dict) or "origen" not in arista or "destino" not in arista:
+            raise ErrorDeFormato(f"flujo {k}: use {{'origen', 'destino'}}")
+        o, d = str(arista["origen"]), str(arista["destino"])
+        for extremo in (o, d):
+            if extremo not in conocidas:
+                raise ErrorDeFormato(f"flujo {k}: etapa desconocida {extremo!r}")
+        if o == d:
+            raise ErrorDeFormato(f"flujo {k}: la etapa {o} apunta a sí misma")
+        if o in sucesor:
+            raise ErrorDeFormato(
+                f"el flujo no es una cadena: la etapa {o} tiene más de un sucesor "
+                f"({sucesor[o]} y {d}); las etapas en paralelo son una variante no incluida")
+        if d in predecesor:
+            raise ErrorDeFormato(
+                f"el flujo no es una cadena: la etapa {d} tiene más de un predecesor "
+                f"({predecesor[d]} y {o}); las etapas en paralelo son una variante no incluida")
+        sucesor[o], predecesor[d] = d, o
+
+    iniciales = [e for e in ids if e not in predecesor]
+    if len(iniciales) != 1:
+        raise ErrorDeFormato(
+            f"el flujo no es una cadena que recorra todas las etapas: hay {len(iniciales)} "
+            f"etapas sin predecesor {iniciales}")
+    orden = [iniciales[0]]
+    while orden[-1] in sucesor and len(orden) <= len(ids):
+        orden.append(sucesor[orden[-1]])
+    if len(orden) != len(ids):
+        fuera = sorted(conocidas - set(orden))
+        raise ErrorDeFormato(f"el flujo no es una cadena que recorra todas las etapas: "
+                             f"quedan por fuera {fuera}")
+    return orden
+
+
+def _caso_docente(datos: dict, origen: str) -> Caso:
+    params = datos["parametros"]
+    if not isinstance(params, dict):
+        raise ErrorDeFormato("'parametros' debe ser un objeto JSON")
+    if "presupuesto_aceleracion_B" not in params:
+        raise ErrorDeFormato("'parametros' debe tener 'presupuesto_aceleracion_B'")
+    B = _entero(params["presupuesto_aceleracion_B"], "parametros.presupuesto_aceleracion_B")
+    if B < 0:
+        raise ErrorDeFormato(f"el presupuesto debe ser >= 0, se recibió {B}")
+
+    etapas_json = _lista(datos["etapas"], "etapas")
+    if not etapas_json:
+        raise ErrorDeFormato("'etapas' está vacía")
+    por_id: dict[str, dict] = {}
+    for k, e in enumerate(etapas_json, start=1):
+        if not isinstance(e, dict) or "id" not in e:
+            raise ErrorDeFormato(f"etapa {k}: debe ser un objeto con 'id'")
+        eid = str(e["id"])
+        if eid in por_id:
+            raise ErrorDeFormato(f"etapa {k}: id repetido {eid!r}")
+        por_id[eid] = e
+    ids = list(por_id)
+
+    if "numero_etapas" in params:
+        n_decl = _entero(params["numero_etapas"], "parametros.numero_etapas")
+        if n_decl != len(ids):
+            raise ErrorDeFormato(f"parametros.numero_etapas = {n_decl}, pero hay {len(ids)} etapas")
+
+    flujo = _lista(datos.get("flujo", []), "flujo")
+    if not flujo and len(ids) > 1:
+        raise ErrorDeFormato("falta 'flujo': no se puede saber el orden de la cadena")
+    orden = _orden_de_la_cadena(ids, flujo)
+
+    notas = [f"formato docente: etapas ordenadas según el flujo {' -> '.join(orden)}"]
+    if orden != ids:
+        notas.append("el archivo lista las etapas en otro orden; se usa el orden del flujo")
+
+    etapas = []
+    for eid in orden:
+        e = por_id[eid]
+        for campo in ("duracion_normal", "costo_aceleracion", "reduccion_tiempo_si_acelera"):
+            if campo not in e:
+                raise ErrorDeFormato(f"etapa {eid}: falta '{campo}'")
+        etapas.append(_etapa(e["duracion_normal"], e["costo_aceleracion"],
+                             e["reduccion_tiempo_si_acelera"], eid, f"etapa {eid}"))
+    acel = InstanciaAceleracion(etapas=etapas, presupuesto=B)
+
+    aud = None
+    if "categorias_riesgo" in datos:
+        cats_json = _lista(datos["categorias_riesgo"], "categorias_riesgo")
+        nombres = []
+        for k, cat in enumerate(cats_json, start=1):
+            if not isinstance(cat, dict) or "id" not in cat:
+                raise ErrorDeFormato(f"categoría de riesgo {k}: debe ser un objeto con 'id'")
+            nombres.append(str(cat["id"]))
+        if len(set(nombres)) != len(nombres):
+            raise ErrorDeFormato("hay ids de categorías de riesgo repetidos")
+        if "numero_categorias_riesgo" in params:
+            r_decl = _entero(params["numero_categorias_riesgo"], "parametros.numero_categorias_riesgo")
+            if r_decl != len(nombres):
+                raise ErrorDeFormato(f"parametros.numero_categorias_riesgo = {r_decl}, "
+                                     f"pero hay {len(nombres)} categorías")
+        indice = {nombre: k for k, nombre in enumerate(nombres)}
+        conjuntos = []
+        parcial_no_contenida = []
+        for eid in orden:
+            e = por_id[eid]
+            cubre = _lista(e.get("riesgos_cubiertos_auditoria_completa", []),
+                           f"etapa {eid}: riesgos_cubiertos_auditoria_completa")
+            for x in cubre:
+                if str(x) not in indice:
+                    raise ErrorDeFormato(f"etapa {eid}: categoría de riesgo desconocida {x!r}")
+            completa = {str(x) for x in cubre}
+            for v in e.get("variaciones_auditoria", []) or []:
+                if isinstance(v, dict) and not {str(x) for x in v.get("riesgos_cubiertos", [])} <= completa:
+                    parcial_no_contenida.append(f"{eid}/{v.get('id')}")
+            conjuntos.append(frozenset(indice[x] for x in completa))
+        aud = InstanciaAuditoria(categorias=nombres, interacciones=conjuntos,
+                                 nombres_interacciones=list(orden))
+        notas.append("auditoría: cada etapa es una interacción candidata con la cobertura de "
+                     "'riesgos_cubiertos_auditoria_completa'; para minimizar el número de "
+                     "auditorías la completa domina a las demás variaciones")
+        if parcial_no_contenida:
+            notas.append("AVISO: estas variaciones cubren riesgos que la auditoría completa no "
+                         f"cubre: {parcial_no_contenida}")
+
+    no_usados = []
+    if "presupuesto_conjunto_aceleracion_y_auditoria" in params:
+        no_usados.append("parametros.presupuesto_conjunto_aceleracion_y_auditoria = "
+                         f"{params['presupuesto_conjunto_aceleracion_y_auditoria']}")
+    if any(isinstance(c, dict) and "importancia" in c for c in datos.get("categorias_riesgo", []) or []):
+        no_usados.append("categorias_riesgo[].importancia")
+    if any("variaciones_auditoria" in e for e in por_id.values()):
+        no_usados.append("etapas[].variaciones_auditoria (costos de auditoría parcial y completa)")
+    if no_usados:
+        notas.append("campos no usados en esta versión (corresponden a las variantes): "
+                     + "; ".join(no_usados))
+
+    caso_id = str(datos.get("id") or Path(origen).stem or "caso")
+    return Caso(id=caso_id, aceleracion=acel, auditoria=aud, origen=origen,
+                formato="docente", notas=notas)
+
+
+# ---------------------------------------------------------------- entrada común
+
 def caso_desde_dict(datos: dict, origen: str = "") -> Caso:
     if not isinstance(datos, dict):
         raise ErrorDeFormato("el caso debe ser un objeto JSON")
+    if es_formato_docente(datos):
+        return _caso_docente(datos, origen)
     if "aceleracion" not in datos and "auditoria" not in datos:
         raise ErrorDeFormato("el caso no tiene 'aceleracion' ni 'auditoria'")
     caso_id = str(datos.get("id") or Path(origen).stem or "caso")
@@ -150,7 +330,8 @@ def cargar_caso(ruta: str | Path) -> Caso:
         raise ErrorDeFormato(f"el archivo no está en UTF-8: {e}") from e
     except json.JSONDecodeError as e:
         raise ErrorDeFormato(f"JSON inválido: {e}") from e
-    return caso_desde_dict(datos, origen=str(ruta))
+    # Ruta con "/" en cualquier sistema operativo, para que las evidencias coincidan
+    return caso_desde_dict(datos, origen=ruta.as_posix())
 
 
 def listar_casos(rutas: list[str | Path]) -> list[Path]:

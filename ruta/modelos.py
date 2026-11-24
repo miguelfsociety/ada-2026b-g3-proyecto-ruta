@@ -77,3 +77,5 @@ class Caso:
     aceleracion: InstanciaAceleracion | None
     auditoria: InstanciaAuditoria | None
     origen: str = ""
+    formato: str = "propio"               # "propio" o "docente"
+    notas: list[str] = field(default_factory=list)  # observaciones de la lectura

@@ -1,8 +1,10 @@
 """Pruebas de la solución base. Ejecutar con:  python -m pytest -q"""
 
+import copy
 import json
 import random
 from itertools import combinations
+from pathlib import Path
 
 import pytest
 
@@ -96,6 +98,33 @@ def test_voraz_cubre_y_respeta_cota(semilla):
     assert len(opt) <= res.tamano <= auditoria.armonico(inst.d) * len(opt) + 1e-9
 
 
+@pytest.mark.parametrize("semilla", range(40))
+def test_exacta_por_categorias_igual_a_fuerza_bruta(semilla):
+    rng = random.Random(1000 + semilla)
+    caso = caso_desde_dict(generar_caso("t", 1, 1, n_inter=rng.randint(1, 12), r=rng.randint(0, 12),
+                                        semilla=semilla, p=rng.choice([0.15, 0.3, 0.5])))
+    inst = caso.auditoria
+    por_categorias = auditoria.exacta_por_categorias(inst)
+    fuerza_bruta = auditoria.exacta(inst)
+    assert auditoria.cubre_todo(inst, por_categorias)
+    assert len(por_categorias) == len(fuerza_bruta)
+    assert len(set(por_categorias)) == len(por_categorias)  # sin interacciones repetidas
+
+
+def test_exacta_por_categorias_limite():
+    inst = _inst_aud(17, [set(range(9)), set(range(9, 17))])
+    assert auditoria.exacta_por_categorias(inst, max_r=16) is None
+    # con r > 16 y n <= 20 se usa la fuerza bruta
+    seleccion, metodo = auditoria.optimo_exacto(inst, max_r=16, max_n=20)
+    assert metodo == auditoria.METODO_FUERZA_BRUTA and len(seleccion) == 2
+    # con los dos métodos fuera de su límite, la verificación se omite
+    seleccion, motivo = auditoria.optimo_exacto(inst, max_r=16, max_n=1)
+    assert seleccion is None and motivo.startswith("omitida")
+    # con r pequeño se usa la programación dinámica sobre categorías
+    _, metodo = auditoria.optimo_exacto(_inst_aud(2, [{0}, {1}]))
+    assert metodo == auditoria.METODO_POR_CATEGORIAS
+
+
 # ------------------------------------------------------------ Lectura de casos
 
 def test_formatos_equivalentes():
@@ -139,6 +168,85 @@ def test_archivo_con_bom_y_no_utf8(tmp_path):
     latin1.write_bytes('{"id": "año", "auditoria": {"categorias": 1, "interacciones": [[1]]}}'.encode("latin-1"))
     with pytest.raises(ErrorDeFormato):
         cargar_caso(latin1)
+
+
+# ------------------------------------------------------------ Formato de la docente
+
+CASO_MONITOR = Path(__file__).resolve().parent.parent / "casos_profesora" / "entrada_G3_mochila_20_nodos.json"
+
+
+def test_caso_del_monitor():
+    caso = cargar_caso(CASO_MONITOR)
+    assert caso.formato == "docente"
+    acel, aud = caso.aceleracion, caso.auditoria
+    assert acel.n == 20 and acel.presupuesto == 72 and acel.duracion_normal == 501
+    assert [e.nombre for e in acel.etapas] == [f"E{k:02d}" for k in range(1, 21)]
+
+    # Parte 1: reducción 55 (óptimo confirmado aparte enumerando los 2^20 subconjuntos)
+    res = aceleracion.resolver(acel, registrar_traza=True)
+    assert res.reduccion == 55 and res.costo == 72 and res.duracion_minima == 446
+    assert res.ids_etapas_aceleradas == ["E02", "E03", "E04", "E06", "E08", "E12"]
+    assert all(res.traza["verificacion"].values())
+
+    # Parte 2: el voraz elige E01, E16, E06, E03 y el óptimo exacto también usa 4
+    assert aud.n == 20 and aud.r == 12 and aud.d == 4
+    voraz = auditoria.voraz(aud)
+    assert voraz.seleccion == ["E01", "E16", "E06", "E03"]
+    opt = auditoria.exacta_por_categorias(aud)
+    assert auditoria.cubre_todo(aud, opt) and len(opt) == 4
+
+    # Los campos de las variantes quedan registrados como no usados
+    assert any("no usados" in nota for nota in caso.notas)
+
+
+def _docente_minimo():
+    return {
+        "parametros": {"numero_etapas": 3, "presupuesto_aceleracion_B": 4, "numero_categorias_riesgo": 2},
+        "flujo": [{"origen": "A", "destino": "B"}, {"origen": "B", "destino": "C"}],
+        "categorias_riesgo": [{"id": "R1"}, {"id": "R2"}],
+        "etapas": [
+            {"id": "A", "duracion_normal": 5, "costo_aceleracion": 2, "reduccion_tiempo_si_acelera": 3,
+             "riesgos_cubiertos_auditoria_completa": ["R1"]},
+            {"id": "B", "duracion_normal": 4, "costo_aceleracion": 3, "reduccion_tiempo_si_acelera": 1,
+             "riesgos_cubiertos_auditoria_completa": ["R2"]},
+            {"id": "C", "duracion_normal": 6, "costo_aceleracion": 2, "reduccion_tiempo_si_acelera": 4,
+             "riesgos_cubiertos_auditoria_completa": ["R1", "R2"]},
+        ],
+    }
+
+
+def test_docente_reordena_la_cadena():
+    datos = _docente_minimo()
+    datos["etapas"].reverse()  # el archivo las lista C, B, A
+    caso = caso_desde_dict(datos)
+    assert [e.nombre for e in caso.aceleracion.etapas] == ["A", "B", "C"]
+    assert caso.auditoria.nombres_interacciones == ["A", "B", "C"]
+    assert any("otro orden" in nota for nota in caso.notas)
+    res = aceleracion.resolver(caso.aceleracion)
+    assert res.ids_etapas_aceleradas == ["A", "C"] and res.reduccion == 7
+
+
+def _con_flujo(aristas):
+    datos = _docente_minimo()
+    datos["flujo"] = [{"origen": o, "destino": d} for o, d in aristas]
+    return datos
+
+
+def _con_conteo_erroneo():
+    datos = _docente_minimo()
+    datos["parametros"]["numero_etapas"] = 4
+    return datos
+
+
+@pytest.mark.parametrize("datos", [
+    _con_flujo([("A", "B"), ("A", "C")]),     # bifurcación: etapas en paralelo
+    _con_flujo([("A", "B")]),                 # la etapa C queda por fuera de la cadena
+    _con_flujo([("A", "B"), ("B", "X")]),     # etapa desconocida
+    _con_conteo_erroneo(),                    # numero_etapas no coincide
+])
+def test_docente_errores(datos):
+    with pytest.raises(ErrorDeFormato):
+        caso_desde_dict(copy.deepcopy(datos))
 
 
 # ------------------------------------------------------------ Ejecución por línea de comandos

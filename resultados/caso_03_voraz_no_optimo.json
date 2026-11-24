@@ -1,9 +1,11 @@
 {
   "caso": "caso_03_voraz_no_optimo",
-  "archivo": "casos\\caso_03_voraz_no_optimo.json",
-  "version_codigo": "0.1.0",
-  "fecha": "2026-11-06T09:17:46",
-  "python": "3.14.7",
+  "archivo": "casos/caso_03_voraz_no_optimo.json",
+  "formato": "propio",
+  "notas_lectura": [],
+  "version_codigo": "0.2.0",
+  "fecha": "2026-11-23T21:38:56",
+  "python": "3.12.10",
   "plataforma": "Windows-11-10.0.26300-SP0",
   "repeticiones": 5,
   "aceleracion": {
@@ -13,14 +15,14 @@
       "duracion_normal": 22
     },
     "tiempo_ms": {
-      "mediana": 0.0064,
-      "minimo": 0.006,
+      "mediana": 0.0075,
+      "minimo": 0.0068,
       "mediciones": [
-        0.0201,
-        0.0077,
-        0.0064,
-        0.0061,
-        0.006
+        0.0293,
+        0.011,
+        0.0075,
+        0.0068,
+        0.0072
       ]
     },
     "resultado": {
@@ -28,6 +30,11 @@
         1,
         2,
         3
+      ],
+      "etapas_aceleradas_id": [
+        "recepcion",
+        "validacion",
+        "respuesta"
       ],
       "costo_total": 10,
       "presupuesto": 100,
@@ -46,6 +53,7 @@
       "decisiones_reconstruccion": [
         {
           "etapa": 3,
+          "id": "respuesta",
           "b": 10,
           "DP[i][b]": 14,
           "DP[i-1][b]": 7,
@@ -54,6 +62,7 @@
         },
         {
           "etapa": 2,
+          "id": "validacion",
           "b": 7,
           "DP[i][b]": 7,
           "DP[i-1][b]": 3,
@@ -62,6 +71,7 @@
         },
         {
           "etapa": 1,
+          "id": "recepcion",
           "b": 2,
           "DP[i][b]": 3,
           "DP[i-1][b]": 0,
@@ -179,14 +189,14 @@
     },
     "factible": true,
     "tiempo_ms": {
-      "mediana": 0.0075,
-      "minimo": 0.0074,
+      "mediana": 0.0074,
+      "minimo": 0.0068,
       "mediciones": [
-        0.0142,
-        0.0082,
-        0.0075,
-        0.0075,
-        0.0074
+        0.012,
+        0.0076,
+        0.0074,
+        0.0069,
+        0.0068
       ]
     },
     "resultado": {
@@ -238,6 +248,7 @@
       }
     },
     "verificacion_exacta": {
+      "metodo": "programación dinámica sobre subconjuntos de categorías",
       "optimo": 2,
       "seleccion_optima": [
         "I1",
@@ -245,7 +256,7 @@
       ],
       "razon_voraz_sobre_optimo": 1.5,
       "cumple_cota_H_d": true,
-      "tiempo_ms": 0.0096
+      "tiempo_ms": 0.0121
     }
   }
 }

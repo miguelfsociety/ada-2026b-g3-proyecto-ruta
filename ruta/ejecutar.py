@@ -61,7 +61,8 @@ def _parte_aceleracion(caso: Caso, repeticiones: int) -> dict:
     return salida
 
 
-def _parte_auditoria(caso: Caso, repeticiones: int, max_n_exacta: int) -> dict:
+def _parte_auditoria(caso: Caso, repeticiones: int, max_n_exacta: int,
+                     max_r_exacta: int = auditoria.MAX_R_EXACTA) -> dict:
     inst = caso.auditoria
     salida = {"instancia": {"n": inst.n, "r": inst.r, "d": inst.d}}
     factible, faltan = auditoria.verificar_factibilidad(inst)
@@ -74,12 +75,13 @@ def _parte_auditoria(caso: Caso, repeticiones: int, max_n_exacta: int) -> dict:
     salida["resultado"] = res.como_dict()
     salida["traza"] = res.traza
 
-    if max_n_exacta >= 0 and inst.n <= max_n_exacta:
-        inicio = time.perf_counter()
-        opt = auditoria.exacta(inst, max_n=max_n_exacta)
-        t_exacta = (time.perf_counter() - inicio) * 1000.0
+    inicio = time.perf_counter()
+    opt, metodo = auditoria.optimo_exacto(inst, max_r=max_r_exacta, max_n=max_n_exacta)
+    t_exacta = (time.perf_counter() - inicio) * 1000.0
+    if opt is not None:
         k_opt = len(opt)
         salida["verificacion_exacta"] = {
+            "metodo": metodo,
             "optimo": k_opt,
             "seleccion_optima": [inst.nombres_interacciones[j] for j in opt],
             "razon_voraz_sobre_optimo": round(res.tamano / k_opt, 6) if k_opt else 1.0,
@@ -87,14 +89,17 @@ def _parte_auditoria(caso: Caso, repeticiones: int, max_n_exacta: int) -> dict:
             "tiempo_ms": round(t_exacta, 6),
         }
     else:
-        salida["verificacion_exacta"] = f"omitida (n = {inst.n} > {max_n_exacta})"
+        salida["verificacion_exacta"] = metodo
     return salida
 
 
-def ejecutar_caso(caso: Caso, repeticiones: int, max_n_exacta: int) -> dict:
+def ejecutar_caso(caso: Caso, repeticiones: int, max_n_exacta: int,
+                  max_r_exacta: int = auditoria.MAX_R_EXACTA) -> dict:
     salida: dict = {
         "caso": caso.id,
         "archivo": caso.origen,
+        "formato": caso.formato,
+        "notas_lectura": caso.notas,
         "version_codigo": __version__,
         "fecha": datetime.now().isoformat(timespec="seconds"),
         "python": platform.python_version(),
@@ -104,7 +109,7 @@ def ejecutar_caso(caso: Caso, repeticiones: int, max_n_exacta: int) -> dict:
     if caso.aceleracion is not None:
         salida["aceleracion"] = _parte_aceleracion(caso, repeticiones)
     if caso.auditoria is not None:
-        salida["auditoria"] = _parte_auditoria(caso, repeticiones, max_n_exacta)
+        salida["auditoria"] = _parte_auditoria(caso, repeticiones, max_n_exacta, max_r_exacta)
     return salida
 
 
@@ -122,7 +127,11 @@ def _tabla_texto(tabla: list[list], encabezado: str) -> list[str]:
 
 def traza_legible(r: dict) -> str:
     L = [f"Caso: {r['caso']}   (código v{r['version_codigo']}, {r['fecha']}, Python {r['python']})",
-         f"Archivo: {r['archivo']}", ""]
+         f"Archivo: {r['archivo']} (formato {r.get('formato', 'propio')})"]
+    if r.get("notas_lectura"):
+        L.append("Notas de lectura:")
+        L += [f"  - {nota}" for nota in r["notas_lectura"]]
+    L.append("")
 
     if "aceleracion" in r:
         a = r["aceleracion"]
@@ -145,9 +154,14 @@ def traza_legible(r: dict) -> str:
                 L.append(f"Tabla DP: {tr['tabla_DP']}")
             L.append("Reconstrucción (de la última etapa a la primera):")
             for p in tr["decisiones_reconstruccion"]:
-                L.append(f"  etapa {p['etapa']:>3}: b = {p['b']}, DP[i][b] = {p['DP[i][b]']}, "
+                etiqueta = f"{p['etapa']:>3}" + (f" ({p['id']})" if p.get("id") else "")
+                L.append(f"  etapa {etiqueta}: b = {p['b']}, DP[i][b] = {p['DP[i][b]']}, "
                          f"DP[i-1][b] = {p['DP[i-1][b]']} -> {p['decision']} (b siguiente = {p['b_siguiente']})")
-            L.append(f"Etapas aceleradas: {res['etapas_aceleradas']}")
+            if "etapas_aceleradas_id" in res:
+                L.append(f"Etapas aceleradas: {res['etapas_aceleradas_id']} "
+                         f"(posiciones {res['etapas_aceleradas']})")
+            else:
+                L.append(f"Etapas aceleradas: {res['etapas_aceleradas']}")
             L.append(f"Costo total = {res['costo_total']} <= B = {res['presupuesto']}; "
                      f"reducción = {res['reduccion_total']}; duración mínima = {res['duracion_minima']}")
             L.append(f"Verificación: {tr['verificacion']}")
@@ -173,7 +187,7 @@ def traza_legible(r: dict) -> str:
             L.append(f"Verificación: {tr['verificacion']}")
             ve = a["verificacion_exacta"]
             if isinstance(ve, dict):
-                L.append(f"Óptimo exacto (fuerza bruta): {ve['optimo']} -> {ve['seleccion_optima']}; "
+                L.append(f"Óptimo exacto ({ve['metodo']}): {ve['optimo']} -> {ve['seleccion_optima']}; "
                          f"razón voraz/óptimo = {ve['razon_voraz_sobre_optimo']}; "
                          f"cota H(d) = {res['cota_H_d']}; cumple la cota: {ve['cumple_cota_H_d']}")
             else:
@@ -195,7 +209,8 @@ def _fila_resumen(r: dict, parte: str) -> dict:
         else:
             res = a["resultado"]
             fila.update(resultado=res["duracion_minima"],
-                        detalle=f"acelerar {res['etapas_aceleradas']}; costo {res['costo_total']}; "
+                        detalle=f"acelerar {res.get('etapas_aceleradas_id', res['etapas_aceleradas'])}; "
+                                f"costo {res['costo_total']}; "
                                 f"reducción {res['reduccion_total']}")
     else:
         fila.update(n=a["instancia"]["n"], B_o_r=a["instancia"]["r"])
@@ -204,7 +219,7 @@ def _fila_resumen(r: dict, parte: str) -> dict:
         else:
             res = a["resultado"]
             ve = a["verificacion_exacta"]
-            extra = f"; óptimo {ve['optimo']}" if isinstance(ve, dict) else ""
+            extra = f"; óptimo {ve['optimo']} ({ve['metodo']})" if isinstance(ve, dict) else f"; {ve}"
             fila.update(resultado=res["numero_de_auditorias"],
                         detalle=f"auditar {res['interacciones_auditadas']}{extra}")
     t = a.get("tiempo_ms")
@@ -238,8 +253,12 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--salida", default="resultados", help="carpeta para las evidencias")
     p.add_argument("--repeticiones", type=_entero_positivo, default=5,
                    help="repeticiones para medir el tiempo (>= 1)")
+    p.add_argument("--max-r-exacta", type=int, default=auditoria.MAX_R_EXACTA,
+                   help="r máximo para el óptimo exacto de auditoría por programación dinámica "
+                        "sobre subconjuntos de categorías (-1 para desactivar)")
     p.add_argument("--max-n-exacta", type=int, default=auditoria.MAX_N_EXACTA,
-                   help="n máximo para calcular el óptimo exacto de auditoría (-1 para desactivar)")
+                   help="n máximo para el óptimo exacto de auditoría por fuerza bruta, que se usa "
+                        "si r supera el límite anterior (-1 para desactivar)")
     args = p.parse_args(argv)
 
     archivos = listar_casos(args.rutas)
@@ -267,7 +286,7 @@ def main(argv: list[str] | None = None) -> int:
         if nombre != caso.id:
             print(f"[AVISO] {archivo}: el caso '{caso.id}' se guarda como '{nombre}' "
                   "(id repetido o con caracteres no válidos en un nombre de archivo)", file=sys.stderr)
-        r = ejecutar_caso(caso, args.repeticiones, args.max_n_exacta)
+        r = ejecutar_caso(caso, args.repeticiones, args.max_n_exacta, args.max_r_exacta)
         (salida / f"{nombre}.json").write_text(json.dumps(r, ensure_ascii=False, indent=2), encoding="utf-8")
         (salida / f"{nombre}_traza.txt").write_text(traza_legible(r), encoding="utf-8")
         for parte in ("aceleracion", "auditoria"):
