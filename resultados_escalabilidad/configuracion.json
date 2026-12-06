@@ -1,0 +1,159 @@
+{
+  "fecha": "2026-12-06T01:02:14-05:00",
+  "python": "3.12.10",
+  "matplotlib": "3.11.2",
+  "plataforma": "Windows-11-10.0.26300-SP0",
+  "semilla_base": 20261206,
+  "repeticiones": 5,
+  "reloj": "time.perf_counter",
+  "calentamiento_por_instancia": 1,
+  "memoria": "pico tracemalloc medido en llamada separada",
+  "tamanos": {
+    "mochila_n": [
+      16,
+      32,
+      48,
+      64,
+      80
+    ],
+    "mochila_B": [
+      20,
+      40,
+      80,
+      160,
+      320
+    ],
+    "auditoria_voraz_n": [
+      16,
+      32,
+      48,
+      64,
+      80
+    ],
+    "auditoria_voraz_r": [
+      4,
+      6,
+      8,
+      10,
+      12
+    ],
+    "auditoria_exacta_n": [
+      16,
+      32,
+      48,
+      64,
+      80
+    ],
+    "auditoria_exacta_r": [
+      4,
+      6,
+      8,
+      10,
+      12
+    ],
+    "variante_1_n": [
+      16,
+      32,
+      48,
+      64,
+      80
+    ],
+    "variante_2_n": [
+      8,
+      12,
+      16,
+      20,
+      24
+    ],
+    "variante_2_r": [
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "variante_2_B": [
+      12,
+      24,
+      36,
+      48,
+      60
+    ],
+    "variante_3_n": [
+      6,
+      8,
+      10,
+      12,
+      14
+    ],
+    "variante_3_densidad": [
+      0.25,
+      0.4,
+      0.6,
+      0.8,
+      1.0
+    ],
+    "variante_3_B": [
+      10,
+      20,
+      30,
+      40,
+      50
+    ]
+  },
+  "controles_v1_independientes": [
+    {
+      "n": 8,
+      "r": 5,
+      "semilla": 810805,
+      "importancias": [
+        1,
+        8,
+        6,
+        6,
+        10
+      ],
+      "voraz_seleccionadas": 4,
+      "optimo_bruto_seleccionadas": 4,
+      "cubre_todo": true
+    },
+    {
+      "n": 10,
+      "r": 6,
+      "semilla": 811006,
+      "importancias": [
+        4,
+        4,
+        2,
+        8,
+        11,
+        9
+      ],
+      "voraz_seleccionadas": 4,
+      "optimo_bruto_seleccionadas": 4,
+      "cubre_todo": true
+    },
+    {
+      "n": 12,
+      "r": 6,
+      "semilla": 811206,
+      "importancias": [
+        9,
+        10,
+        2,
+        7,
+        12,
+        8
+      ],
+      "voraz_seleccionadas": 2,
+      "optimo_bruto_seleccionadas": 2,
+      "cubre_todo": true
+    }
+  ],
+  "limites": {
+    "r_exacta_max": 12,
+    "n_v3_max": 14,
+    "v2_r_max": 6,
+    "razon": "límites conservadores para evitar crecimiento exponencial desproporcionado"
+  }
+}

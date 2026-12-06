@@ -1,0 +1,28 @@
+Caso: variante_2   (código v0.2.0, 2026-12-06T01:35:44, Python 3.12.10)
+Archivo: g3/variante_2.json (formato docente)
+Notas de lectura:
+  - formato docente: etapas ordenadas según el flujo E01 -> E02 -> E03 -> E04 -> E05 -> E06 -> E07 -> E08 -> E09 -> E10
+  - Variante 2: independencia de auditoría y aceleración adoptada como hipótesis de modelado del equipo; no es una regla oficial confirmada
+  - campos no usados en esta versión (corresponden a las variantes): categorias_riesgo[].importancia; etapas[].variaciones_auditoria (costos de auditoría parcial y completa)
+
+=== Variante 2: presupuesto conjunto (DP exacta) ===
+n = 10, r = 6, presupuesto = 30
+Presupuesto utilizado = 30 / 30; reducción = 31.0; duración = 89.0 (normal 120)
+Etapas auditadas: ['E01', 'E02']
+Etapas aceleradas: ['E01', 'E02', 'E03', 'E04', 'E05', 'E06']
+Ambas acciones: ['E01', 'E02']
+Riesgos cubiertos: ['R1', 'R2', 'R3', 'R4', 'R5', 'R6']
+Factible: True; cobertura completa: True; presupuesto respetado: True
+Decisiones por etapa:
+  {'etapa': 'E01', 'auditar': True, 'acelerar': True, 'costo_auditoria': 3, 'costo_aceleracion': 4, 'riesgos_nuevos': ['R1', 'R2', 'R3'], 'reduccion': 5}
+  {'etapa': 'E02', 'auditar': True, 'acelerar': True, 'costo_auditoria': 4, 'costo_aceleracion': 3, 'riesgos_nuevos': ['R4', 'R5', 'R6'], 'reduccion': 4}
+  {'etapa': 'E03', 'auditar': False, 'acelerar': True, 'costo_auditoria': 0, 'costo_aceleracion': 5, 'riesgos_nuevos': [], 'reduccion': 7}
+  {'etapa': 'E04', 'auditar': False, 'acelerar': True, 'costo_auditoria': 0, 'costo_aceleracion': 2, 'riesgos_nuevos': [], 'reduccion': 3}
+  {'etapa': 'E05', 'auditar': False, 'acelerar': True, 'costo_auditoria': 0, 'costo_aceleracion': 6, 'riesgos_nuevos': [], 'reduccion': 8}
+  {'etapa': 'E06', 'auditar': False, 'acelerar': True, 'costo_auditoria': 0, 'costo_aceleracion': 3, 'riesgos_nuevos': [], 'reduccion': 4}
+  {'etapa': 'E07', 'auditar': False, 'acelerar': False, 'costo_auditoria': 0, 'costo_aceleracion': 0, 'riesgos_nuevos': [], 'reduccion': 0}
+  {'etapa': 'E08', 'auditar': False, 'acelerar': False, 'costo_auditoria': 0, 'costo_aceleracion': 0, 'riesgos_nuevos': [], 'reduccion': 0}
+  {'etapa': 'E09', 'auditar': False, 'acelerar': False, 'costo_auditoria': 0, 'costo_aceleracion': 0, 'riesgos_nuevos': [], 'reduccion': 0}
+  {'etapa': 'E10', 'auditar': False, 'acelerar': False, 'costo_auditoria': 0, 'costo_aceleracion': 0, 'riesgos_nuevos': [], 'reduccion': 0}
+Comparación exhaustiva: {'metodo': 'enumeración exhaustiva de 4^n decisiones', 'reduccion_optima': 31.0, 'presupuesto_utilizado': 30, 'coincide_con_dp': True, 'tiempo_ms': 859.3163}
+Tiempo DP (ms): mediana = 4.3652, mínimo = 4.3652

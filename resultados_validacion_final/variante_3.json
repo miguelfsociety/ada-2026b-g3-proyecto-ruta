@@ -1,0 +1,189 @@
+{
+  "caso": "variante_3",
+  "archivo": "g3/variante_3.json",
+  "formato": "docente",
+  "notas_lectura": [
+    "Variante 3: proyecto modelado como DAG; la duración se calcula con ruta crítica",
+    "orden topológico: E01 -> E02 -> E03 -> E04 -> E05 -> E06 -> E07 -> E08 -> E09 -> E10",
+    "hipótesis del equipo: duraciones aditivas, ejecución paralela según precedencias y sin restricciones adicionales de recursos compartidos",
+    "los datos de auditoría presentes en el JSON no se usan en esta variante"
+  ],
+  "version_codigo": "0.2.0",
+  "fecha": "2026-12-06T01:35:44",
+  "python": "3.12.10",
+  "plataforma": "Windows-11-10.0.26300-SP0",
+  "repeticiones": 1,
+  "paralelo": {
+    "instancia": {
+      "n": 10,
+      "m": 11,
+      "presupuesto": 20
+    },
+    "tiempo_ms": {
+      "mediana": 15.7915,
+      "minimo": 15.7915,
+      "mediciones": [
+        15.7915
+      ]
+    },
+    "resultado": {
+      "factible": true,
+      "duracion_inicial": 69,
+      "duracion_optimizada": 48,
+      "presupuesto_disponible": 20,
+      "presupuesto_utilizado": 19,
+      "presupuesto_respetado": true,
+      "etapas_aceleradas": [
+        "E01",
+        "E02",
+        "E07",
+        "E10"
+      ],
+      "etapas": [
+        {
+          "id": "E01",
+          "acelerada": true,
+          "costo_aceleracion": 4,
+          "reduccion_disponible": 3,
+          "duracion_normal": 10,
+          "duracion_efectiva": 7
+        },
+        {
+          "id": "E02",
+          "acelerada": true,
+          "costo_aceleracion": 5,
+          "reduccion_disponible": 8,
+          "duracion_normal": 14,
+          "duracion_efectiva": 6
+        },
+        {
+          "id": "E03",
+          "acelerada": false,
+          "costo_aceleracion": 3,
+          "reduccion_disponible": 4,
+          "duracion_normal": 11,
+          "duracion_efectiva": 11
+        },
+        {
+          "id": "E04",
+          "acelerada": false,
+          "costo_aceleracion": 6,
+          "reduccion_disponible": 7,
+          "duracion_normal": 16,
+          "duracion_efectiva": 16
+        },
+        {
+          "id": "E05",
+          "acelerada": false,
+          "costo_aceleracion": 4,
+          "reduccion_disponible": 5,
+          "duracion_normal": 12,
+          "duracion_efectiva": 12
+        },
+        {
+          "id": "E06",
+          "acelerada": false,
+          "costo_aceleracion": 7,
+          "reduccion_disponible": 9,
+          "duracion_normal": 15,
+          "duracion_efectiva": 15
+        },
+        {
+          "id": "E07",
+          "acelerada": true,
+          "costo_aceleracion": 2,
+          "reduccion_disponible": 4,
+          "duracion_normal": 10,
+          "duracion_efectiva": 6
+        },
+        {
+          "id": "E08",
+          "acelerada": false,
+          "costo_aceleracion": 5,
+          "reduccion_disponible": 6,
+          "duracion_normal": 13,
+          "duracion_efectiva": 13
+        },
+        {
+          "id": "E09",
+          "acelerada": false,
+          "costo_aceleracion": 3,
+          "reduccion_disponible": 2,
+          "duracion_normal": 8,
+          "duracion_efectiva": 8
+        },
+        {
+          "id": "E10",
+          "acelerada": true,
+          "costo_aceleracion": 8,
+          "reduccion_disponible": 10,
+          "duracion_normal": 18,
+          "duracion_efectiva": 8
+        }
+      ],
+      "orden_topologico": [
+        "E01",
+        "E02",
+        "E03",
+        "E04",
+        "E05",
+        "E06",
+        "E07",
+        "E08",
+        "E09",
+        "E10"
+      ],
+      "ruta_critica_inicial": [
+        "E01",
+        "E02",
+        "E03",
+        "E04",
+        "E10"
+      ],
+      "rutas_criticas_iniciales": [
+        [
+          "E01",
+          "E02",
+          "E03",
+          "E04",
+          "E10"
+        ]
+      ],
+      "ruta_critica_final": [
+        "E01",
+        "E02",
+        "E03",
+        "E04",
+        "E10"
+      ],
+      "rutas_criticas_finales": [
+        [
+          "E01",
+          "E02",
+          "E03",
+          "E04",
+          "E10"
+        ],
+        [
+          "E01",
+          "E05",
+          "E06",
+          "E07",
+          "E10"
+        ]
+      ]
+    },
+    "traza": {
+      "algoritmo": "enumeración exacta de subconjuntos y ruta crítica en orden topológico",
+      "combinaciones_totales": 1024,
+      "combinaciones_factibles_evaluadas": 367,
+      "combinaciones_descartadas_por_presupuesto": 657,
+      "verificacion": {
+        "presupuesto_respetado": true,
+        "costo_reconstruido_coincide": true,
+        "duracion_recalculada_coincide": true,
+        "seleccion_sin_repeticiones": true
+      }
+    }
+  }
+}

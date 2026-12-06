@@ -1,0 +1,1206 @@
+{
+  "fecha": "2026-12-06T01:32:51-05:00",
+  "python": "3.12.10",
+  "plataforma": "Windows-11-10.0.26300-SP0",
+  "semilla_base": 20261206,
+  "repeticiones": 3,
+  "calentamiento": 1,
+  "tiempo": "time.perf_counter",
+  "memoria": "tracemalloc en llamada separada; no RSS",
+  "limites": {
+    "max_dp_cells": 2000000,
+    "max_greedy_ops": 100000000,
+    "max_exact_ops": 2000000,
+    "max_v2_states_upper_bound": 25000,
+    "max_v3_operations_upper_bound": 10000000,
+    "max_v3_n": 16,
+    "timeout_seconds_per_point": 10.0
+  },
+  "puntos_planificados": 72,
+  "mediciones_totales": 214,
+  "puntos_con_timeout": 5,
+  "puntos_omitidos": 0,
+  "puntos_fallidos": 0,
+  "tamanos": [
+    {
+      "familia": "aceleracion",
+      "variable": "n",
+      "valor": 250,
+      "n": 250,
+      "r": 0,
+      "B": 800,
+      "densidad": 0.0,
+      "semilla": 20521206,
+      "generador": {
+        "n": 250,
+        "B": 800,
+        "semilla": 20521206
+      }
+    },
+    {
+      "familia": "aceleracion",
+      "variable": "n",
+      "valor": 500,
+      "n": 500,
+      "r": 0,
+      "B": 800,
+      "densidad": 0.0,
+      "semilla": 20771206,
+      "generador": {
+        "n": 500,
+        "B": 800,
+        "semilla": 20771206
+      }
+    },
+    {
+      "familia": "aceleracion",
+      "variable": "n",
+      "valor": 1000,
+      "n": 1000,
+      "r": 0,
+      "B": 800,
+      "densidad": 0.0,
+      "semilla": 21271206,
+      "generador": {
+        "n": 1000,
+        "B": 800,
+        "semilla": 21271206
+      }
+    },
+    {
+      "familia": "aceleracion",
+      "variable": "n",
+      "valor": 1500,
+      "n": 1500,
+      "r": 0,
+      "B": 800,
+      "densidad": 0.0,
+      "semilla": 21771206,
+      "generador": {
+        "n": 1500,
+        "B": 800,
+        "semilla": 21771206
+      }
+    },
+    {
+      "familia": "aceleracion",
+      "variable": "n",
+      "valor": 2000,
+      "n": 2000,
+      "r": 0,
+      "B": 800,
+      "densidad": 0.0,
+      "semilla": 22271206,
+      "generador": {
+        "n": 2000,
+        "B": 800,
+        "semilla": 22271206
+      }
+    },
+    {
+      "familia": "aceleracion",
+      "variable": "B",
+      "valor": 100,
+      "n": 1000,
+      "r": 0,
+      "B": 100,
+      "densidad": 0.0,
+      "semilla": 20372206,
+      "generador": {
+        "n": 1000,
+        "B": 100,
+        "semilla": 20372206
+      }
+    },
+    {
+      "familia": "aceleracion",
+      "variable": "B",
+      "valor": 250,
+      "n": 1000,
+      "r": 0,
+      "B": 250,
+      "densidad": 0.0,
+      "semilla": 20522206,
+      "generador": {
+        "n": 1000,
+        "B": 250,
+        "semilla": 20522206
+      }
+    },
+    {
+      "familia": "aceleracion",
+      "variable": "B",
+      "valor": 500,
+      "n": 1000,
+      "r": 0,
+      "B": 500,
+      "densidad": 0.0,
+      "semilla": 20772206,
+      "generador": {
+        "n": 1000,
+        "B": 500,
+        "semilla": 20772206
+      }
+    },
+    {
+      "familia": "aceleracion",
+      "variable": "B",
+      "valor": 1000,
+      "n": 1000,
+      "r": 0,
+      "B": 1000,
+      "densidad": 0.0,
+      "semilla": 21272206,
+      "generador": {
+        "n": 1000,
+        "B": 1000,
+        "semilla": 21272206
+      }
+    },
+    {
+      "familia": "aceleracion",
+      "variable": "B",
+      "valor": 1600,
+      "n": 1000,
+      "r": 0,
+      "B": 1600,
+      "densidad": 0.0,
+      "semilla": 21872206,
+      "generador": {
+        "n": 1000,
+        "B": 1600,
+        "semilla": 21872206
+      }
+    },
+    {
+      "familia": "auditoria_voraz",
+      "variable": "n",
+      "valor": 500,
+      "n": 500,
+      "r": 80,
+      "B": 0,
+      "densidad": 0.08,
+      "semilla": 20781206,
+      "generador": {
+        "n": 500,
+        "r": 80,
+        "densidad": 0.08,
+        "semilla": 20781206
+      }
+    },
+    {
+      "familia": "auditoria_voraz",
+      "variable": "n",
+      "valor": 1000,
+      "n": 1000,
+      "r": 80,
+      "B": 0,
+      "densidad": 0.08,
+      "semilla": 21281206,
+      "generador": {
+        "n": 1000,
+        "r": 80,
+        "densidad": 0.08,
+        "semilla": 21281206
+      }
+    },
+    {
+      "familia": "auditoria_voraz",
+      "variable": "n",
+      "valor": 2000,
+      "n": 2000,
+      "r": 80,
+      "B": 0,
+      "densidad": 0.08,
+      "semilla": 22281206,
+      "generador": {
+        "n": 2000,
+        "r": 80,
+        "densidad": 0.08,
+        "semilla": 22281206
+      }
+    },
+    {
+      "familia": "auditoria_voraz",
+      "variable": "n",
+      "valor": 5000,
+      "n": 5000,
+      "r": 80,
+      "B": 0,
+      "densidad": 0.08,
+      "semilla": 25281206,
+      "generador": {
+        "n": 5000,
+        "r": 80,
+        "densidad": 0.08,
+        "semilla": 25281206
+      }
+    },
+    {
+      "familia": "auditoria_voraz",
+      "variable": "n",
+      "valor": 10000,
+      "n": 10000,
+      "r": 80,
+      "B": 0,
+      "densidad": 0.08,
+      "semilla": 30281206,
+      "generador": {
+        "n": 10000,
+        "r": 80,
+        "densidad": 0.08,
+        "semilla": 30281206
+      }
+    },
+    {
+      "familia": "auditoria_voraz",
+      "variable": "r",
+      "valor": 8,
+      "n": 5000,
+      "r": 8,
+      "B": 0,
+      "densidad": 0.08,
+      "semilla": 20290206,
+      "generador": {
+        "n": 5000,
+        "r": 8,
+        "densidad": 0.08,
+        "semilla": 20290206
+      }
+    },
+    {
+      "familia": "auditoria_voraz",
+      "variable": "r",
+      "valor": 16,
+      "n": 5000,
+      "r": 16,
+      "B": 0,
+      "densidad": 0.08,
+      "semilla": 20298206,
+      "generador": {
+        "n": 5000,
+        "r": 16,
+        "densidad": 0.08,
+        "semilla": 20298206
+      }
+    },
+    {
+      "familia": "auditoria_voraz",
+      "variable": "r",
+      "valor": 32,
+      "n": 5000,
+      "r": 32,
+      "B": 0,
+      "densidad": 0.08,
+      "semilla": 20314206,
+      "generador": {
+        "n": 5000,
+        "r": 32,
+        "densidad": 0.08,
+        "semilla": 20314206
+      }
+    },
+    {
+      "familia": "auditoria_voraz",
+      "variable": "r",
+      "valor": 64,
+      "n": 5000,
+      "r": 64,
+      "B": 0,
+      "densidad": 0.08,
+      "semilla": 20346206,
+      "generador": {
+        "n": 5000,
+        "r": 64,
+        "densidad": 0.08,
+        "semilla": 20346206
+      }
+    },
+    {
+      "familia": "auditoria_voraz",
+      "variable": "r",
+      "valor": 120,
+      "n": 5000,
+      "r": 120,
+      "B": 0,
+      "densidad": 0.08,
+      "semilla": 20402206,
+      "generador": {
+        "n": 5000,
+        "r": 120,
+        "densidad": 0.08,
+        "semilla": 20402206
+      }
+    },
+    {
+      "familia": "auditoria_voraz",
+      "variable": "densidad",
+      "valor": 0.01,
+      "n": 5000,
+      "r": 80,
+      "B": 0,
+      "densidad": 0.01,
+      "semilla": 20283216,
+      "generador": {
+        "n": 5000,
+        "r": 80,
+        "densidad": 0.01,
+        "semilla": 20283216
+      }
+    },
+    {
+      "familia": "auditoria_voraz",
+      "variable": "densidad",
+      "valor": 0.03,
+      "n": 5000,
+      "r": 80,
+      "B": 0,
+      "densidad": 0.03,
+      "semilla": 20283236,
+      "generador": {
+        "n": 5000,
+        "r": 80,
+        "densidad": 0.03,
+        "semilla": 20283236
+      }
+    },
+    {
+      "familia": "auditoria_voraz",
+      "variable": "densidad",
+      "valor": 0.08,
+      "n": 5000,
+      "r": 80,
+      "B": 0,
+      "densidad": 0.08,
+      "semilla": 20283286,
+      "generador": {
+        "n": 5000,
+        "r": 80,
+        "densidad": 0.08,
+        "semilla": 20283286
+      }
+    },
+    {
+      "familia": "auditoria_voraz",
+      "variable": "densidad",
+      "valor": 0.15,
+      "n": 5000,
+      "r": 80,
+      "B": 0,
+      "densidad": 0.15,
+      "semilla": 20283356,
+      "generador": {
+        "n": 5000,
+        "r": 80,
+        "densidad": 0.15,
+        "semilla": 20283356
+      }
+    },
+    {
+      "familia": "auditoria_voraz",
+      "variable": "densidad",
+      "valor": 0.25,
+      "n": 5000,
+      "r": 80,
+      "B": 0,
+      "densidad": 0.25,
+      "semilla": 20283456,
+      "generador": {
+        "n": 5000,
+        "r": 80,
+        "densidad": 0.25,
+        "semilla": 20283456
+      }
+    },
+    {
+      "familia": "variante_1",
+      "variable": "n",
+      "valor": 500,
+      "n": 500,
+      "r": 80,
+      "B": 0,
+      "densidad": 0.08,
+      "semilla": 20791206,
+      "generador": {
+        "n": 500,
+        "r": 80,
+        "densidad": 0.08,
+        "semilla": 20791206
+      }
+    },
+    {
+      "familia": "variante_1",
+      "variable": "n",
+      "valor": 1000,
+      "n": 1000,
+      "r": 80,
+      "B": 0,
+      "densidad": 0.08,
+      "semilla": 21291206,
+      "generador": {
+        "n": 1000,
+        "r": 80,
+        "densidad": 0.08,
+        "semilla": 21291206
+      }
+    },
+    {
+      "familia": "variante_1",
+      "variable": "n",
+      "valor": 2000,
+      "n": 2000,
+      "r": 80,
+      "B": 0,
+      "densidad": 0.08,
+      "semilla": 22291206,
+      "generador": {
+        "n": 2000,
+        "r": 80,
+        "densidad": 0.08,
+        "semilla": 22291206
+      }
+    },
+    {
+      "familia": "variante_1",
+      "variable": "n",
+      "valor": 5000,
+      "n": 5000,
+      "r": 80,
+      "B": 0,
+      "densidad": 0.08,
+      "semilla": 25291206,
+      "generador": {
+        "n": 5000,
+        "r": 80,
+        "densidad": 0.08,
+        "semilla": 25291206
+      }
+    },
+    {
+      "familia": "variante_1",
+      "variable": "n",
+      "valor": 10000,
+      "n": 10000,
+      "r": 80,
+      "B": 0,
+      "densidad": 0.08,
+      "semilla": 30291206,
+      "generador": {
+        "n": 10000,
+        "r": 80,
+        "densidad": 0.08,
+        "semilla": 30291206
+      }
+    },
+    {
+      "familia": "auditoria_exacta",
+      "variable": "n",
+      "valor": 250,
+      "n": 250,
+      "r": 8,
+      "B": 0,
+      "densidad": 0.08,
+      "semilla": 20551206,
+      "generador": {
+        "n": 250,
+        "r": 8,
+        "densidad": 0.08,
+        "semilla": 20551206
+      }
+    },
+    {
+      "familia": "auditoria_exacta",
+      "variable": "n",
+      "valor": 500,
+      "n": 500,
+      "r": 8,
+      "B": 0,
+      "densidad": 0.08,
+      "semilla": 20801206,
+      "generador": {
+        "n": 500,
+        "r": 8,
+        "densidad": 0.08,
+        "semilla": 20801206
+      }
+    },
+    {
+      "familia": "auditoria_exacta",
+      "variable": "n",
+      "valor": 1000,
+      "n": 1000,
+      "r": 8,
+      "B": 0,
+      "densidad": 0.08,
+      "semilla": 21301206,
+      "generador": {
+        "n": 1000,
+        "r": 8,
+        "densidad": 0.08,
+        "semilla": 21301206
+      }
+    },
+    {
+      "familia": "auditoria_exacta",
+      "variable": "n",
+      "valor": 2000,
+      "n": 2000,
+      "r": 8,
+      "B": 0,
+      "densidad": 0.08,
+      "semilla": 22301206,
+      "generador": {
+        "n": 2000,
+        "r": 8,
+        "densidad": 0.08,
+        "semilla": 22301206
+      }
+    },
+    {
+      "familia": "auditoria_exacta",
+      "variable": "n",
+      "valor": 4000,
+      "n": 4000,
+      "r": 8,
+      "B": 0,
+      "densidad": 0.08,
+      "semilla": 24301206,
+      "generador": {
+        "n": 4000,
+        "r": 8,
+        "densidad": 0.08,
+        "semilla": 24301206
+      }
+    },
+    {
+      "familia": "auditoria_exacta",
+      "variable": "r",
+      "valor": 4,
+      "n": 80,
+      "r": 4,
+      "B": 0,
+      "densidad": 0.08,
+      "semilla": 20306206,
+      "generador": {
+        "n": 80,
+        "r": 4,
+        "densidad": 0.08,
+        "semilla": 20306206
+      }
+    },
+    {
+      "familia": "auditoria_exacta",
+      "variable": "r",
+      "valor": 6,
+      "n": 80,
+      "r": 6,
+      "B": 0,
+      "densidad": 0.08,
+      "semilla": 20308206,
+      "generador": {
+        "n": 80,
+        "r": 6,
+        "densidad": 0.08,
+        "semilla": 20308206
+      }
+    },
+    {
+      "familia": "auditoria_exacta",
+      "variable": "r",
+      "valor": 8,
+      "n": 80,
+      "r": 8,
+      "B": 0,
+      "densidad": 0.08,
+      "semilla": 20310206,
+      "generador": {
+        "n": 80,
+        "r": 8,
+        "densidad": 0.08,
+        "semilla": 20310206
+      }
+    },
+    {
+      "familia": "auditoria_exacta",
+      "variable": "r",
+      "valor": 10,
+      "n": 80,
+      "r": 10,
+      "B": 0,
+      "densidad": 0.08,
+      "semilla": 20312206,
+      "generador": {
+        "n": 80,
+        "r": 10,
+        "densidad": 0.08,
+        "semilla": 20312206
+      }
+    },
+    {
+      "familia": "auditoria_exacta",
+      "variable": "r",
+      "valor": 12,
+      "n": 80,
+      "r": 12,
+      "B": 0,
+      "densidad": 0.08,
+      "semilla": 20314206,
+      "generador": {
+        "n": 80,
+        "r": 12,
+        "densidad": 0.08,
+        "semilla": 20314206
+      }
+    },
+    {
+      "familia": "auditoria_exacta",
+      "variable": "r",
+      "valor": 14,
+      "n": 80,
+      "r": 14,
+      "B": 0,
+      "densidad": 0.08,
+      "semilla": 20316206,
+      "generador": {
+        "n": 80,
+        "r": 14,
+        "densidad": 0.08,
+        "semilla": 20316206
+      }
+    },
+    {
+      "familia": "variante_2",
+      "variable": "n",
+      "valor": 4,
+      "n": 4,
+      "r": 4,
+      "B": 25,
+      "densidad": 0.35,
+      "semilla": 20315206,
+      "generador": {
+        "n": 4,
+        "r": 4,
+        "B": 25,
+        "semilla": 20315206
+      }
+    },
+    {
+      "familia": "variante_2",
+      "variable": "n",
+      "valor": 6,
+      "n": 6,
+      "r": 4,
+      "B": 25,
+      "densidad": 0.35,
+      "semilla": 20317206,
+      "generador": {
+        "n": 6,
+        "r": 4,
+        "B": 25,
+        "semilla": 20317206
+      }
+    },
+    {
+      "familia": "variante_2",
+      "variable": "n",
+      "valor": 8,
+      "n": 8,
+      "r": 4,
+      "B": 25,
+      "densidad": 0.35,
+      "semilla": 20319206,
+      "generador": {
+        "n": 8,
+        "r": 4,
+        "B": 25,
+        "semilla": 20319206
+      }
+    },
+    {
+      "familia": "variante_2",
+      "variable": "n",
+      "valor": 10,
+      "n": 10,
+      "r": 4,
+      "B": 25,
+      "densidad": 0.35,
+      "semilla": 20321206,
+      "generador": {
+        "n": 10,
+        "r": 4,
+        "B": 25,
+        "semilla": 20321206
+      }
+    },
+    {
+      "familia": "variante_2",
+      "variable": "n",
+      "valor": 12,
+      "n": 12,
+      "r": 4,
+      "B": 25,
+      "densidad": 0.35,
+      "semilla": 20323206,
+      "generador": {
+        "n": 12,
+        "r": 4,
+        "B": 25,
+        "semilla": 20323206
+      }
+    },
+    {
+      "familia": "variante_2",
+      "variable": "r",
+      "valor": 2,
+      "n": 8,
+      "r": 2,
+      "B": 25,
+      "densidad": 0.35,
+      "semilla": 20314206,
+      "generador": {
+        "n": 8,
+        "r": 2,
+        "B": 25,
+        "semilla": 20314206
+      }
+    },
+    {
+      "familia": "variante_2",
+      "variable": "r",
+      "valor": 3,
+      "n": 8,
+      "r": 3,
+      "B": 25,
+      "densidad": 0.35,
+      "semilla": 20315206,
+      "generador": {
+        "n": 8,
+        "r": 3,
+        "B": 25,
+        "semilla": 20315206
+      }
+    },
+    {
+      "familia": "variante_2",
+      "variable": "r",
+      "valor": 4,
+      "n": 8,
+      "r": 4,
+      "B": 25,
+      "densidad": 0.35,
+      "semilla": 20316206,
+      "generador": {
+        "n": 8,
+        "r": 4,
+        "B": 25,
+        "semilla": 20316206
+      }
+    },
+    {
+      "familia": "variante_2",
+      "variable": "r",
+      "valor": 5,
+      "n": 8,
+      "r": 5,
+      "B": 25,
+      "densidad": 0.35,
+      "semilla": 20317206,
+      "generador": {
+        "n": 8,
+        "r": 5,
+        "B": 25,
+        "semilla": 20317206
+      }
+    },
+    {
+      "familia": "variante_2",
+      "variable": "r",
+      "valor": 6,
+      "n": 8,
+      "r": 6,
+      "B": 25,
+      "densidad": 0.35,
+      "semilla": 20318206,
+      "generador": {
+        "n": 8,
+        "r": 6,
+        "B": 25,
+        "semilla": 20318206
+      }
+    },
+    {
+      "familia": "variante_2",
+      "variable": "B",
+      "valor": 8,
+      "n": 8,
+      "r": 4,
+      "B": 8,
+      "densidad": 0.35,
+      "semilla": 20321206,
+      "generador": {
+        "n": 8,
+        "r": 4,
+        "B": 8,
+        "semilla": 20321206
+      }
+    },
+    {
+      "familia": "variante_2",
+      "variable": "B",
+      "valor": 16,
+      "n": 8,
+      "r": 4,
+      "B": 16,
+      "densidad": 0.35,
+      "semilla": 20329206,
+      "generador": {
+        "n": 8,
+        "r": 4,
+        "B": 16,
+        "semilla": 20329206
+      }
+    },
+    {
+      "familia": "variante_2",
+      "variable": "B",
+      "valor": 24,
+      "n": 8,
+      "r": 4,
+      "B": 24,
+      "densidad": 0.35,
+      "semilla": 20337206,
+      "generador": {
+        "n": 8,
+        "r": 4,
+        "B": 24,
+        "semilla": 20337206
+      }
+    },
+    {
+      "familia": "variante_2",
+      "variable": "B",
+      "valor": 32,
+      "n": 8,
+      "r": 4,
+      "B": 32,
+      "densidad": 0.35,
+      "semilla": 20345206,
+      "generador": {
+        "n": 8,
+        "r": 4,
+        "B": 32,
+        "semilla": 20345206
+      }
+    },
+    {
+      "familia": "variante_2",
+      "variable": "B",
+      "valor": 40,
+      "n": 8,
+      "r": 4,
+      "B": 40,
+      "densidad": 0.35,
+      "semilla": 20353206,
+      "generador": {
+        "n": 8,
+        "r": 4,
+        "B": 40,
+        "semilla": 20353206
+      }
+    },
+    {
+      "familia": "variante_3",
+      "variable": "n",
+      "valor": 6,
+      "n": 6,
+      "r": 0,
+      "B": 20,
+      "densidad": 0.4,
+      "semilla": 20327206,
+      "generador": {
+        "n": 6,
+        "densidad": 0.4,
+        "B": 20,
+        "semilla": 20327206
+      }
+    },
+    {
+      "familia": "variante_3",
+      "variable": "n",
+      "valor": 8,
+      "n": 8,
+      "r": 0,
+      "B": 20,
+      "densidad": 0.4,
+      "semilla": 20329206,
+      "generador": {
+        "n": 8,
+        "densidad": 0.4,
+        "B": 20,
+        "semilla": 20329206
+      }
+    },
+    {
+      "familia": "variante_3",
+      "variable": "n",
+      "valor": 10,
+      "n": 10,
+      "r": 0,
+      "B": 20,
+      "densidad": 0.4,
+      "semilla": 20331206,
+      "generador": {
+        "n": 10,
+        "densidad": 0.4,
+        "B": 20,
+        "semilla": 20331206
+      }
+    },
+    {
+      "familia": "variante_3",
+      "variable": "n",
+      "valor": 12,
+      "n": 12,
+      "r": 0,
+      "B": 20,
+      "densidad": 0.4,
+      "semilla": 20333206,
+      "generador": {
+        "n": 12,
+        "densidad": 0.4,
+        "B": 20,
+        "semilla": 20333206
+      }
+    },
+    {
+      "familia": "variante_3",
+      "variable": "n",
+      "valor": 14,
+      "n": 14,
+      "r": 0,
+      "B": 20,
+      "densidad": 0.4,
+      "semilla": 20335206,
+      "generador": {
+        "n": 14,
+        "densidad": 0.4,
+        "B": 20,
+        "semilla": 20335206
+      }
+    },
+    {
+      "familia": "variante_3",
+      "variable": "n",
+      "valor": 16,
+      "n": 16,
+      "r": 0,
+      "B": 20,
+      "densidad": 0.4,
+      "semilla": 20337206,
+      "generador": {
+        "n": 16,
+        "densidad": 0.4,
+        "B": 20,
+        "semilla": 20337206
+      }
+    },
+    {
+      "familia": "variante_3",
+      "variable": "densidad",
+      "valor": 0.25,
+      "n": 12,
+      "r": 0,
+      "B": 20,
+      "densidad": 0.25,
+      "semilla": 20322456,
+      "generador": {
+        "n": 12,
+        "densidad": 0.25,
+        "B": 20,
+        "semilla": 20322456
+      }
+    },
+    {
+      "familia": "variante_3",
+      "variable": "densidad",
+      "valor": 0.4,
+      "n": 12,
+      "r": 0,
+      "B": 20,
+      "densidad": 0.4,
+      "semilla": 20322606,
+      "generador": {
+        "n": 12,
+        "densidad": 0.4,
+        "B": 20,
+        "semilla": 20322606
+      }
+    },
+    {
+      "familia": "variante_3",
+      "variable": "densidad",
+      "valor": 0.6,
+      "n": 12,
+      "r": 0,
+      "B": 20,
+      "densidad": 0.6,
+      "semilla": 20322806,
+      "generador": {
+        "n": 12,
+        "densidad": 0.6,
+        "B": 20,
+        "semilla": 20322806
+      }
+    },
+    {
+      "familia": "variante_3",
+      "variable": "densidad",
+      "valor": 0.8,
+      "n": 12,
+      "r": 0,
+      "B": 20,
+      "densidad": 0.8,
+      "semilla": 20323006,
+      "generador": {
+        "n": 12,
+        "densidad": 0.8,
+        "B": 20,
+        "semilla": 20323006
+      }
+    },
+    {
+      "familia": "variante_3",
+      "variable": "densidad",
+      "valor": 1.0,
+      "n": 12,
+      "r": 0,
+      "B": 20,
+      "densidad": 1.0,
+      "semilla": 20323206,
+      "generador": {
+        "n": 12,
+        "densidad": 1.0,
+        "B": 20,
+        "semilla": 20323206
+      }
+    },
+    {
+      "familia": "variante_3",
+      "variable": "B",
+      "valor": 10,
+      "n": 12,
+      "r": 0,
+      "B": 10,
+      "densidad": 0.4,
+      "semilla": 20333206,
+      "generador": {
+        "n": 12,
+        "densidad": 0.4,
+        "B": 10,
+        "semilla": 20333206
+      }
+    },
+    {
+      "familia": "variante_3",
+      "variable": "B",
+      "valor": 20,
+      "n": 12,
+      "r": 0,
+      "B": 20,
+      "densidad": 0.4,
+      "semilla": 20343206,
+      "generador": {
+        "n": 12,
+        "densidad": 0.4,
+        "B": 20,
+        "semilla": 20343206
+      }
+    },
+    {
+      "familia": "variante_3",
+      "variable": "B",
+      "valor": 30,
+      "n": 12,
+      "r": 0,
+      "B": 30,
+      "densidad": 0.4,
+      "semilla": 20353206,
+      "generador": {
+        "n": 12,
+        "densidad": 0.4,
+        "B": 30,
+        "semilla": 20353206
+      }
+    },
+    {
+      "familia": "variante_3",
+      "variable": "B",
+      "valor": 40,
+      "n": 12,
+      "r": 0,
+      "B": 40,
+      "densidad": 0.4,
+      "semilla": 20363206,
+      "generador": {
+        "n": 12,
+        "densidad": 0.4,
+        "B": 40,
+        "semilla": 20363206
+      }
+    },
+    {
+      "familia": "variante_3",
+      "variable": "B",
+      "valor": 50,
+      "n": 12,
+      "r": 0,
+      "B": 50,
+      "densidad": 0.4,
+      "semilla": 20373206,
+      "generador": {
+        "n": 12,
+        "densidad": 0.4,
+        "B": 50,
+        "semilla": 20373206
+      }
+    }
+  ],
+  "graficas": [
+    "aceleracion_B_tiempo.png",
+    "aceleracion_B_memoria.png",
+    "aceleracion_n_tiempo.png",
+    "aceleracion_n_memoria.png",
+    "auditoria_exacta_n_tiempo.png",
+    "auditoria_exacta_n_memoria.png",
+    "auditoria_exacta_r_tiempo.png",
+    "auditoria_exacta_r_memoria.png",
+    "auditoria_voraz_densidad_tiempo.png",
+    "auditoria_voraz_densidad_memoria.png",
+    "auditoria_voraz_n_tiempo.png",
+    "auditoria_voraz_n_memoria.png",
+    "auditoria_voraz_r_tiempo.png",
+    "auditoria_voraz_r_memoria.png",
+    "variante_1_n_tiempo.png",
+    "variante_1_n_memoria.png",
+    "variante_2_B_tiempo.png",
+    "variante_2_B_memoria.png",
+    "variante_2_n_tiempo.png",
+    "variante_2_n_memoria.png",
+    "variante_2_r_tiempo.png",
+    "variante_2_r_memoria.png",
+    "variante_3_B_tiempo.png",
+    "variante_3_B_memoria.png",
+    "variante_3_densidad_tiempo.png",
+    "variante_3_densidad_memoria.png",
+    "variante_3_n_tiempo.png",
+    "variante_3_n_memoria.png"
+  ],
+  "nota_estados_v2": "no observables sin modificar algoritmo; solo se reporta cota superior",
+  "unidades_dimensiones": {
+    "n": "etapas para aceleracion, V2 y V3; interacciones para auditorias clasica, exacta y V1",
+    "r": "categorias de riesgo",
+    "B": "presupuesto en las unidades de costo del algoritmo",
+    "m": "dependencias del DAG de V3",
+    "densidad_auditoria": "probabilidad generadora antes de reparar categorias sin cobertura"
+  }
+}

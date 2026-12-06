@@ -24,39 +24,50 @@ Por cada caso se reporta el resultado, el tiempo de ejecución y una traza: esta
 ## Requisitos
 
 - Python 3.10 o superior. La solución base usa solo la biblioteca estándar.
-- `pytest` 8.0 o superior, solo para correr las pruebas (`requirements-dev.txt`).
+- `pytest` 8.0 o superior para las pruebas (`requirements-dev.txt`).
+- `matplotlib` 3.8 o superior, opcional y requerido solo para experimentos (`requirements-experimentos.txt`).
 
-## Instalación
+## Instalación en Windows (PowerShell)
 
 ```bash
-git clone https://github.com/miguelfsociety/ada-2026b-g3-proyecto-ruta.git
-cd ada-2026b-g3-proyecto-ruta
-python -m venv .venv
-source .venv/bin/activate             # En Windows: .venv\Scripts\activate
-pip install -r requirements-dev.txt   # opcional, solo para las pruebas
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m pip install -r requirements-experimentos.txt
 ```
+
+El primer archivo instala las dependencias de desarrollo y pruebas; el segundo
+añade Matplotlib para generar gráficas. Para ejecutar solo el CLI de casos no se
+requieren paquetes externos.
 
 ## Uso rápido
 
 Ejecutar los casos de ejemplo de `casos/` y guardar las evidencias en `resultados/`:
 
-```bash
-python -m ruta.ejecutar casos --salida resultados
+```powershell
+.\.venv\Scripts\python.exe -m ruta.ejecutar casos --salida resultados
 ```
 
 Ejecutar los casos de la docente de `casos_profesora/` (ya incluye el caso de prueba del monitor, `entrada_G3_mochila_20_nodos.json`):
 
-```bash
-python -m ruta.ejecutar casos_profesora --salida resultados_profesora
+```powershell
+.\.venv\Scripts\python.exe -m ruta.ejecutar casos_profesora --salida resultados_profesora
 ```
 
 Ejecutar el caso oficial de V3:
 
-```bash
-python -m ruta.ejecutar g3/variante_3.json --salida resultados_g3
+```powershell
+.\.venv\Scripts\python.exe -m ruta.ejecutar g3\variante_3.json --salida resultados_g3
 ```
 
 Para un caso nuevo de la docente basta con copiar su archivo en `casos_profesora/` y repetir el comando; no hay que modificar el código.
+
+Para validar el alcance oficial confirmado (carpetas base y V1–V3; V4 excluida),
+usa una carpeta de salida nueva:
+
+```powershell
+$salida = "resultados_validacion_$((Get-Date).ToString('yyyyMMdd-HHmmss'))"
+.\.venv\Scripts\python.exe -m ruta.ejecutar casos casos_profesora g3\variante_1.json g3\variante_2.json g3\variante_3.json --salida $salida --repeticiones 5
+```
 
 ### Opciones
 
@@ -170,16 +181,16 @@ Los tiempos se miden con `time.perf_counter`, solo sobre el algoritmo (sin lectu
 
 ## Generar casos sintéticos
 
-```bash
-python -m ruta.generador --id caso_07 --n 30 --B 100 --interacciones 15 --categorias 25 --semilla 7 --salida casos
+```powershell
+.\.venv\Scripts\python.exe -m ruta.generador --id caso_07 --n 30 --B 100 --interacciones 15 --categorias 25 --semilla 7 --salida casos
 ```
 
 La misma semilla produce siempre el mismo caso.
 
 ## Pruebas
 
-```bash
-python -m pytest -q
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q
 ```
 
 Incluyen:
@@ -240,25 +251,115 @@ ada-2026b-g3-proyecto-ruta/
 - Los empates se resuelven de forma fija: menor índice en el voraz y no acelerar en la programación dinámica. Otra regla puede producir una solución distinta con el mismo valor.
 - La independencia entre auditoría y aceleración en V2 es una hipótesis del equipo adoptada para esta entrega, no una regla oficial confirmada. V3 soporta el DAG de la variante `paralelo_sin_cruce`; V4 y sus dependencias cruzadas aún no están implementadas.
 
-## Experimentos de complejidad
+## Evidencia experimental definitiva
 
-El módulo `ruta.experimentos` genera instancias sintéticas reproducibles en memoria,
-mide las funciones de aceleración, auditoría voraz y exacta, V2 y V3 con
-`time.perf_counter`, y guarda mediciones, resúmenes, configuración, informe y cinco
-gráficas PNG en `resultados_experimentales/`. La generación, el calentamiento y la
-escritura de archivos no se incluyen en el tiempo medido del algoritmo. Las curvas
-teóricas normalizadas se muestran en un eje secundario sin unidad: no son tiempos.
+Las corridas marcadas como definitivas están separadas de sus resultados
+históricos. No sobrescribas esas carpetas al repetir una ejecución: usa un nombre
+nuevo para `--salida`.
 
-Instalación de la dependencia opcional y ejecución en PowerShell:
+### Escalabilidad
+
+La evidencia corregida está en `resultados_escalabilidad_v1_corregida/`: 325
+mediciones (65 puntos, cinco repeticiones por punto), 65 resúmenes, configuración,
+informe y 13 gráficas. V1 llama a `voraz_ponderada_por_importancia`, guarda las
+importancias de cada instancia y verifica la cobertura explícitamente. Para generar
+otra corrida en una carpeta nueva:
 
 ```powershell
-.\.venv\Scripts\python.exe -m pip install -r requirements-experimentos.txt
-.\.venv\Scripts\python.exe -m ruta.experimentos --salida resultados_experimentales --semilla 20261205 --repeticiones 5
+$salida = "resultados_escalabilidad_$((Get-Date).ToString('yyyyMMdd-HHmmss'))"
+.\.venv\Scripts\python.exe -m ruta.escalabilidad --salida $salida --semilla 20261206 --repeticiones 5
 ```
 
-La auditoría voraz clásica está documentada en general como
-`O(n·r·min(n,r))`; los tamaños de este experimento cumplen `n ≥ r`, por lo que su
-referencia se reduce a `O(n·r²)`. V2 usa una DP dispersa por estados alcanzables; la
-curva `O(n·(B+1)·2ʳ)` es una cota superior, no una afirmación de que se visiten
-todos esos estados. Las tendencias observadas no demuestran formalmente las cotas
-asintóticas.
+### Pruebas de estrés
+
+La corrida completa vigente está en `resultados_estres_cierre_final/`: 72 puntos,
+216 mediciones, tres repeticiones completas por punto, cero timeouts y cero
+errores. Incluye CSV, configuración, informe y 28 PNG. Genera otra carpeta nueva
+para repetirla:
+
+```powershell
+$salida = "resultados_estres_$((Get-Date).ToString('yyyyMMdd-HHmmss'))"
+.\.venv\Scripts\python.exe -m ruta.pruebas_estres --salida $salida --semilla 20261206 --repeticiones 3 --timeout-seconds 86400
+```
+
+El timeout de 86400 s es un watchdog por punto; no se alcanzó en la corrida
+completa. Hay además límites preventivos para los tamaños pseudo-polinomiales y
+exponenciales. La memoria es pico de `tracemalloc`, no RSS. V2 no expone el número
+real de estados alcanzados: se registra su cota superior, no un contador supuesto.
+Las tendencias no demuestran formalmente complejidad asintótica.
+
+En los CSV, `n` significa etapas para aceleración, V2 y V3, e interacciones
+candidatas para auditorías clásica, exacta y V1; V2 asocia una interacción por
+etapa. `r` es el número de categorías, `B` el presupuesto y `m` el número de
+dependencias del DAG. La densidad de auditoría es la probabilidad de generación
+antes de reparar categorías sin cobertura.
+
+### Validación oficial
+
+La corrida vigente está en `resultados_validacion_cierre/`: se procesaron los 11
+casos confirmados (siete de `casos/`, uno de `casos_profesora/` y V1–V3), con cinco
+repeticiones, cero errores y código de salida 0. Para repetirla, utiliza el comando
+de validación oficial de la sección «Uso rápido» con una carpeta nueva.
+
+## Resultados históricos y auxiliares
+
+Se conservan para trazabilidad, pero no se deben mezclar con la evidencia definitiva:
+
+- `resultados_experimentales/`: primera ronda de complejidad; su auditoría es la
+  clásica, no valida V1 ponderada.
+- `resultados_escalabilidad/`: ronda anterior a la corrección del registro
+  explícito de cobertura e importancias de V1. La evidencia vigente es
+  `resultados_escalabilidad_v1_corregida/`.
+- `resultados_estres/`: corrida anterior con timeout de 10 s; 5 de sus 72 puntos
+  son `PARCIAL`. Sus CSV e informe los distinguen y las gráficas señalan los puntos
+  parciales; no citarla como corrida completa.
+- `resultados_estres_cierre/`: intento que terminó con código 1 al finalizar las
+  gráficas por un error de nombre de variable. Conserva CSV, pero carece de informe,
+  configuración y gráficas completas; no es evidencia definitiva.
+- `resultados_validacion_final/` y `resultados_validacion_oficiales/`: validaciones
+  oficiales anteriores. La primera usó una repetición; la vigente con cinco está
+  en `resultados_validacion_cierre/`.
+- `resultados_validacion_integral/`: auxiliar; incluye un intento con V4, que no
+  pertenece al alcance oficial confirmado.
+- `resultados/`, `resultados_profesora/` y `resultados_revision/`: salidas de
+  ejemplo o revisión, no son la validación oficial vigente.
+
+## Registro de validación del cierre
+
+Ejecuciones realizadas el 6 de diciembre de 2026 desde la raíz del repositorio con
+`.venv\Scripts\python.exe`:
+
+| Comando | Código | Resultado | Duración |
+|---|---:|---|---:|
+| `.\.venv\Scripts\python.exe -m ruta.escalabilidad --salida resultados_escalabilidad_v1_corregida --semilla 20261206 --repeticiones 5` | 0 | 325 mediciones, 65 puntos; V1 cubierta y ponderada. | No registrada con cronómetro externo. |
+| `.\.venv\Scripts\python.exe -m ruta.pruebas_estres --salida resultados_estres --semilla 20261206 --repeticiones 3 --timeout-seconds 10` | 0 | 214 registros; 5 puntos parciales por timeout. No es corrida completa. | No registrada con cronómetro externo. |
+| `.\.venv\Scripts\python.exe -m ruta.pruebas_estres --salida resultados_estres_cierre --semilla 20261206 --repeticiones 3 --timeout-seconds 86400` | 1 | Falló al generar las gráficas por `NameError` en el argumento de repeticiones; los CSV se conservaron. | 189,081 s. |
+| `.\.venv\Scripts\python.exe -m ruta.pruebas_estres --salida resultados_estres_cierre_final --semilla 20261206 --repeticiones 3 --timeout-seconds 86400` | 0 | 72 puntos, 216/216 repeticiones, 0 timeouts y 0 errores. | 188,627 s. |
+| `.\.venv\Scripts\python.exe -m ruta.ejecutar casos casos_profesora g3\variante_1.json g3\variante_2.json g3\variante_3.json --salida resultados_validacion_cierre --repeticiones 5` | 0 | 11 casos, 20 filas de resumen, 0 errores; cada parte medida tiene 5 repeticiones. | 1,252 s. |
+| `.\.venv\Scripts\python.exe -m pytest -q` | 0 | 294 aprobadas, 0 fallidas. | 1,815 s de pared (1,40 s reportados por pytest). |
+| `git diff --check` | 0 | Sin errores de whitespace. | — |
+
+La duración de las dos primeras corridas no quedó registrada por un cronómetro
+externo; no se infiere ni se inventa. Las configuraciones, fechas, semillas y
+repeticiones se conservan en las carpetas de resultados.
+
+## Clasificación para la entrega
+
+**A. Proyecto:** todos los módulos de `ruta/`; `tests/test_solucion_base.py`;
+`casos/caso_01_formalizacion.json`, `casos/caso_02_reducciones.json`,
+`casos/caso_03_voraz_no_optimo.json`, `casos/caso_04_sintetico.json`,
+`casos/caso_05_sintetico.json`, `casos/caso_06_sintetico.json`,
+`casos/caso_07.json`; `casos_profesora/entrada_G3_mochila_20_nodos.json`;
+`g3/variante_1.json`, `g3/variante_2.json`, `g3/variante_3.json`; este README,
+`.gitignore` y `requirements.txt`, `requirements-dev.txt`,
+`requirements-experimentos.txt`. V4 no está confirmada y se excluye del alcance.
+
+**B. Evidencia experimental vigente:** `resultados_escalabilidad_v1_corregida/`,
+`resultados_estres_cierre_final/` y `resultados_validacion_cierre/`. La carpeta
+`resultados_validacion_final/` sigue siendo evidencia previa de 11 casos, pero con
+una repetición; para la corrida más reciente utiliza `resultados_validacion_cierre/`.
+
+**C. Históricos y auxiliares:** las carpetas enumeradas en «Resultados históricos
+y auxiliares», `.venv/`, `.pytest_cache/`, `__pycache__/`, archivos `.pyc` y
+cualquier carpeta de salida temporal o intento fallido. No borrar ni mezclar estos
+elementos con la entrega vigente.
