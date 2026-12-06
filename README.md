@@ -8,6 +8,9 @@ Solución base del Proyecto Ruta de Análisis y Diseño de Algoritmos:
 
 - **Parte 1. Aceleración de la cadena bajo presupuesto.** Programación dinámica tipo Mochila 0/1, exacta, en Θ(n·B′) tiempo y memoria (B′ = mín(B, Σcᵢ)), con reconstrucción de las etapas aceleradas en Θ(n).
 - **Parte 2. Cobertura mínima de auditoría.** Algoritmo voraz de Cobertura de Conjuntos en O(n·r·mín(n, r)), con garantía H(d) ≤ H_r veces el óptimo. Para verificar el voraz se calcula además el óptimo exacto con programación dinámica sobre subconjuntos de categorías (si r ≤ 16) o con fuerza bruta (si r > 16 y n ≤ 20).
+- **G3, Variante 1. Cobertura ponderada por importancia.** Hipótesis de modelado del equipo (no confirmada por la profesora): se cubren todas las categorías, se minimiza el número de interacciones y el voraz maximiza la importancia todavía no cubierta. Su cota es H(d_w), no H_r. La implementación anterior de cobertura ponderada por costo se conserva como análisis separado.
+- **G3, Variante 2. Presupuesto conjunto.** DP exacta por máscara de riesgos y presupuesto, maximizando la reducción total y reconstruyendo decisiones. Hipótesis de modelado del equipo (no confirmada oficialmente): auditar y acelerar una misma etapa son acciones independientes; si se eligen ambas, se suman los costos.
+- **G3, Variante 3. Paralelismo sin cruces.** Enumeración exacta de las aceleraciones factibles y cálculo de ruta crítica del DAG en orden topológico. Minimiza la duración del proyecto, no la suma de las reducciones.
 
 Por cada caso se reporta el resultado, el tiempo de ejecución y una traza: estados y decisiones de la programación dinámica, etapas aceleradas, costos y elecciones de la cobertura de auditoría.
 
@@ -47,6 +50,12 @@ Ejecutar los casos de la docente de `casos_profesora/` (ya incluye el caso de pr
 python -m ruta.ejecutar casos_profesora --salida resultados_profesora
 ```
 
+Ejecutar el caso oficial de V3:
+
+```bash
+python -m ruta.ejecutar g3/variante_3.json --salida resultados_g3
+```
+
 Para un caso nuevo de la docente basta con copiar su archivo en `casos_profesora/` y repetir el comando; no hay que modificar el código.
 
 ### Opciones
@@ -69,13 +78,56 @@ Se reconoce por los campos `parametros` y `etapas`:
 
 | Campo | Uso |
 |---|---|
-| `parametros.presupuesto_aceleracion_B` | Presupuesto B de la Parte 1 |
+| `parametros.presupuesto_aceleracion_B` | Presupuesto B de la Parte 1 (no se usa como presupuesto separado en la Variante 2) |
 | `parametros.numero_etapas`, `numero_categorias_riesgo` | Se verifica que coincidan con el número de etapas y de categorías |
-| `flujo` | Aristas `origen → destino`. Deben formar una cadena simple que recorra todas las etapas; las etapas se ordenan según esa cadena. Si hay bifurcaciones (etapas en paralelo) o etapas por fuera, el caso se rechaza con un mensaje |
+| `flujo` | Aristas `origen → destino`. Para las variantes secuenciales deben formar una cadena simple; para `paralelo_sin_cruce` se validan como DAG, se conservan las dependencias y se calcula un orden topológico |
 | `etapas[].duracion_normal`, `costo_aceleracion`, `reduccion_tiempo_si_acelera` | tᵢ, cᵢ y dᵢ de cada etapa |
+| `etapas[].costo_auditoria` | Costo no negativo y finito de auditar esa interacción; `auditoria_ponderada` lo sigue requiriendo para conservar el análisis separado por costo, aunque no sea el objetivo principal de V1. En V2, el costo debe ser entero por la DP indexada por presupuesto |
 | `categorias_riesgo[].id` | Universo de categorías de la Parte 2 |
+| `categorias_riesgo[].importancia` | En V1, entero positivo usado para ponderar la ganancia de categorías nuevas. Si falta en todas las categorías de un JSON antiguo, se usa 1 para cada una; si falta solo en algunas, se rechaza |
 | `etapas[].riesgos_cubiertos_auditoria_completa` | Categorías que cubre cada etapa como interacción candidata. Para minimizar el número de auditorías, la auditoría completa domina a la parcial |
-| `presupuesto_conjunto_aceleracion_y_auditoria`, `importancia`, `variaciones_auditoria` | Corresponden a las variantes; no se usan en esta versión y la traza los registra en una nota |
+| `presupuesto_conjunto_aceleracion_y_auditoria` | Presupuesto total para costos de aceleración y auditoría en la Variante 2 |
+| `etapas[].variaciones_auditoria` | No se usan como interacciones adicionales en esta versión |
+
+Para V3 (`parametros.variante = "paralelo_sin_cruce"`), `presupuesto_aceleracion_B` es el presupuesto de aceleración. Las propiedades de auditoría que también aparecen en el JSON se ignoran: esta variante solo optimiza aceleraciones.
+
+### Variante 1: cobertura ponderada por importancia
+
+Se adopta como hipótesis del equipo, no como una definición confirmada por la profesora, que todas las categorías deben cubrirse y se minimiza el número de interacciones auditadas. Sean `w_e` las importancias enteras positivas y `R` las categorías aún no cubiertas. En cada paso se elige la interacción que maximiza:
+
+\[
+G(j)=\sum_{e\in S_j\cap R}w_e.
+\]
+
+Los empates se resuelven por el índice menor de interacción. Esta decisión pondera la ganancia voraz; no cambia el objetivo exacto de cobertura mínima. La DP existente sobre máscaras (`exacta_por_categorias`) sigue calculando ese óptimo por número de interacciones, sin minimizar costos monetarios.
+
+Al expandir cada categoría `e` en `w_e` copias idénticas, la ganancia ponderada coincide con la cardinalidad nueva de la instancia expandida. Si `d_w = máx_j Σ_{e∈S_j} w_e`, la garantía clásica aplicada a esa instancia es:
+
+\[
+|A_{\mathrm{voraz}}|\leq H_{d_w}|A_{\mathrm{óptimo}}|,
+\qquad H_q=\sum_{i=1}^{q}\frac{1}{i}.
+\]
+
+Es la garantía de Set Cover voraz con costos de conjuntos de [Chvátal (1979)](https://doi.org/10.1287/moor.4.3.233), aplicada a la instancia expandida con costo unitario por interacción.
+
+No se anuncia una cota `H_r` para el algoritmo ponderado. El cálculo voraz directo cuesta `O(n·r²)` tiempo y `O(n+r)` espacio auxiliar. La DP de referencia cuesta `Θ(n·2ʳ)` tiempo y `Θ(2ʳ)` espacio; si excede el límite configurado, puede usarse la fuerza bruta acotada por `n ≤ 20`. El JSON oficial de V1 da importancia 1 a sus ocho categorías, por lo que no demuestra el comportamiento con importancias distintas.
+
+### Variante 3: optimización sobre el DAG
+
+Sea \(x_i \in \{0,1\}\) la decisión de acelerar la etapa \(i\), con duración efectiva \(t_i-d_i x_i\). Se busca:
+
+\[
+\min_x \; T(x) =
+\max_{P\text{ ruta del DAG}}\sum_{i\in P}(t_i-d_i x_i),
+\qquad
+\sum_i c_i x_i \le B.
+\]
+
+La duración del proyecto es la duración de la ruta más larga, no la suma de todas las etapas. Se adopta el modelo estándar de duraciones aditivas, ejecución paralela permitida por las precedencias y ausencia de recursos compartidos u otras restricciones de planificación. Es una hipótesis técnica del equipo; el JSON aporta duraciones, costos, reducciones y dependencias, pero no especifica restricciones adicionales.
+
+El algoritmo enumera los \(2^n\) subconjuntos, descarta los que exceden el presupuesto y evalúa cada combinación con un recorrido de ruta crítica sobre un orden topológico calculado una sola vez. Para cada selección se conserva la duración del proyecto; la ruta crítica y todas sus empatadas se reconstruyen para la solución elegida. El desempate es determinista: menor duración, menor costo y, finalmente, orden lexicográfico de los identificadores acelerados.
+
+El tiempo es \(O(2^n(n+m))\), para \(n\) etapas y \(m\) dependencias; el espacio auxiliar es \(O(n+m)\), aparte de la salida explícita de rutas críticas empatadas, cuyo tamaño puede ser exponencial en DAG generales. Para las 10 etapas oficiales hay como máximo 1024 subconjuntos. No se reutiliza directamente la Mochila serial: maximizar la reducción total no equivale a minimizar la ruta más larga del DAG, y la ruta crítica puede cambiar después de acelerar.
 
 ### Formato propio
 
@@ -111,7 +163,7 @@ Por cada caso, en la carpeta de salida:
 | Archivo | Contenido |
 |---|---|
 | `<id>.json` | Resultado, tiempos (todas las mediciones, mediana y mínimo), traza completa y metadatos: versión del código, formato de entrada, notas de lectura, fecha, versión de Python y plataforma |
-| `<id>_traza.txt` | La misma información en texto legible: notas de lectura, tabla DP y matriz de decisiones (si la tabla tiene hasta 5000 celdas), reconstrucción paso a paso con el identificador de cada etapa, elecciones del voraz y verificación contra el óptimo, con el método exacto usado |
+| `<id>_traza.txt` | La misma información en texto legible: notas de lectura, tabla DP y matriz de decisiones (si la tabla tiene hasta 5000 celdas), reconstrucción paso a paso con el identificador de cada etapa, elecciones del voraz y verificación contra el óptimo, con el método exacto usado; para V3 incluye rutas críticas, decisiones y verificación presupuestaria |
 | `resumen.csv` | Una fila por caso y parte: tamaño, resultado, tiempo y detalle |
 
 Los tiempos se miden con `time.perf_counter`, solo sobre el algoritmo (sin lectura ni escritura de archivos) y sin registrar traza. Dependen de la máquina; en Windows el reloj tiene una resolución de 0,0001 ms.
@@ -133,10 +185,14 @@ python -m pytest -q
 Incluyen:
 
 - la comparación de la programación dinámica contra fuerza bruta en 40 instancias aleatorias;
-- la verificación de la cota H(d) del voraz contra el óptimo exacto en otras 40;
+- la verificación de la cota H(d) del Set Cover clásico contra el óptimo exacto en otras 40;
+- la comparación del óptimo por número de V1 contra enumeración independiente y casos sintéticos con importancias no uniformes;
 - la comparación de los dos métodos exactos de auditoría entre sí en otras 40;
+- la comparación de la DP de presupuesto conjunto contra enumeración exhaustiva en 30 instancias pequeñas;
+- la carga y resolución del caso oficial G3 de presupuesto conjunto;
+- la carga del DAG oficial V3, la ruta crítica, sus tres rutas y comparación de la enumeración con una referencia independiente en grafos pequeños;
 - el caso del monitor (reducción 55, selección del voraz y óptimo de 4 auditorías);
-- la lectura del formato de la docente (orden según el flujo y rechazo de flujos inválidos);
+- la lectura del formato de la docente (orden según el flujo, validación de DAG y rechazo de flujos inválidos);
 - los ejemplos del informe y los errores de formato.
 
 ## Estructura del repositorio
@@ -149,6 +205,8 @@ ada-2026b-g3-proyecto-ruta/
 │   ├── io_casos.py          lectura y validación de los dos formatos JSON (único módulo que conoce los formatos)
 │   ├── aceleracion.py       Parte 1: programación dinámica y reconstrucción
 │   ├── auditoria.py         Parte 2: factibilidad, voraz y métodos exactos
+│   ├── presupuesto_conjunto.py Variante 2: DP conjunta y referencia exhaustiva
+│   ├── paralelo.py          Variante 3: ruta crítica y enumeración exacta en DAG
 │   ├── ejecutar.py          ejecución por línea de comandos, tiempos y trazas
 │   └── generador.py         generador de casos sintéticos con semilla
 ├── casos/                   casos de ejemplo (formato propio)
@@ -176,5 +234,31 @@ ada-2026b-g3-proyecto-ruta/
 
 - La programación dinámica es pseudo-polinomial: su tabla tiene (n + 1)(B′ + 1) celdas. Por encima de 50 millones de celdas el programa se detiene con un mensaje en lugar de agotar la memoria.
 - El voraz de auditoría no garantiza el óptimo, solo un factor H(d). El óptimo exacto solo se calcula si r ≤ 16 (costo 2ʳ) o n ≤ 20 (costo 2ⁿ).
+- En V1, el voraz maximiza importancia nueva y usa la cota `H(d_w)` derivada por expansión de categorías en copias; no confundir esta hipótesis con la garantía `H(d) ≤ H_r` del Set Cover clásico. El algoritmo separado de costo por categoría nueva y su DP exacta de costo se conservan; su objetivo es minimizar costo monetario, no cantidad de auditorías.
+- La DP conjunta de V2 procesa cuatro opciones por etapa (ninguna, auditar, acelerar, ambas) y cuesta O(n·B·2ʳ) tiempo y O(B·2ʳ) memoria para valores; guarda padres para reconstruir decisiones, con hasta O(n·B·2ʳ) espacio adicional. La referencia exhaustiva enumera 4ⁿ combinaciones y se limita a n ≤ 12.
+- V3 calcula la ruta más larga del DAG en O(n+m) por subconjunto y enumera hasta 2ⁿ aceleraciones; para el archivo oficial son 1024. El resultado depende del modelo asumido de ejecución paralela sin recursos compartidos.
 - Los empates se resuelven de forma fija: menor índice en el voraz y no acelerar en la programación dinámica. Otra regla puede producir una solución distinta con el mismo valor.
-- Esta versión no implementa las variantes (cobertura ponderada, presupuesto conjunto, etapas en paralelo). En el formato de la docente, un flujo que no es una cadena se rechaza, y los campos de las variantes se leen pero no se usan.
+- La independencia entre auditoría y aceleración en V2 es una hipótesis del equipo adoptada para esta entrega, no una regla oficial confirmada. V3 soporta el DAG de la variante `paralelo_sin_cruce`; V4 y sus dependencias cruzadas aún no están implementadas.
+
+## Experimentos de complejidad
+
+El módulo `ruta.experimentos` genera instancias sintéticas reproducibles en memoria,
+mide las funciones de aceleración, auditoría voraz y exacta, V2 y V3 con
+`time.perf_counter`, y guarda mediciones, resúmenes, configuración, informe y cinco
+gráficas PNG en `resultados_experimentales/`. La generación, el calentamiento y la
+escritura de archivos no se incluyen en el tiempo medido del algoritmo. Las curvas
+teóricas normalizadas se muestran en un eje secundario sin unidad: no son tiempos.
+
+Instalación de la dependencia opcional y ejecución en PowerShell:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-experimentos.txt
+.\.venv\Scripts\python.exe -m ruta.experimentos --salida resultados_experimentales --semilla 20261205 --repeticiones 5
+```
+
+La auditoría voraz clásica está documentada en general como
+`O(n·r·min(n,r))`; los tamaños de este experimento cumplen `n ≥ r`, por lo que su
+referencia se reduce a `O(n·r²)`. V2 usa una DP dispersa por estados alcanzables; la
+curva `O(n·(B+1)·2ʳ)` es una cota superior, no una afirmación de que se visiten
+todos esos estados. Las tendencias observadas no demuestran formalmente las cotas
+asintóticas.

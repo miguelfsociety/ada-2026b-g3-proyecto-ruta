@@ -1,0 +1,32 @@
+Caso: variante_3   (código v0.2.0, 2026-12-05T18:40:52, Python 3.12.10)
+Archivo: g3/variante_3.json (formato docente)
+Notas de lectura:
+  - Variante 3: proyecto modelado como DAG; la duración se calcula con ruta crítica
+  - orden topológico: E01 -> E02 -> E03 -> E04 -> E05 -> E06 -> E07 -> E08 -> E09 -> E10
+  - hipótesis del equipo: duraciones aditivas, ejecución paralela según precedencias y sin restricciones adicionales de recursos compartidos
+  - los datos de auditoría presentes en el JSON no se usan en esta variante
+
+=== Variante 3: aceleración en DAG (enumeración exacta) ===
+n = 10 etapas, m = 11 dependencias
+Duración inicial = 69; duración optimizada = 48
+Presupuesto utilizado = 19 / 20; factible = True; presupuesto respetado = True
+Orden topológico: ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10']
+Etapas aceleradas: ['E01', 'E02', 'E07', 'E10']
+Ruta crítica inicial: ['E01', 'E02', 'E03', 'E04', 'E10']
+Rutas críticas iniciales: [['E01', 'E02', 'E03', 'E04', 'E10']]
+Ruta crítica final: ['E01', 'E02', 'E03', 'E04', 'E10']
+Rutas críticas finales: [['E01', 'E02', 'E03', 'E04', 'E10'], ['E01', 'E05', 'E06', 'E07', 'E10']]
+Detalle de etapas:
+  E01: acelerada = True; costo = 4; reducción = 3; duración efectiva = 7
+  E02: acelerada = True; costo = 5; reducción = 8; duración efectiva = 6
+  E03: acelerada = False; costo = 3; reducción = 4; duración efectiva = 11
+  E04: acelerada = False; costo = 6; reducción = 7; duración efectiva = 16
+  E05: acelerada = False; costo = 4; reducción = 5; duración efectiva = 12
+  E06: acelerada = False; costo = 7; reducción = 9; duración efectiva = 15
+  E07: acelerada = True; costo = 2; reducción = 4; duración efectiva = 6
+  E08: acelerada = False; costo = 5; reducción = 6; duración efectiva = 13
+  E09: acelerada = False; costo = 3; reducción = 2; duración efectiva = 8
+  E10: acelerada = True; costo = 8; reducción = 10; duración efectiva = 8
+Verificación: {'presupuesto_respetado': True, 'costo_reconstruido_coincide': True, 'duracion_recalculada_coincide': True, 'seleccion_sin_repeticiones': True}
+Enumeración: 367 factibles, 657 descartadas por presupuesto
+Tiempo (ms): mediana = 22.6666, mínimo = 17.1267

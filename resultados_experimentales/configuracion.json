@@ -1,0 +1,118 @@
+{
+  "fecha_generacion": "2026-12-05T18:52:25-05:00",
+  "python": "3.12.10",
+  "matplotlib": "3.11.2",
+  "plataforma": "Windows-11-10.0.26300-SP0",
+  "semilla_base": 20261205,
+  "repeticiones": 5,
+  "calentamientos_por_instancia": 1,
+  "unidad_tiempo": "ms",
+  "reloj": "time.perf_counter",
+  "generacion_fuera_de_la_medicion_del_algoritmo": true,
+  "series_teoricas_son_tiempos_medidos": false,
+  "experimentos": {
+    "aceleracion": {
+      "n": [
+        16,
+        32,
+        48,
+        64,
+        80
+      ],
+      "B": 80,
+      "B_efectivo_controlado": true,
+      "generacion": {
+        "duracion": [
+          10,
+          40
+        ],
+        "costo": [
+          8,
+          14
+        ],
+        "reduccion": "[0, duracion]"
+      }
+    },
+    "auditoria_voraz": {
+      "n": [
+        16,
+        32,
+        48,
+        64,
+        80
+      ],
+      "r": 8,
+      "densidad_cobertura": 0.25,
+      "generacion": "cada riesgo garantizado por un singleton en las primeras r interacciones",
+      "complejidad": "O(n*r*min(n,r)); para n>=r, O(n*r^2)"
+    },
+    "auditoria_exacta": {
+      "n": [
+        16,
+        32,
+        48,
+        64,
+        80
+      ],
+      "r": 8,
+      "generacion": "misma instancia que auditoria_voraz para cada n y semilla",
+      "complejidad": "Theta(n*2^r)"
+    },
+    "variante_2": {
+      "n": [
+        8,
+        12,
+        16,
+        20,
+        24
+      ],
+      "B": 36,
+      "r": 6,
+      "generacion": {
+        "riesgos": "un singleton por riesgo entre las primeras r etapas y cobertura aleatoria p=0.25",
+        "costo_auditoria": [
+          1,
+          2
+        ],
+        "duracion": [
+          10,
+          35
+        ],
+        "costo_aceleracion": [
+          1,
+          5
+        ]
+      },
+      "complejidad": "O(n*(B+1)*2^r), cota superior; DP dispersa"
+    },
+    "variante_3": {
+      "n": [
+        6,
+        8,
+        10,
+        12,
+        14
+      ],
+      "B": 20,
+      "densidad_objetivo_dag": 0.4,
+      "generacion": "cadena obligatoria más aristas adicionales elegidas con semilla hasta densidad objetivo",
+      "duracion": [
+        8,
+        30
+      ],
+      "costo_aceleracion": [
+        1,
+        9
+      ],
+      "complejidad": "O(2^n*(n+m))"
+    }
+  },
+  "desplazamientos_semilla": {
+    "aceleracion": 1000,
+    "auditoria_voraz_y_exacta": 2000,
+    "variante_2": 3000,
+    "variante_3": 4000
+  },
+  "semilla_por_instancia": "semilla_base + desplazamiento_de_experimento + n",
+  "columnas_complejidad": "Conteo analítico de referencia para graficar tendencia; no es un contador instrumentado ni un tiempo."
+}

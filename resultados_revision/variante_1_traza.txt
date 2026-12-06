@@ -1,0 +1,64 @@
+Caso: variante_1   (código v0.2.0, 2026-12-05T18:40:52, Python 3.12.10)
+Archivo: g3/variante_1.json (formato docente)
+Notas de lectura:
+  - formato docente: etapas ordenadas según el flujo E01 -> E02 -> E03 -> E04 -> E05 -> E06 -> E07 -> E08 -> E09 -> E10
+  - auditoría: cada etapa es una interacción candidata con la cobertura de 'riesgos_cubiertos_auditoria_completa'; para minimizar el número de auditorías la completa domina a las demás variaciones
+  - campos no usados en esta versión (corresponden a las variantes): etapas[].variaciones_auditoria (costos de auditoría parcial y completa)
+
+=== Parte 1: aceleración de la cadena (programación dinámica) ===
+n = 10 etapas, presupuesto B = 0, duración normal = 90
+Presupuesto efectivo B' = 0; tabla 11 x 1; celdas calculadas = 10; celdas donde la etapa cabe = 0
+Tabla DP[i][b] (mayor reducción con etapas 1..i y presupuesto b):
+      b = 0
+  i = 0   0
+  i = 1   0
+  i = 2   0
+  i = 3   0
+  i = 4   0
+  i = 5   0
+  i = 6   0
+  i = 7   0
+  i = 8   0
+  i = 9   0
+  i = 10  0
+Decisiones (1 = el máximo eligió acelerar la etapa i; fila 0 sin decisión):
+      b = 0
+  i = 0   0
+  i = 1   0
+  i = 2   0
+  i = 3   0
+  i = 4   0
+  i = 5   0
+  i = 6   0
+  i = 7   0
+  i = 8   0
+  i = 9   0
+  i = 10  0
+Reconstrucción (de la última etapa a la primera):
+  etapa  10 (E10): b = 0, DP[i][b] = 0, DP[i-1][b] = 0 -> no acelerar (b siguiente = 0)
+  etapa   9 (E09): b = 0, DP[i][b] = 0, DP[i-1][b] = 0 -> no acelerar (b siguiente = 0)
+  etapa   8 (E08): b = 0, DP[i][b] = 0, DP[i-1][b] = 0 -> no acelerar (b siguiente = 0)
+  etapa   7 (E07): b = 0, DP[i][b] = 0, DP[i-1][b] = 0 -> no acelerar (b siguiente = 0)
+  etapa   6 (E06): b = 0, DP[i][b] = 0, DP[i-1][b] = 0 -> no acelerar (b siguiente = 0)
+  etapa   5 (E05): b = 0, DP[i][b] = 0, DP[i-1][b] = 0 -> no acelerar (b siguiente = 0)
+  etapa   4 (E04): b = 0, DP[i][b] = 0, DP[i-1][b] = 0 -> no acelerar (b siguiente = 0)
+  etapa   3 (E03): b = 0, DP[i][b] = 0, DP[i-1][b] = 0 -> no acelerar (b siguiente = 0)
+  etapa   2 (E02): b = 0, DP[i][b] = 0, DP[i-1][b] = 0 -> no acelerar (b siguiente = 0)
+  etapa   1 (E01): b = 0, DP[i][b] = 0, DP[i-1][b] = 0 -> no acelerar (b siguiente = 0)
+Etapas aceleradas: []
+Costo total = 0 <= B = 0; reducción = 0; duración mínima = 90
+Verificación: {'costo_dentro_del_presupuesto': True, 'reduccion_coincide_con_tabla': True, 'd_menor_o_igual_t': True}
+Tiempo (ms): mediana = 0.0078, mínimo = 0.0074
+
+=== Parte 2: cobertura ponderada por importancia ===
+n = 10 interacciones, r = 8 categorías, d = 3
+Factibilidad verificada: la unión de todas las interacciones cubre las r categorías.
+Elecciones del voraz:
+  paso 1: interacción E01 cubre ['R1', 'R2', 'R3']; importancia nueva = 3; importancia restante = 5
+  paso 2: interacción E06 cubre ['R6', 'R7', 'R8']; importancia nueva = 3; importancia restante = 2
+  paso 3: interacción E05 cubre ['R4', 'R5']; importancia nueva = 2; importancia restante = 0
+Interacciones auditadas: ['E01', 'E06', 'E05'] (3 auditorías)
+Verificación: {'cubre_todas_las_categorias': True, 'importancia_cubierta': 8, 'importancia_total': 8}
+Óptimo exacto por número (programación dinámica sobre subconjuntos de categorías): 3 -> ['E01', 'E05', 'E06']; razón voraz/óptimo = 1.0; cota H_d_w = 1.833333 (d_w = 3); cumple la cota: True
+Resultado separado por costo de auditoría: ['E03', 'E01', 'E05', 'E09']; costo voraz = 14; verificación = {'metodo': 'programación dinámica sobre subconjuntos de categorías', 'optimo_costo': 13, 'seleccion_optima': ['E01', 'E05', 'E06'], 'coincide_con_optimo': False}
+Tiempo voraz (ms): mediana = 0.0394, mínimo = 0.0373
