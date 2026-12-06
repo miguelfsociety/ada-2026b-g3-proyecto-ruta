@@ -1,0 +1,326 @@
+{
+  "caso": "variante_4",
+  "archivo": "casos_variantes/variante_4.json",
+  "formato": "docente",
+  "variante": "paralelo_con_cruces",
+  "partes": [
+    "aceleracion_dag"
+  ],
+  "notas_lectura": [
+    "variante declarada: paralelo_con_cruces",
+    "formato docente: el flujo es un grafo acíclico dirigido con 16 aristas (etapas en paralelo); orden topológico E01, E02, E03, E04, E05, E06, E07, E09, E08, E10",
+    "el archivo lista las etapas en otro orden; se usa el orden del flujo",
+    "auditoría (base): cada etapa es una interacción candidata con la cobertura de 'riesgos_cubiertos_auditoria_completa'; para minimizar el número de auditorías la completa domina a las demás variaciones"
+  ],
+  "version_codigo": "0.3.1",
+  "fecha": "2026-12-06T11:02:57",
+  "python": "3.12.10",
+  "plataforma": "Windows-11-10.0.26300-SP0",
+  "repeticiones": 5,
+  "aceleracion_dag": {
+    "instancia": {
+      "n": 10,
+      "m": 16,
+      "presupuesto": 24,
+      "suma_de_duraciones": 111
+    },
+    "tiempos_ms": {
+      "ruta_mas_larga": {
+        "mediana": 0.0081,
+        "minimo": 0.0076,
+        "mediciones": [
+          0.0142,
+          0.0093,
+          0.008,
+          0.0081,
+          0.0076
+        ]
+      },
+      "exacto": {
+        "mediana": 0.8537,
+        "minimo": 0.847,
+        "mediciones": [
+          0.8814,
+          0.907,
+          0.8537,
+          0.847,
+          0.847
+        ]
+      },
+      "voraz": {
+        "mediana": 0.0692,
+        "minimo": 0.0673,
+        "mediciones": [
+          0.0793,
+          0.0708,
+          0.0692,
+          0.0675,
+          0.0673
+        ]
+      }
+    },
+    "tiempo_ms": {
+      "mediana": 0.8537,
+      "minimo": 0.847,
+      "mediciones": [
+        0.8814,
+        0.907,
+        0.8537,
+        0.847,
+        0.847
+      ]
+    },
+    "resultado": {
+      "duracion_sin_acelerar": 75,
+      "ruta_critica_sin_acelerar": [
+        "E01",
+        "E02",
+        "E05",
+        "E07",
+        "E09",
+        "E10"
+      ],
+      "metodo_exacto": "fuerza bruta sobre subconjuntos de etapas",
+      "voraz": {
+        "metodo": "voraz sobre la ruta crítica",
+        "etapas_aceleradas_id": [
+          "E01",
+          "E05",
+          "E07",
+          "E09",
+          "E10"
+        ],
+        "costo_total": 23,
+        "presupuesto": 24,
+        "duracion_minima": 49
+      },
+      "exacto": {
+        "metodo": "fuerza bruta sobre subconjuntos de etapas",
+        "etapas_aceleradas_id": [
+          "E01",
+          "E06",
+          "E07",
+          "E09",
+          "E08",
+          "E10"
+        ],
+        "costo_total": 23,
+        "presupuesto": 24,
+        "duracion_minima": 49
+      },
+      "razon_voraz_sobre_optimo": 1.0
+    },
+    "traza": {
+      "orden_topologico": [
+        "E01",
+        "E02",
+        "E03",
+        "E04",
+        "E05",
+        "E06",
+        "E07",
+        "E09",
+        "E08",
+        "E10"
+      ],
+      "ruta_mas_larga_sin_acelerar": {
+        "duracion": 75,
+        "ruta_critica": [
+          "E01",
+          "E02",
+          "E05",
+          "E07",
+          "E09",
+          "E10"
+        ],
+        "rutas_criticas": [
+          [
+            "E01",
+            "E02",
+            "E05",
+            "E07",
+            "E09",
+            "E10"
+          ]
+        ],
+        "numero_de_rutas_criticas": 1,
+        "etapas": [
+          {
+            "id": "E01",
+            "ES": 0,
+            "EF": 9,
+            "LS": 0,
+            "holgura": 0
+          },
+          {
+            "id": "E02",
+            "ES": 9,
+            "EF": 21,
+            "LS": 9,
+            "holgura": 0
+          },
+          {
+            "id": "E03",
+            "ES": 9,
+            "EF": 20,
+            "LS": 10,
+            "holgura": 1
+          },
+          {
+            "id": "E04",
+            "ES": 21,
+            "EF": 29,
+            "LS": 26,
+            "holgura": 5
+          },
+          {
+            "id": "E05",
+            "ES": 21,
+            "EF": 34,
+            "LS": 21,
+            "holgura": 0
+          },
+          {
+            "id": "E06",
+            "ES": 34,
+            "EF": 44,
+            "LS": 38,
+            "holgura": 4
+          },
+          {
+            "id": "E07",
+            "ES": 34,
+            "EF": 48,
+            "LS": 34,
+            "holgura": 0
+          },
+          {
+            "id": "E09",
+            "ES": 48,
+            "EF": 63,
+            "LS": 48,
+            "holgura": 0
+          },
+          {
+            "id": "E08",
+            "ES": 48,
+            "EF": 55,
+            "LS": 56,
+            "holgura": 8
+          },
+          {
+            "id": "E10",
+            "ES": 63,
+            "EF": 75,
+            "LS": 63,
+            "holgura": 0
+          }
+        ]
+      },
+      "exacto": {
+        "subconjuntos_evaluados": 734,
+        "subconjuntos_posibles": 1024,
+        "motivo": "el flujo no es serie-paralelo (hay aristas que cruzan entre ramas)",
+        "ruta_critica_despues": [
+          "E01",
+          "E02",
+          "E05",
+          "E07",
+          "E09",
+          "E10"
+        ],
+        "rutas_criticas_despues": [
+          [
+            "E01",
+            "E02",
+            "E05",
+            "E06",
+            "E09",
+            "E10"
+          ],
+          [
+            "E01",
+            "E02",
+            "E05",
+            "E07",
+            "E09",
+            "E10"
+          ]
+        ],
+        "numero_de_rutas_criticas_despues": 2,
+        "verificacion": {
+          "costo_dentro_del_presupuesto": true,
+          "duracion_coincide_con_ruta_mas_larga": true
+        }
+      },
+      "voraz": {
+        "elecciones": [
+          {
+            "paso": 1,
+            "etapa": "E10",
+            "costo": 3,
+            "reduccion_ruta_critica": 5,
+            "duracion": 70,
+            "presupuesto_restante": 21
+          },
+          {
+            "paso": 2,
+            "etapa": "E01",
+            "costo": 3,
+            "reduccion_ruta_critica": 4,
+            "duracion": 66,
+            "presupuesto_restante": 18
+          },
+          {
+            "paso": 3,
+            "etapa": "E09",
+            "costo": 6,
+            "reduccion_ruta_critica": 8,
+            "duracion": 58,
+            "presupuesto_restante": 12
+          },
+          {
+            "paso": 4,
+            "etapa": "E05",
+            "costo": 6,
+            "reduccion_ruta_critica": 5,
+            "duracion": 53,
+            "presupuesto_restante": 6
+          },
+          {
+            "paso": 5,
+            "etapa": "E07",
+            "costo": 5,
+            "reduccion_ruta_critica": 4,
+            "duracion": 49,
+            "presupuesto_restante": 1
+          }
+        ],
+        "motivo_de_parada": "ninguna etapa crítica que quepa en el presupuesto restante reduce la ruta crítica por sí sola",
+        "ruta_critica_despues": [
+          "E01",
+          "E02",
+          "E04",
+          "E06",
+          "E08",
+          "E10"
+        ],
+        "rutas_criticas_despues": [
+          [
+            "E01",
+            "E02",
+            "E04",
+            "E06",
+            "E08",
+            "E10"
+          ]
+        ],
+        "numero_de_rutas_criticas_despues": 1,
+        "verificacion": {
+          "costo_dentro_del_presupuesto": true,
+          "duracion_coincide_con_ruta_mas_larga": true
+        }
+      }
+    }
+  }
+}

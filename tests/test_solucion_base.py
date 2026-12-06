@@ -195,8 +195,13 @@ def test_caso_del_monitor():
     opt = auditoria.exacta_por_categorias(aud)
     assert auditoria.cubre_todo(aud, opt) and len(opt) == 4
 
-    # Los campos de las variantes quedan registrados como no usados
-    assert any("no usados" in nota for nota in caso.notas)
+    # Los campos de las variantes ahora se usan: auditoría ponderada y presupuesto conjunto
+    assert caso.presupuesto_conjunto == 100
+    pond = caso.auditoria_ponderada
+    assert pond is not None and pond.r == 12 and pond.n > aud.n  # completas + variaciones parciales
+    assert pond.importancias[:3] == [4, 5, 2]
+    assert ejecutar.partes_a_ejecutar(caso) == ["aceleracion", "auditoria", "auditoria_ponderada",
+                                                "presupuesto_conjunto"]
 
 
 def _docente_minimo():
@@ -239,14 +244,23 @@ def _con_conteo_erroneo():
 
 
 @pytest.mark.parametrize("datos", [
-    _con_flujo([("A", "B"), ("A", "C")]),     # bifurcación: etapas en paralelo
-    _con_flujo([("A", "B")]),                 # la etapa C queda por fuera de la cadena
+    _con_flujo([("A", "B"), ("B", "C"), ("C", "A")]),   # ciclo
+    _con_flujo([("A", "B"), ("A", "B"), ("B", "C")]),   # arista repetida
+    _con_flujo([("A", "A"), ("B", "C")]),               # etapa que apunta a sí misma
     _con_flujo([("A", "B"), ("B", "X")]),     # etapa desconocida
     _con_conteo_erroneo(),                    # numero_etapas no coincide
 ])
 def test_docente_errores(datos):
     with pytest.raises(ErrorDeFormato):
         caso_desde_dict(copy.deepcopy(datos))
+
+
+def test_docente_flujo_no_cadena_es_dag():
+    # Desde la versión 0.3.0 una bifurcación o una etapa sin aristas son etapas en paralelo
+    bifurcacion = caso_desde_dict(_con_flujo([("A", "B"), ("A", "C")]))
+    assert not bifurcacion.aceleracion.es_cadena and bifurcacion.aceleracion.m == 2
+    suelta = caso_desde_dict(_con_flujo([("A", "B")]))
+    assert not suelta.aceleracion.es_cadena and suelta.aceleracion.m == 1
 
 
 # ------------------------------------------------------------ Ejecución por línea de comandos

@@ -2,9 +2,14 @@
   "caso": "caso_07",
   "archivo": "casos/caso_07.json",
   "formato": "propio",
+  "variante": null,
+  "partes": [
+    "aceleracion",
+    "auditoria"
+  ],
   "notas_lectura": [],
-  "version_codigo": "0.2.0",
-  "fecha": "2026-11-23T21:38:56",
+  "version_codigo": "0.3.1",
+  "fecha": "2026-12-06T11:02:57",
   "python": "3.12.10",
   "plataforma": "Windows-11-10.0.26300-SP0",
   "repeticiones": 5,
@@ -15,14 +20,14 @@
       "duracion_normal": 302
     },
     "tiempo_ms": {
-      "mediana": 0.2538,
-      "minimo": 0.2477,
+      "mediana": 0.1321,
+      "minimo": 0.1296,
       "mediciones": [
-        0.2684,
-        0.2561,
-        0.2538,
-        0.2477,
-        0.2479
+        0.1553,
+        0.1335,
+        0.1321,
+        0.1296,
+        0.1303
       ]
     },
     "resultado": {
@@ -6634,14 +6639,14 @@
     },
     "factible": true,
     "tiempo_ms": {
-      "mediana": 0.0284,
-      "minimo": 0.0274,
+      "mediana": 0.0167,
+      "minimo": 0.0149,
       "mediciones": [
-        0.0347,
-        0.0372,
-        0.0284,
-        0.0279,
-        0.0274
+        0.0194,
+        0.0167,
+        0.0154,
+        0.0149,
+        0.0179
       ]
     },
     "resultado": {
@@ -6741,7 +6746,7 @@
       ],
       "razon_voraz_sobre_optimo": 1.0,
       "cumple_cota_H_d": true,
-      "tiempo_ms": 0.438
+      "tiempo_ms": 0.2209
     }
   }
 }

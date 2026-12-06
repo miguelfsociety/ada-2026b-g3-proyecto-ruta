@@ -1,0 +1,46 @@
+Caso: variante_3   (código v0.3.1, 2026-12-06T11:02:57, Python 3.12.10)
+Archivo: casos_variantes/variante_3.json (formato docente)
+Variante declarada: paralelo_sin_cruce
+Partes ejecutadas: aceleracion_dag
+Notas de lectura:
+  - variante declarada: paralelo_sin_cruce
+  - formato docente: el flujo es un grafo acíclico dirigido con 11 aristas (etapas en paralelo); orden topológico E01, E02, E05, E08, E03, E06, E09, E04, E07, E10
+  - el archivo lista las etapas en otro orden; se usa el orden del flujo
+  - auditoría (base): cada etapa es una interacción candidata con la cobertura de 'riesgos_cubiertos_auditoria_completa'; para minimizar el número de auditorías la completa domina a las demás variaciones
+
+=== Variante 3: etapas en paralelo (ruta más larga en el DAG y aceleración) ===
+n = 10 etapas, m = 11 aristas, presupuesto B = 20
+Orden topológico: E01, E02, E05, E08, E03, E06, E09, E04, E07, E10
+Paso 1. Ruta más larga sin acelerar (programación dinámica sobre el orden topológico, Θ(n + m)):
+  etapa   ES     EF     LS     holgura
+  E01    0      10     0      0   crítica
+  E02    10     24     10     0   crítica
+  E05    10     22     14     4
+  E08    10     23     30     20
+  E03    24     35     24     0   crítica
+  E06    22     37     26     4
+  E09    23     31     43     20
+  E04    35     51     35     0   crítica
+  E07    37     47     41     4
+  E10    51     69     51     0   crítica
+  Ruta crítica: E01 -> E02 -> E03 -> E04 -> E10; duración = 69
+  Rutas críticas: 1
+      E01 -> E02 -> E03 -> E04 -> E10
+Paso 2. Qué acelerar:
+  Exacto (programación dinámica sobre la descomposición serie-paralelo): acelerar ['E01', 'E02', 'E07', 'E10'], costo 19 <= B = 20; duración mínima = 48
+    reducciones en serie = 20, en paralelo = 2, convoluciones = 9
+    f(b) del flujo completo, b = 0..B': [69, 69, 69, 65, 65, 65, 65, 61, 59, 59, 59, 55, 55, 55, 55, 51, 51, 51, 51, 48, 48]
+    Rutas críticas después: 2
+      E01 -> E02 -> E03 -> E04 -> E10
+      E01 -> E05 -> E06 -> E07 -> E10
+    verificación: {'costo_dentro_del_presupuesto': True, 'duracion_coincide_con_ruta_mas_larga': True}
+  Voraz sobre la ruta crítica: acelerar ['E01', 'E03', 'E10'], costo 15; duración = 52
+    paso 1: E03 (costo 3) reduce 4 -> duración 65; queda 17
+    paso 2: E10 (costo 8) reduce 10 -> duración 55; queda 9
+    paso 3: E01 (costo 4) reduce 3 -> duración 52; queda 5
+    Rutas críticas al parar: 2
+      E01 -> E02 -> E03 -> E04 -> E10
+      E01 -> E05 -> E06 -> E07 -> E10
+    parada: ninguna etapa crítica que quepa en el presupuesto restante reduce la ruta crítica por sí sola; verificación: {'costo_dentro_del_presupuesto': True, 'duracion_coincide_con_ruta_mas_larga': True}
+  Razón voraz/óptimo (duración) = 1.083333
+Tiempos (ms): ruta_mas_larga mediana = 0.0077, mínimo = 0.0068; exacto mediana = 0.1394, mínimo = 0.1287; voraz mediana = 0.0527, mínimo = 0.0508
