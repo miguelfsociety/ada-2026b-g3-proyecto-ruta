@@ -1,9 +1,10 @@
-Caso: entrada_G3_mochila_20_nodos   (código v0.2.0, 2026-11-23T21:38:56, Python 3.12.10)
+Caso: entrada_G3_mochila_20_nodos   (código v0.3.0, 2026-12-05T14:48:19, Python 3.12.10)
 Archivo: casos_profesora/entrada_G3_mochila_20_nodos.json (formato docente)
+Partes ejecutadas: aceleracion, auditoria, auditoria_ponderada, presupuesto_conjunto
 Notas de lectura:
   - formato docente: etapas ordenadas según el flujo E01 -> E02 -> E03 -> E04 -> E05 -> E06 -> E07 -> E08 -> E09 -> E10 -> E11 -> E12 -> E13 -> E14 -> E15 -> E16 -> E17 -> E18 -> E19 -> E20
-  - auditoría: cada etapa es una interacción candidata con la cobertura de 'riesgos_cubiertos_auditoria_completa'; para minimizar el número de auditorías la completa domina a las demás variaciones
-  - campos no usados en esta versión (corresponden a las variantes): parametros.presupuesto_conjunto_aceleracion_y_auditoria = 100; categorias_riesgo[].importancia; etapas[].variaciones_auditoria (costos de auditoría parcial y completa)
+  - auditoría (base): cada etapa es una interacción candidata con la cobertura de 'riesgos_cubiertos_auditoria_completa'; para minimizar el número de auditorías la completa domina a las demás variaciones
+  - auditoría ponderada: 35 candidatas (la auditoría completa de cada etapa con 'costo_auditoria' y cada variación con costo o cobertura distinta, con nombre 'etapa:variación'); importancias de 'categorias_riesgo[].importancia'
 
 === Parte 1: aceleración de la cadena (programación dinámica) ===
 n = 20 etapas, presupuesto B = 72, duración normal = 501
@@ -78,7 +79,7 @@ Reconstrucción (de la última etapa a la primera):
 Etapas aceleradas: ['E02', 'E03', 'E04', 'E06', 'E08', 'E12'] (posiciones [2, 3, 4, 6, 8, 12])
 Costo total = 72 <= B = 72; reducción = 55; duración mínima = 446
 Verificación: {'costo_dentro_del_presupuesto': True, 'reduccion_coincide_con_tabla': True, 'd_menor_o_igual_t': True}
-Tiempo (ms): mediana = 0.1297, mínimo = 0.1263
+Tiempo (ms): mediana = 0.074, mínimo = 0.0717
 
 === Parte 2: cobertura de auditoría (voraz) ===
 n = 20 interacciones, r = 12 categorías, d = 4
@@ -91,4 +92,31 @@ Elecciones del voraz:
 Interacciones auditadas: ['E01', 'E16', 'E06', 'E03'] (4 auditorías)
 Verificación: {'cubre_todas_las_categorias': True}
 Óptimo exacto (programación dinámica sobre subconjuntos de categorías): 4 -> ['E07', 'E17', 'E18', 'E19']; razón voraz/óptimo = 1.0; cota H(d) = 2.083333; cumple la cota: True
-Tiempo voraz (ms): mediana = 0.03, mínimo = 0.0271
+Tiempo voraz (ms): mediana = 0.0164, mínimo = 0.0154
+
+=== Variante 1: cobertura de auditoría ponderada (costo e importancia) ===
+n = 35 candidatas, r = 12 categorías, d_w = máx importancia por candidata = 16, W = 42
+Costos: {'E01': 6, 'E01:parcial': 3, 'E02': 7, 'E02:parcial': 4, 'E03': 8, 'E03:parcial': 5, 'E04': 6, 'E05': 7, 'E05:parcial': 4, 'E06': 8, 'E06:parcial': 5, 'E07': 6, 'E07:parcial': 3, 'E08': 8, 'E09': 7, 'E09:parcial': 4, 'E10': 8, 'E10:parcial': 5, 'E11': 6, 'E11:parcial': 3, 'E12': 7, 'E13': 6, 'E13:parcial': 3, 'E14': 7, 'E14:parcial': 4, 'E15': 8, 'E15:parcial': 5, 'E16': 7, 'E17': 8, 'E17:parcial': 5, 'E18': 6, 'E18:parcial': 3, 'E19': 7, 'E19:parcial': 4, 'E20': 8}
+Importancias: {'R01': 4, 'R02': 5, 'R03': 2, 'R04': 5, 'R05': 3, 'R06': 4, 'R07': 2, 'R08': 3, 'R09': 3, 'R10': 5, 'R11': 4, 'R12': 2}
+Elecciones del voraz (menor costo por unidad de importancia nueva):
+  paso 1: E01:parcial costo 3 cubre ['R01', 'R02'] (importancia 9, costo/importancia = 0.333333); quedan 10
+  paso 2: E05 costo 7 cubre ['R04', 'R10', 'R11'] (importancia 14, costo/importancia = 0.5); quedan 7
+  paso 3: E04 costo 6 cubre ['R03', 'R08', 'R09'] (importancia 8, costo/importancia = 0.75); quedan 4
+  paso 4: E13 costo 6 cubre ['R05', 'R06'] (importancia 7, costo/importancia = 0.857143); quedan 2
+  paso 5: E12 costo 7 cubre ['R07', 'R12'] (importancia 4, costo/importancia = 1.75); quedan 0
+Interacciones auditadas: ['E01:parcial', 'E05', 'E04', 'E13', 'E12']; costo total = 29
+Cota adaptada: H(d_w) = 3.380729 (<= H(W) = 4.326743); verificación: {'cubre_todas_las_categorias': True}
+Óptimo exacto (programación dinámica de costo mínimo sobre subconjuntos de categorías): costo 24 -> ['E07', 'E17', 'E18', 'E19:parcial']; razón voraz/óptimo = 1.208333; cumple la cota: True
+Tiempo voraz (ms): mediana = 0.062, mínimo = 0.0524
+
+=== Variante 2: presupuesto conjunto para acelerar y auditar ===
+20 etapas (cadena), 35 interacciones, r = 12, presupuesto conjunto B = 100
+Primero la cobertura (obligatoria) y luego la aceleración con lo que sobra:
+  Exacto (cobertura de costo mínimo): auditar ['E07', 'E17', 'E18', 'E19:parcial'] (programación dinámica de costo mínimo sobre subconjuntos de categorías), costo 24
+    quedan 76 para acelerar (programación dinámica (Mochila 0/1)): ['E03', 'E04', 'E06', 'E08', 'E12', 'E16'], costo 76
+    costo total = 100; duración 501 -> 443
+  Aproximado (voraz de cobertura): auditar ['E01:parcial', 'E05', 'E04', 'E13', 'E12'] (voraz ponderado (Chvátal)), costo 29
+    quedan 71 para acelerar (programación dinámica (Mochila 0/1)): ['E02', 'E03', 'E04', 'E08', 'E10', 'E12'], costo 71
+    costo total = 100; duración 501 -> 447
+  El voraz gasta 5 más en auditoría, la aceleración pierde 5 de presupuesto y la duración aumenta 4
+Tiempos (ms): exacto mediana = 2.3403, mínimo = 2.2491; aproximado mediana = 0.1285, mínimo = 0.1274

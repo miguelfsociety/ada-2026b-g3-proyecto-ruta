@@ -1,5 +1,6 @@
-Caso: caso_04_sintetico   (código v0.2.0, 2026-11-23T21:38:56, Python 3.12.10)
+Caso: caso_04_sintetico   (código v0.3.0, 2026-12-05T14:48:19, Python 3.12.10)
 Archivo: casos/caso_04_sintetico.json (formato propio)
+Partes ejecutadas: aceleracion, auditoria
 
 === Parte 1: aceleración de la cadena (programación dinámica) ===
 n = 10 etapas, presupuesto B = 30, duración normal = 84
@@ -44,7 +45,7 @@ Reconstrucción (de la última etapa a la primera):
 Etapas aceleradas: [2, 3, 4, 5, 6, 7, 10]
 Costo total = 28 <= B = 30; reducción = 56; duración mínima = 28
 Verificación: {'costo_dentro_del_presupuesto': True, 'reduccion_coincide_con_tabla': True, 'd_menor_o_igual_t': True}
-Tiempo (ms): mediana = 0.0345, mínimo = 0.0335
+Tiempo (ms): mediana = 0.0164, mínimo = 0.0162
 
 === Parte 2: cobertura de auditoría (voraz) ===
 n = 8 interacciones, r = 12 categorías, d = 4
@@ -60,4 +61,4 @@ Elecciones del voraz:
 Interacciones auditadas: ['5', '2', '1', '3', '4', '6', '7'] (7 auditorías)
 Verificación: {'cubre_todas_las_categorias': True}
 Óptimo exacto (programación dinámica sobre subconjuntos de categorías): 7 -> ['1', '2', '3', '4', '5', '6', '7']; razón voraz/óptimo = 1.0; cota H(d) = 2.083333; cumple la cota: True
-Tiempo voraz (ms): mediana = 0.0168, mínimo = 0.016
+Tiempo voraz (ms): mediana = 0.0077, mínimo = 0.0075

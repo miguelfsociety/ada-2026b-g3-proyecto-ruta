@@ -1,2 +1,3 @@
 -r requirements.txt
 pytest>=8.0
+matplotlib>=3.8   # solo para las gráficas de python -m ruta.experimentos

@@ -2,9 +2,14 @@
   "caso": "caso_02_reducciones",
   "archivo": "casos/caso_02_reducciones.json",
   "formato": "propio",
+  "variante": null,
+  "partes": [
+    "aceleracion",
+    "auditoria"
+  ],
   "notas_lectura": [],
-  "version_codigo": "0.2.0",
-  "fecha": "2026-11-23T21:38:56",
+  "version_codigo": "0.3.0",
+  "fecha": "2026-12-05T14:48:19",
   "python": "3.12.10",
   "plataforma": "Windows-11-10.0.26300-SP0",
   "repeticiones": 5,
@@ -15,14 +20,14 @@
       "duracion_normal": 12
     },
     "tiempo_ms": {
-      "mediana": 0.0086,
-      "minimo": 0.0074,
+      "mediana": 0.0035,
+      "minimo": 0.003,
       "mediciones": [
-        0.0263,
-        0.0123,
-        0.0086,
-        0.0076,
-        0.0074
+        0.0116,
+        0.0047,
+        0.0035,
+        0.0032,
+        0.003
       ]
     },
     "resultado": {
@@ -148,14 +153,14 @@
     },
     "factible": true,
     "tiempo_ms": {
-      "mediana": 0.0076,
-      "minimo": 0.0066,
+      "mediana": 0.0042,
+      "minimo": 0.0037,
       "mediciones": [
-        0.0154,
-        0.0089,
-        0.0076,
-        0.007,
-        0.0066
+        0.0084,
+        0.0047,
+        0.0042,
+        0.0039,
+        0.0037
       ]
     },
     "resultado": {
@@ -204,7 +209,7 @@
       ],
       "razon_voraz_sobre_optimo": 1.0,
       "cumple_cota_H_d": true,
-      "tiempo_ms": 0.0153
+      "tiempo_ms": 0.0081
     }
   }
 }

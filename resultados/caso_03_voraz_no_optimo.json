@@ -2,9 +2,14 @@
   "caso": "caso_03_voraz_no_optimo",
   "archivo": "casos/caso_03_voraz_no_optimo.json",
   "formato": "propio",
+  "variante": null,
+  "partes": [
+    "aceleracion",
+    "auditoria"
+  ],
   "notas_lectura": [],
-  "version_codigo": "0.2.0",
-  "fecha": "2026-11-23T21:38:56",
+  "version_codigo": "0.3.0",
+  "fecha": "2026-12-05T14:48:19",
   "python": "3.12.10",
   "plataforma": "Windows-11-10.0.26300-SP0",
   "repeticiones": 5,
@@ -15,14 +20,14 @@
       "duracion_normal": 22
     },
     "tiempo_ms": {
-      "mediana": 0.0075,
-      "minimo": 0.0068,
+      "mediana": 0.0039,
+      "minimo": 0.0035,
       "mediciones": [
-        0.0293,
-        0.011,
-        0.0075,
-        0.0068,
-        0.0072
+        0.015,
+        0.0049,
+        0.0039,
+        0.0035,
+        0.0035
       ]
     },
     "resultado": {
@@ -189,14 +194,14 @@
     },
     "factible": true,
     "tiempo_ms": {
-      "mediana": 0.0074,
-      "minimo": 0.0068,
+      "mediana": 0.0037,
+      "minimo": 0.0035,
       "mediciones": [
-        0.012,
-        0.0076,
         0.0074,
-        0.0069,
-        0.0068
+        0.004,
+        0.0037,
+        0.0035,
+        0.0037
       ]
     },
     "resultado": {
@@ -256,7 +261,7 @@
       ],
       "razon_voraz_sobre_optimo": 1.5,
       "cumple_cota_H_d": true,
-      "tiempo_ms": 0.0121
+      "tiempo_ms": 0.0067
     }
   }
 }

@@ -1,0 +1,231 @@
+{
+  "caso": "variante_1",
+  "archivo": "casos_variantes/variante_1.json",
+  "formato": "docente",
+  "variante": "auditoria_ponderada",
+  "partes": [
+    "auditoria",
+    "auditoria_ponderada"
+  ],
+  "notas_lectura": [
+    "variante declarada: auditoria_ponderada",
+    "formato docente: etapas ordenadas según el flujo E01 -> E02 -> E03 -> E04 -> E05 -> E06 -> E07 -> E08 -> E09 -> E10",
+    "auditoría (base): cada etapa es una interacción candidata con la cobertura de 'riesgos_cubiertos_auditoria_completa'; para minimizar el número de auditorías la completa domina a las demás variaciones",
+    "auditoría ponderada: 10 candidatas (la auditoría completa de cada etapa con 'costo_auditoria' y cada variación con costo o cobertura distinta, con nombre 'etapa:variación'); importancias de 'categorias_riesgo[].importancia'"
+  ],
+  "version_codigo": "0.3.0",
+  "fecha": "2026-12-05T14:48:19",
+  "python": "3.12.10",
+  "plataforma": "Windows-11-10.0.26300-SP0",
+  "repeticiones": 5,
+  "auditoria": {
+    "instancia": {
+      "n": 10,
+      "r": 8,
+      "d": 3
+    },
+    "factible": true,
+    "tiempo_ms": {
+      "mediana": 0.0099,
+      "minimo": 0.008,
+      "mediciones": [
+        0.0249,
+        0.0128,
+        0.0099,
+        0.0092,
+        0.008
+      ]
+    },
+    "resultado": {
+      "interacciones_auditadas": [
+        "E01",
+        "E06",
+        "E05"
+      ],
+      "numero_de_auditorias": 3,
+      "d_max_categorias_por_interaccion": 3,
+      "cota_H_d": 1.833333
+    },
+    "traza": {
+      "factibilidad_verificada": true,
+      "elecciones": [
+        {
+          "paso": 1,
+          "interaccion": "E01",
+          "categorias_nuevas": [
+            "R1",
+            "R2",
+            "R3"
+          ],
+          "cantidad_nuevas": 3,
+          "categorias_restantes": 5
+        },
+        {
+          "paso": 2,
+          "interaccion": "E06",
+          "categorias_nuevas": [
+            "R6",
+            "R7",
+            "R8"
+          ],
+          "cantidad_nuevas": 3,
+          "categorias_restantes": 2
+        },
+        {
+          "paso": 3,
+          "interaccion": "E05",
+          "categorias_nuevas": [
+            "R4",
+            "R5"
+          ],
+          "cantidad_nuevas": 2,
+          "categorias_restantes": 0
+        }
+      ],
+      "verificacion": {
+        "cubre_todas_las_categorias": true
+      }
+    },
+    "verificacion_exacta": {
+      "metodo": "programación dinámica sobre subconjuntos de categorías",
+      "optimo": 3,
+      "seleccion_optima": [
+        "E01",
+        "E05",
+        "E06"
+      ],
+      "razon_voraz_sobre_optimo": 1.0,
+      "cumple_cota_H_d": true,
+      "tiempo_ms": 0.0559
+    }
+  },
+  "auditoria_ponderada": {
+    "instancia": {
+      "n": 10,
+      "r": 8,
+      "d": 3,
+      "d_ponderado": 3,
+      "W_importancia_total": 8,
+      "costos": {
+        "E01": 4,
+        "E02": 5,
+        "E03": 3,
+        "E04": 6,
+        "E05": 2,
+        "E06": 7,
+        "E07": 4,
+        "E08": 3,
+        "E09": 5,
+        "E10": 4
+      },
+      "importancias": {
+        "R1": 1,
+        "R2": 1,
+        "R3": 1,
+        "R4": 1,
+        "R5": 1,
+        "R6": 1,
+        "R7": 1,
+        "R8": 1
+      }
+    },
+    "factible": true,
+    "tiempo_ms": {
+      "mediana": 0.0165,
+      "minimo": 0.0154,
+      "mediciones": [
+        0.0269,
+        0.0191,
+        0.0165,
+        0.0161,
+        0.0154
+      ]
+    },
+    "resultado": {
+      "interacciones_auditadas": [
+        "E03",
+        "E01",
+        "E05",
+        "E09"
+      ],
+      "numero_de_auditorias": 4,
+      "costo_total": 14,
+      "d_ponderado_max_importancia_por_interaccion": 3,
+      "cota_H_d_ponderado": 1.833333
+    },
+    "traza": {
+      "factibilidad_verificada": true,
+      "elecciones": [
+        {
+          "paso": 1,
+          "interaccion": "E03",
+          "costo": 3,
+          "categorias_nuevas": [
+            "R3",
+            "R5",
+            "R6"
+          ],
+          "importancia_nueva": 3,
+          "costo_por_importancia": 1.0,
+          "categorias_restantes": 5
+        },
+        {
+          "paso": 2,
+          "interaccion": "E01",
+          "costo": 4,
+          "categorias_nuevas": [
+            "R1",
+            "R2"
+          ],
+          "importancia_nueva": 2,
+          "costo_por_importancia": 2.0,
+          "categorias_restantes": 3
+        },
+        {
+          "paso": 3,
+          "interaccion": "E05",
+          "costo": 2,
+          "categorias_nuevas": [
+            "R4"
+          ],
+          "importancia_nueva": 1,
+          "costo_por_importancia": 2.0,
+          "categorias_restantes": 2
+        },
+        {
+          "paso": 4,
+          "interaccion": "E09",
+          "costo": 5,
+          "categorias_nuevas": [
+            "R7",
+            "R8"
+          ],
+          "importancia_nueva": 2,
+          "costo_por_importancia": 2.5,
+          "categorias_restantes": 0
+        }
+      ],
+      "cota": {
+        "d_ponderado": 3,
+        "H_d_ponderado": 1.833333,
+        "W_importancia_total": 8,
+        "H_W": 2.717857
+      },
+      "verificacion": {
+        "cubre_todas_las_categorias": true
+      }
+    },
+    "verificacion_exacta": {
+      "metodo": "programación dinámica de costo mínimo sobre subconjuntos de categorías",
+      "costo_optimo": 13,
+      "seleccion_optima": [
+        "E01",
+        "E05",
+        "E06"
+      ],
+      "razon_voraz_sobre_optimo": 1.076923,
+      "cumple_cota_H_d_ponderado": true,
+      "tiempo_ms": 0.0532
+    }
+  }
+}

@@ -2,3 +2,10 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .venv/
+
+# Material del curso y documentos de la docente (no se versionan)
+ADA_24A___Notas.pdf
+Análisis y Diseño de Algoritmos; Un enfoque práctico.pdf
+Proyecto-2026B.pdf
+Proyecto_ADAG3.docx
+LEEME.md

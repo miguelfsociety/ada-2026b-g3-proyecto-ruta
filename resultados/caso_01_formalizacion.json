@@ -2,9 +2,14 @@
   "caso": "caso_01_formalizacion",
   "archivo": "casos/caso_01_formalizacion.json",
   "formato": "propio",
+  "variante": null,
+  "partes": [
+    "aceleracion",
+    "auditoria"
+  ],
   "notas_lectura": [],
-  "version_codigo": "0.2.0",
-  "fecha": "2026-11-23T21:38:56",
+  "version_codigo": "0.3.0",
+  "fecha": "2026-12-05T14:48:19",
   "python": "3.12.10",
   "plataforma": "Windows-11-10.0.26300-SP0",
   "repeticiones": 5,
@@ -15,14 +20,14 @@
       "duracion_normal": 23
     },
     "tiempo_ms": {
-      "mediana": 0.012,
-      "minimo": 0.0076,
+      "mediana": 0.0064,
+      "minimo": 0.0044,
       "mediciones": [
-        0.0399,
-        0.0191,
-        0.012,
-        0.0087,
-        0.0076
+        0.0249,
+        0.0105,
+        0.0064,
+        0.005,
+        0.0044
       ]
     },
     "resultado": {
@@ -182,14 +187,14 @@
     },
     "factible": true,
     "tiempo_ms": {
-      "mediana": 0.0097,
-      "minimo": 0.0072,
+      "mediana": 0.0053,
+      "minimo": 0.0041,
       "mediciones": [
-        0.0243,
-        0.0137,
-        0.0097,
+        0.0152,
         0.0075,
-        0.0072
+        0.0053,
+        0.0043,
+        0.0041
       ]
     },
     "resultado": {
@@ -239,7 +244,7 @@
       ],
       "razon_voraz_sobre_optimo": 1.0,
       "cumple_cota_H_d": true,
-      "tiempo_ms": 0.0189
+      "tiempo_ms": 0.0113
     }
   }
 }

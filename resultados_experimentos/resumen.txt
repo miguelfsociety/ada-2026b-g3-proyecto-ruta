@@ -1,0 +1,73 @@
+Validación experimental (código v0.3.0)
+
+mochila_cadena: Parte 1: programación dinámica (Mochila 0/1) en una cadena
+  T(n) = n·(B'+1); c ajustada = 5.256e-05 ms por operación
+  pendiente log-log: medida = 1.023, teórica = 1.0 (si son parecidas, el tiempo crece como T; si la medida es menor, T es una cota superior holgada para estas instancias)
+  n (etapas) =    100: tiempo =       1.9708 ms, T =         40,100, tiempo/T = 4.915e-05
+  n (etapas) =    200: tiempo =       4.1894 ms, T =         80,200, tiempo/T = 5.224e-05
+  n (etapas) =    400: tiempo =       8.5196 ms, T =        160,400, tiempo/T = 5.311e-05
+  n (etapas) =    800: tiempo =      17.5694 ms, T =        320,800, tiempo/T = 5.477e-05
+  n (etapas) =   1600: tiempo =      33.3573 ms, T =        641,600, tiempo/T = 5.199e-05
+
+ruta_mas_larga_dag: Variante 3: ruta más larga en el DAG (orden topológico)
+  T(n) = n + m; c ajustada = 1.742e-04 ms por operación
+  pendiente log-log: medida = 1.184, teórica = 1.002 (si son parecidas, el tiempo crece como T; si la medida es menor, T es una cota superior holgada para estas instancias)
+  n (etapas) =   2000: tiempo =       0.6489 ms, T =          5,972, tiempo/T = 1.087e-04
+  n (etapas) =   4000: tiempo =       1.3813 ms, T =         11,942, tiempo/T = 1.157e-04
+  n (etapas) =   8000: tiempo =       3.0361 ms, T =         23,958, tiempo/T = 1.267e-04
+  n (etapas) =  16000: tiempo =       6.5515 ms, T =         48,016, tiempo/T = 1.364e-04
+  n (etapas) =  32000: tiempo =      18.0350 ms, T =         96,060, tiempo/T = 1.877e-04
+
+serie_paralelo_dag: Variante 3: programación dinámica serie-paralelo (sin cruces)
+  T(n) = (n+m)·(B'+1)²; c ajustada = 8.298e-06 ms por operación
+  pendiente log-log: medida = 1.015, teórica = 0.994 (si son parecidas, el tiempo crece como T; si la medida es menor, T es una cota superior holgada para estas instancias)
+  n (etapas) =     20: tiempo =       0.6070 ms, T =         77,326, tiempo/T = 7.850e-06
+  n (etapas) =     40: tiempo =       1.1948 ms, T =        149,609, tiempo/T = 7.986e-06
+  n (etapas) =     80: tiempo =       2.4213 ms, T =        302,580, tiempo/T = 8.002e-06
+  n (etapas) =    160: tiempo =       4.9314 ms, T =        603,479, tiempo/T = 8.172e-06
+  n (etapas) =    320: tiempo =      10.0701 ms, T =      1,205,277, tiempo/T = 8.355e-06
+
+fuerza_bruta_dag: Variante 3: fuerza bruta en un DAG con cruces
+  T(n) = 2^n·(n+m); c ajustada = 3.992e-05 ms por operación
+  pendiente log-log: medida = 8.589, teórica = 9.037 (si son parecidas, el tiempo crece como T; si la medida es menor, T es una cota superior holgada para estas instancias)
+  n (etapas) =      8: tiempo =       0.2389 ms, T =          4,352, tiempo/T = 5.489e-05
+  n (etapas) =     10: tiempo =       1.0294 ms, T =         21,504, tiempo/T = 4.787e-05
+  n (etapas) =     12: tiempo =       4.7792 ms, T =        106,496, tiempo/T = 4.488e-05
+  n (etapas) =     14: tiempo =      20.8381 ms, T =        491,520, tiempo/T = 4.240e-05
+  n (etapas) =     16: tiempo =      93.9069 ms, T =      2,359,296, tiempo/T = 3.980e-05
+
+voraz_dag: Variante 3: voraz sobre la ruta crítica (cota superior)
+  T(n) = n²·(n+m); c ajustada = 4.087e-08 ms por operación
+  pendiente log-log: medida = 1.312, teórica = 3.032 (si son parecidas, el tiempo crece como T; si la medida es menor, T es una cota superior holgada para estas instancias)
+  n (etapas) =     25: tiempo =       0.1749 ms, T =         35,625, tiempo/T = 4.909e-06
+  n (etapas) =     50: tiempo =       0.3712 ms, T =        295,000, tiempo/T = 1.258e-06
+  n (etapas) =    100: tiempo =       1.1506 ms, T =      2,450,000, tiempo/T = 4.696e-07
+  n (etapas) =    200: tiempo =       2.5763 ms, T =     19,800,000, tiempo/T = 1.301e-07
+  n (etapas) =    400: tiempo =       6.2697 ms, T =    159,200,000, tiempo/T = 3.938e-08
+
+voraz_ponderado: Variante 1: voraz de cobertura ponderada (n = r)
+  T(n) = n·r·mín(n, r); c ajustada = 1.073e-07 ms por operación
+  pendiente log-log: medida = 2.056, teórica = 3.0 (si son parecidas, el tiempo crece como T; si la medida es menor, T es una cota superior holgada para estas instancias)
+  n = r =     50: tiempo =       0.1849 ms, T =        125,000, tiempo/T = 1.479e-06
+  n = r =    100: tiempo =       0.6732 ms, T =      1,000,000, tiempo/T = 6.732e-07
+  n = r =    200: tiempo =       3.1623 ms, T =      8,000,000, tiempo/T = 3.953e-07
+  n = r =    400: tiempo =      12.0850 ms, T =     64,000,000, tiempo/T = 1.888e-07
+  n = r =    800: tiempo =      54.2329 ms, T =    512,000,000, tiempo/T = 1.059e-07
+
+exacta_ponderada_categorias: Variante 1: cobertura de costo mínimo por subconjuntos de categorías
+  T(n) = n·2^r; c ajustada = 4.082e-05 ms por operación
+  pendiente log-log: medida = 9.035, teórica = 8.963 (si son parecidas, el tiempo crece como T; si la medida es menor, T es una cota superior holgada para estas instancias)
+  r (categorías) =      8: tiempo =       0.1563 ms, T =          4,096, tiempo/T = 3.816e-05
+  r (categorías) =     10: tiempo =       0.8615 ms, T =         20,480, tiempo/T = 4.207e-05
+  r (categorías) =     12: tiempo =       3.9469 ms, T =         98,304, tiempo/T = 4.015e-05
+  r (categorías) =     14: tiempo =      18.8421 ms, T =        458,752, tiempo/T = 4.107e-05
+  r (categorías) =     16: tiempo =      85.5918 ms, T =      2,097,152, tiempo/T = 4.081e-05
+
+presupuesto_conjunto: Variante 2: cobertura mínima + mochila con lo que sobra (r = 10, B = 300)
+  T(n) = n·2^r + n·B; c ajustada = 4.171e-05 ms por operación
+  pendiente log-log: medida = 1.086, teórica = 1.0 (si son parecidas, el tiempo crece como T; si la medida es menor, T es una cota superior holgada para estas instancias)
+  n (etapas = interacciones) =     50: tiempo =       2.1278 ms, T =         66,200, tiempo/T = 3.214e-05
+  n (etapas = interacciones) =    100: tiempo =       5.0882 ms, T =        132,400, tiempo/T = 3.843e-05
+  n (etapas = interacciones) =    200: tiempo =      10.3790 ms, T =        264,800, tiempo/T = 3.920e-05
+  n (etapas = interacciones) =    400: tiempo =      21.2979 ms, T =        529,600, tiempo/T = 4.022e-05
+  n (etapas = interacciones) =    800: tiempo =      44.8364 ms, T =      1,059,200, tiempo/T = 4.233e-05
