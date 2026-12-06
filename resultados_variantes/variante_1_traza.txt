@@ -1,4 +1,4 @@
-Caso: variante_1   (código v0.3.0, 2026-12-05T14:48:19, Python 3.12.10)
+Caso: variante_1   (código v0.3.1, 2026-12-06T11:02:57, Python 3.12.10)
 Archivo: casos_variantes/variante_1.json (formato docente)
 Variante declarada: auditoria_ponderada
 Partes ejecutadas: auditoria, auditoria_ponderada
@@ -18,7 +18,7 @@ Elecciones del voraz:
 Interacciones auditadas: ['E01', 'E06', 'E05'] (3 auditorías)
 Verificación: {'cubre_todas_las_categorias': True}
 Óptimo exacto (programación dinámica sobre subconjuntos de categorías): 3 -> ['E01', 'E05', 'E06']; razón voraz/óptimo = 1.0; cota H(d) = 1.833333; cumple la cota: True
-Tiempo voraz (ms): mediana = 0.0099, mínimo = 0.008
+Tiempo voraz (ms): mediana = 0.0087, mínimo = 0.0075
 
 === Variante 1: cobertura de auditoría ponderada (costo e importancia) ===
 n = 10 candidatas, r = 8 categorías, d_w = máx importancia por candidata = 3, W = 8
@@ -32,4 +32,4 @@ Elecciones del voraz (menor costo por unidad de importancia nueva):
 Interacciones auditadas: ['E03', 'E01', 'E05', 'E09']; costo total = 14
 Cota adaptada: H(d_w) = 1.833333 (<= H(W) = 2.717857); verificación: {'cubre_todas_las_categorias': True}
 Óptimo exacto (programación dinámica de costo mínimo sobre subconjuntos de categorías): costo 13 -> ['E01', 'E05', 'E06']; razón voraz/óptimo = 1.076923; cumple la cota: True
-Tiempo voraz (ms): mediana = 0.0165, mínimo = 0.0154
+Tiempo voraz (ms): mediana = 0.0153, mínimo = 0.0148

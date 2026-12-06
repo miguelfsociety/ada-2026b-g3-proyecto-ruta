@@ -1,4 +1,4 @@
-Caso: caso_01_formalizacion   (código v0.3.0, 2026-12-05T14:48:19, Python 3.12.10)
+Caso: caso_01_formalizacion   (código v0.3.1, 2026-12-06T11:02:57, Python 3.12.10)
 Archivo: casos/caso_01_formalizacion.json (formato propio)
 Partes ejecutadas: aceleracion, auditoria
 
@@ -27,7 +27,7 @@ Reconstrucción (de la última etapa a la primera):
 Etapas aceleradas: [2, 3]
 Costo total = 6 <= B = 6; reducción = 8; duración mínima = 15
 Verificación: {'costo_dentro_del_presupuesto': True, 'reduccion_coincide_con_tabla': True, 'd_menor_o_igual_t': True}
-Tiempo (ms): mediana = 0.0064, mínimo = 0.0044
+Tiempo (ms): mediana = 0.0065, mínimo = 0.0051
 
 === Parte 2: cobertura de auditoría (voraz) ===
 n = 4 interacciones, r = 5 categorías, d = 3
@@ -38,4 +38,4 @@ Elecciones del voraz:
 Interacciones auditadas: ['1', '3'] (2 auditorías)
 Verificación: {'cubre_todas_las_categorias': True}
 Óptimo exacto (programación dinámica sobre subconjuntos de categorías): 2 -> ['1', '3']; razón voraz/óptimo = 1.0; cota H(d) = 1.833333; cumple la cota: True
-Tiempo voraz (ms): mediana = 0.0053, mínimo = 0.0041
+Tiempo voraz (ms): mediana = 0.0049, mínimo = 0.0037

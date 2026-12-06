@@ -12,8 +12,8 @@
     "el archivo lista las etapas en otro orden; se usa el orden del flujo",
     "auditoría (base): cada etapa es una interacción candidata con la cobertura de 'riesgos_cubiertos_auditoria_completa'; para minimizar el número de auditorías la completa domina a las demás variaciones"
   ],
-  "version_codigo": "0.3.0",
-  "fecha": "2026-12-05T14:48:19",
+  "version_codigo": "0.3.1",
+  "fecha": "2026-12-06T11:02:57",
   "python": "3.12.10",
   "plataforma": "Windows-11-10.0.26300-SP0",
   "repeticiones": 5,
@@ -26,48 +26,48 @@
     },
     "tiempos_ms": {
       "ruta_mas_larga": {
-        "mediana": 0.0087,
-        "minimo": 0.0077,
+        "mediana": 0.0077,
+        "minimo": 0.0068,
         "mediciones": [
-          0.0243,
-          0.0125,
-          0.0087,
+          0.0154,
+          0.0097,
           0.0077,
-          0.008
+          0.0071,
+          0.0068
         ]
       },
       "exacto": {
-        "mediana": 0.1397,
-        "minimo": 0.1308,
+        "mediana": 0.1394,
+        "minimo": 0.1287,
         "mediciones": [
-          0.1772,
-          0.1435,
-          0.1366,
-          0.1397,
-          0.1308
+          0.1734,
+          0.1394,
+          0.1324,
+          0.144,
+          0.1287
         ]
       },
       "voraz": {
-        "mediana": 0.0544,
-        "minimo": 0.0527,
+        "mediana": 0.0527,
+        "minimo": 0.0508,
         "mediciones": [
-          0.0699,
-          0.0577,
-          0.0544,
+          0.0673,
+          0.0543,
           0.0527,
-          0.0529
+          0.0515,
+          0.0508
         ]
       }
     },
     "tiempo_ms": {
-      "mediana": 0.1397,
-      "minimo": 0.1308,
+      "mediana": 0.1394,
+      "minimo": 0.1287,
       "mediciones": [
-        0.1772,
-        0.1435,
-        0.1366,
-        0.1397,
-        0.1308
+        0.1734,
+        0.1394,
+        0.1324,
+        0.144,
+        0.1287
       ]
     },
     "resultado": {
@@ -127,6 +127,16 @@
           "E04",
           "E10"
         ],
+        "rutas_criticas": [
+          [
+            "E01",
+            "E02",
+            "E03",
+            "E04",
+            "E10"
+          ]
+        ],
+        "numero_de_rutas_criticas": 1,
         "etapas": [
           {
             "id": "E01",
@@ -241,6 +251,23 @@
           "E04",
           "E10"
         ],
+        "rutas_criticas_despues": [
+          [
+            "E01",
+            "E02",
+            "E03",
+            "E04",
+            "E10"
+          ],
+          [
+            "E01",
+            "E05",
+            "E06",
+            "E07",
+            "E10"
+          ]
+        ],
+        "numero_de_rutas_criticas_despues": 2,
         "verificacion": {
           "costo_dentro_del_presupuesto": true,
           "duracion_coincide_con_ruta_mas_larga": true
@@ -281,6 +308,23 @@
           "E04",
           "E10"
         ],
+        "rutas_criticas_despues": [
+          [
+            "E01",
+            "E02",
+            "E03",
+            "E04",
+            "E10"
+          ],
+          [
+            "E01",
+            "E05",
+            "E06",
+            "E07",
+            "E10"
+          ]
+        ],
+        "numero_de_rutas_criticas_despues": 2,
         "verificacion": {
           "costo_dentro_del_presupuesto": true,
           "duracion_coincide_con_ruta_mas_larga": true

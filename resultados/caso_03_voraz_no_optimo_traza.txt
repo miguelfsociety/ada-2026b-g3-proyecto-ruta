@@ -1,4 +1,4 @@
-Caso: caso_03_voraz_no_optimo   (código v0.3.0, 2026-12-05T14:48:19, Python 3.12.10)
+Caso: caso_03_voraz_no_optimo   (código v0.3.1, 2026-12-06T11:02:57, Python 3.12.10)
 Archivo: casos/caso_03_voraz_no_optimo.json (formato propio)
 Partes ejecutadas: aceleracion, auditoria
 
@@ -24,7 +24,7 @@ Reconstrucción (de la última etapa a la primera):
 Etapas aceleradas: ['recepcion', 'validacion', 'respuesta'] (posiciones [1, 2, 3])
 Costo total = 10 <= B = 100; reducción = 14; duración mínima = 8
 Verificación: {'costo_dentro_del_presupuesto': True, 'reduccion_coincide_con_tabla': True, 'd_menor_o_igual_t': True}
-Tiempo (ms): mediana = 0.0039, mínimo = 0.0035
+Tiempo (ms): mediana = 0.0041, mínimo = 0.0037
 
 === Parte 2: cobertura de auditoría (voraz) ===
 n = 3 interacciones, r = 6 categorías, d = 4
@@ -36,4 +36,4 @@ Elecciones del voraz:
 Interacciones auditadas: ['I3', 'I1', 'I2'] (3 auditorías)
 Verificación: {'cubre_todas_las_categorias': True}
 Óptimo exacto (programación dinámica sobre subconjuntos de categorías): 2 -> ['I1', 'I2']; razón voraz/óptimo = 1.5; cota H(d) = 2.083333; cumple la cota: True
-Tiempo voraz (ms): mediana = 0.0037, mínimo = 0.0035
+Tiempo voraz (ms): mediana = 0.0042, mínimo = 0.0039

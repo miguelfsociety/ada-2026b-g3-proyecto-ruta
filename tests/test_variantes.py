@@ -354,4 +354,99 @@ def test_experimentos_rapidos(tmp_path):
                               "--repeticiones", "1"]) == 0
     filas = (tmp_path / "tiempos.csv").read_text(encoding="utf-8").splitlines()
     assert len(filas) == 1 + 5 * len(experimentos.EXPERIMENTOS)   # al menos 5 tamaños por experimento
+    assert "memoria_pico_bytes" in filas[0] and "M_teorica" in filas[0]
+    assert {"mochila_B", "serie_paralelo_B"} <= {e.nombre for e in experimentos.EXPERIMENTOS}
     assert all(len(e.tamanos) >= 5 and e.tamanos == sorted(e.tamanos) for e in experimentos.EXPERIMENTOS)
+
+
+# ------------------------------------------------------------ Casos borde (aportes de la rama feat/variantes)
+
+def test_todas_las_rutas_criticas_variante_3():
+    inst = cargar_caso(VARIANTES / "variante_3.json").aceleracion
+    nombres = lambda rutas: [[inst.etapas[v].nombre for v in r] for r in rutas]   # noqa: E731
+    rutas, total = grafo.rutas_criticas(inst)
+    assert total == 1 and nombres(rutas) == [["E01", "E02", "E03", "E04", "E10"]]
+    # después del óptimo quedan dos rutas empatadas: por eso el voraz se detiene
+    opt = grafo.exacta_serie_paralelo(inst)
+    rutas, total = grafo.rutas_criticas(inst, set(opt.aceleradas))
+    assert total == 2 and nombres(rutas) == [["E01", "E02", "E03", "E04", "E10"],
+                                             ["E01", "E05", "E06", "E07", "E10"]]
+
+
+def test_rutas_criticas_cuenta_sin_listar_todas():
+    # k rombos en serie: 2^k rutas críticas empatadas; se cuentan todas y se listan a lo sumo `maximo`
+    k, aristas, etapas = 12, [], [Etapa(1, 1, 0)]
+    for i in range(k):
+        a, b, c = len(etapas), len(etapas) + 1, len(etapas) + 2
+        etapas += [Etapa(1, 1, 0), Etapa(1, 1, 0), Etapa(1, 1, 0)]
+        aristas += [(a - 1, a), (a - 1, b), (a, c), (b, c)]
+    inst = InstanciaAceleracion(etapas, 0, aristas=aristas)
+    rutas, total = grafo.rutas_criticas(inst, maximo=5)
+    assert total == 2 ** k and len(rutas) == 5
+    assert all(sum(grafo.duraciones(inst, set())[v] for v in r) == grafo.ruta_mas_larga(inst).duracion
+               for r in rutas)
+
+
+def test_empate_de_rutas_con_duraciones_decimales():
+    # 0.1 + 0.2 no es exactamente 0.3 en punto flotante; el empate se detecta con tolerancia
+    inst = InstanciaAceleracion([Etapa(0.1, 1, 0), Etapa(0.2, 1, 0), Etapa(0.3, 1, 0)], 0,
+                                aristas=[(0, 1)])
+    _, total = grafo.rutas_criticas(inst)
+    assert total == 2 and len(grafo.ruta_mas_larga(inst).criticas) == 3
+
+
+def test_reduccion_cero_y_presupuesto_cero():
+    inst = InstanciaAceleracion([Etapa(5, 1, 0), Etapa(4, 1, 2)], presupuesto=10, aristas=[(0, 1)])
+    for sol in (grafo.exacta_serie_paralelo(inst), grafo.exacta_fuerza_bruta(inst), grafo.voraz_ruta_critica(inst)):
+        assert sol.aceleradas == [1] and sol.duracion == 7   # acelerar la etapa con d = 0 no sirve
+    sin = inst.con_presupuesto(0)
+    for sol in (grafo.exacta_serie_paralelo(sin), grafo.exacta_fuerza_bruta(sin), grafo.voraz_ruta_critica(sin)):
+        assert sol.aceleradas == [] and sol.costo == 0 and sol.duracion == 9
+
+
+@pytest.mark.parametrize("costo", [-1, 2.5, "3", True, None])
+def test_docente_rechaza_costos_de_auditoria_invalidos(costo):
+    datos = {
+        "parametros": {"presupuesto_aceleracion_B": 1},
+        "flujo": [],
+        "categorias_riesgo": [{"id": "R1"}],
+        "etapas": [{"id": "A", "duracion_normal": 5, "costo_aceleracion": 2, "reduccion_tiempo_si_acelera": 1,
+                    "costo_auditoria": costo, "riesgos_cubiertos_auditoria_completa": ["R1"]}],
+    }
+    with pytest.raises(ErrorDeFormato):
+        caso_desde_dict(datos)
+
+
+def test_v2_permite_auditar_y_acelerar_la_misma_etapa():
+    caso = cargar_caso(VARIANTES / "variante_2.json")
+    aud = caso.auditoria_ponderada
+    plan = conjunto.exacto(caso.flujo, aud, 30)
+    filas = conjunto.decisiones_por_etapa(caso.flujo, aud, plan)
+    ambas = [f["etapa"] for f in filas if f["auditar"] and f["acelerar"]]
+    assert ambas == ["E01", "E02"]
+    assert sum(f["costo_auditoria"] + f["costo_aceleracion"] for f in filas) == 30
+    assert sorted(r for f in filas for r in f["riesgos_nuevos"]) == aud.categorias
+
+
+@pytest.mark.parametrize("semilla", range(30))
+def test_verificacion_por_enumeracion_coincide_con_el_exacto(semilla):
+    rng = random.Random(4000 + semilla)
+    caso = caso_desde_dict(generar_caso("t", rng.randint(1, 7), 0, rng.randint(1, 6), rng.randint(1, 5),
+                                        semilla, p=0.4, costos_auditoria=True, cmax_aud=6,
+                                        flujo=rng.choice(["cadena", "serie_paralelo", "general"]),
+                                        presupuesto_conjunto=rng.randint(0, 40)))
+    aud = caso.auditoria_ponderada or caso.auditoria
+    ex = conjunto.exacto(caso.flujo, aud, caso.presupuesto_conjunto)
+    ver = conjunto.verificar_por_enumeracion(caso.flujo, aud, caso.presupuesto_conjunto)
+    assert ver["factible"] == ex.factible
+    if ex.factible:
+        assert ver["duracion_optima"] == ex.duracion_minima
+    assert conjunto.decisiones_por_etapa(caso.flujo, aud, ex) is None   # formato propio: sin etapas por candidata
+
+
+def test_trazas_muestran_rutas_y_verificacion(tmp_path):
+    assert ejecutar.main([str(VARIANTES), "--salida", str(tmp_path), "--repeticiones", "1"]) == 0
+    v3 = (tmp_path / "variante_3_traza.txt").read_text(encoding="utf-8")
+    assert "Rutas críticas después: 2" in v3 and "E01 -> E05 -> E06 -> E07 -> E10" in v3
+    v2 = (tmp_path / "variante_2_traza.txt").read_text(encoding="utf-8")
+    assert "Hipótesis: auditar y acelerar" in v2 and "coincide con el exacto: True" in v2

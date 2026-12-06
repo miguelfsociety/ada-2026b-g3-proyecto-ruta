@@ -13,8 +13,8 @@
     "auditoría (base): cada etapa es una interacción candidata con la cobertura de 'riesgos_cubiertos_auditoria_completa'; para minimizar el número de auditorías la completa domina a las demás variaciones",
     "auditoría ponderada: 10 candidatas (la auditoría completa de cada etapa con 'costo_auditoria' y cada variación con costo o cobertura distinta, con nombre 'etapa:variación'); importancias de 'categorias_riesgo[].importancia'"
   ],
-  "version_codigo": "0.3.0",
-  "fecha": "2026-12-05T14:48:19",
+  "version_codigo": "0.3.1",
+  "fecha": "2026-12-06T11:02:57",
   "python": "3.12.10",
   "plataforma": "Windows-11-10.0.26300-SP0",
   "repeticiones": 5,
@@ -26,14 +26,14 @@
     },
     "factible": true,
     "tiempo_ms": {
-      "mediana": 0.0099,
-      "minimo": 0.008,
+      "mediana": 0.0087,
+      "minimo": 0.0075,
       "mediciones": [
-        0.0249,
-        0.0128,
-        0.0099,
-        0.0092,
-        0.008
+        0.025,
+        0.0122,
+        0.0087,
+        0.0079,
+        0.0075
       ]
     },
     "resultado": {
@@ -96,7 +96,7 @@
       ],
       "razon_voraz_sobre_optimo": 1.0,
       "cumple_cota_H_d": true,
-      "tiempo_ms": 0.0559
+      "tiempo_ms": 0.0505
     }
   },
   "auditoria_ponderada": {
@@ -131,14 +131,14 @@
     },
     "factible": true,
     "tiempo_ms": {
-      "mediana": 0.0165,
-      "minimo": 0.0154,
+      "mediana": 0.0153,
+      "minimo": 0.0148,
       "mediciones": [
-        0.0269,
-        0.0191,
-        0.0165,
-        0.0161,
-        0.0154
+        0.026,
+        0.0177,
+        0.0153,
+        0.0148,
+        0.0149
       ]
     },
     "resultado": {
@@ -225,7 +225,7 @@
       ],
       "razon_voraz_sobre_optimo": 1.076923,
       "cumple_cota_H_d_ponderado": true,
-      "tiempo_ms": 0.0532
+      "tiempo_ms": 0.0535
     }
   }
 }

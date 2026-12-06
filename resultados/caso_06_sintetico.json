@@ -8,8 +8,8 @@
     "auditoria"
   ],
   "notas_lectura": [],
-  "version_codigo": "0.3.0",
-  "fecha": "2026-12-05T14:48:19",
+  "version_codigo": "0.3.1",
+  "fecha": "2026-12-06T11:02:57",
   "python": "3.12.10",
   "plataforma": "Windows-11-10.0.26300-SP0",
   "repeticiones": 5,
@@ -20,14 +20,14 @@
       "duracion_normal": 651
     },
     "tiempo_ms": {
-      "mediana": 0.8087,
-      "minimo": 0.804,
+      "mediana": 0.799,
+      "minimo": 0.7822,
       "mediciones": [
-        0.8324,
-        0.828,
-        0.8087,
-        0.8041,
-        0.804
+        0.8049,
+        0.799,
+        0.7957,
+        0.7822,
+        0.8172
       ]
     },
     "resultado": {
@@ -655,14 +655,14 @@
     },
     "factible": true,
     "tiempo_ms": {
-      "mediana": 0.0668,
-      "minimo": 0.0631,
+      "mediana": 0.0661,
+      "minimo": 0.0628,
       "mediciones": [
-        0.0702,
-        0.065,
-        0.0631,
-        0.0668,
-        0.0706
+        0.073,
+        0.0667,
+        0.0635,
+        0.0628,
+        0.0661
       ]
     },
     "resultado": {

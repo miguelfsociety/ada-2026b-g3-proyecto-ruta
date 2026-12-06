@@ -6,7 +6,7 @@ etapa pesa su duración, normal o acelerada). Por eso primero se calcula la ruta
 más larga y después se decide qué acelerar:
 
 1. `ruta_mas_larga`: programación dinámica sobre el orden topológico (método de
-   la ruta crítica). Ida: ES[v] = máx(EF[u] : u -> v), EF[v] = ES[v] + t'_v.
+   la ruta crítica); `rutas_criticas` lista además todas las rutas empatadas. Ida: ES[v] = máx(EF[u] : u -> v), EF[v] = ES[v] + t'_v.
    Vuelta: LF[v] = mín(LS[w] : v -> w), LS[v] = LF[v] - t'_v. Holgura
    LS[v] - ES[v]; las etapas con holgura 0 son críticas. Cada etapa y cada
    arista se visitan una vez en cada pasada: Θ(n + m).
@@ -166,6 +166,42 @@ def ruta_mas_larga(inst: InstanciaAceleracion, aceleradas=frozenset(),
             v = mejor_pred[v]
         ruta.reverse()
     return ResultadoRuta(total, ruta, ES, EF, LS, [LS[v] - ES[v] for v in range(n)])
+
+
+MAX_RUTAS_LISTADAS = 20
+
+
+def rutas_criticas(inst: InstanciaAceleracion, aceleradas=frozenset(), est: Estructura | None = None,
+                   maximo: int = MAX_RUTAS_LISTADAS) -> tuple[list[list[int]], int]:
+    """Todas las rutas críticas (empates incluidos): (hasta `maximo` rutas, total de rutas).
+
+    Una arista u -> v es "ajustada" si EF[u] = ES[v]: la etapa v empieza justo
+    cuando termina u. Las rutas críticas son los caminos de aristas ajustadas
+    que terminan en una etapa con EF = duración y empiezan en una etapa sin
+    predecesor ajustado. El total se cuenta con una DP en orden topológico,
+    Θ(n + m); listar las rutas cuesta O(n) por ruta, por eso se listan a lo
+    sumo `maximo` (en un DAG puede haber una cantidad exponencial de empates).
+    """
+    est = est or estructura(inst)
+    res = ruta_mas_larga(inst, aceleradas, est)
+    tol = _EPS * max(1.0, abs(res.duracion))
+    ES, EF = res.inicio_temprano, res.fin_temprano
+    ajustados = [[u for u in est.pred[v] if abs(EF[u] - ES[v]) <= tol] for v in range(inst.n)]
+    cuantas = [0] * inst.n                  # rutas ajustadas que terminan en v
+    for v in est.orden:
+        cuantas[v] = sum(cuantas[u] for u in ajustados[v]) if ajustados[v] else 1
+    finales = [v for v in range(inst.n) if abs(EF[v] - res.duracion) <= tol]
+    total = sum(cuantas[v] for v in finales)
+    rutas: list[list[int]] = []
+    pendientes = [(v, [v]) for v in sorted(finales, reverse=True)]
+    while pendientes and len(rutas) < maximo:
+        v, invertida = pendientes.pop()
+        if not ajustados[v]:
+            rutas.append(invertida[::-1])
+            continue
+        pendientes.extend((u, invertida + [u]) for u in sorted(ajustados[v], reverse=True))
+    rutas.sort()
+    return rutas, total
 
 
 # ---------------------------------------------------------------- resultados
@@ -508,6 +544,7 @@ def resolver_dag(inst: InstanciaAceleracion, max_n_exacta: int = MAX_N_EXACTA_DA
             "ruta_mas_larga_sin_acelerar": {
                 "duracion": base.duracion,
                 "ruta_critica": _ids(inst, base.ruta_critica),
+                **_rutas_traza(inst, frozenset(), est),
                 "etapas": [{"id": nombres[v], "ES": base.inicio_temprano[v], "EF": base.fin_temprano[v],
                             "LS": base.inicio_tardio[v], "holgura": base.holgura[v]}
                            for v in est.orden],
@@ -519,6 +556,7 @@ def resolver_dag(inst: InstanciaAceleracion, max_n_exacta: int = MAX_N_EXACTA_DA
             despues = ruta_mas_larga(inst, set(sol.aceleradas), est)
             traza[nombre] = sol.traza | {
                 "ruta_critica_despues": _ids(inst, despues.ruta_critica),
+                **{k + "_despues": v for k, v in _rutas_traza(inst, set(sol.aceleradas), est).items()},
                 "verificacion": {
                     "costo_dentro_del_presupuesto": sol.costo <= inst.presupuesto,
                     "duracion_coincide_con_ruta_mas_larga":
@@ -527,6 +565,11 @@ def resolver_dag(inst: InstanciaAceleracion, max_n_exacta: int = MAX_N_EXACTA_DA
             }
         res.traza = traza
     return res
+
+
+def _rutas_traza(inst: InstanciaAceleracion, aceleradas, est: Estructura) -> dict:
+    rutas, total = rutas_criticas(inst, aceleradas, est)
+    return {"rutas_criticas": [_ids(inst, r) for r in rutas], "numero_de_rutas_criticas": total}
 
 
 def solucion_como_dict(inst: InstanciaAceleracion, sol: SolucionDAG) -> dict:

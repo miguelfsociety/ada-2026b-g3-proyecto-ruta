@@ -187,11 +187,21 @@ def _parte_conjunto(caso: Caso, repeticiones: int, max_n_exacta: int, max_r_exac
         salida["error"] = str(e)
         return salida
     salida["tiempo_ms"] = salida["tiempos_ms"]["exacto"]
-    resultado = {"aproximado": aprox.como_dict(B)}
-    traza = {"aproximado": aprox.traza}
+    resultado = {"hipotesis": conjunto.HIPOTESIS, "aproximado": aprox.como_dict(B)}
+    traza = {"aproximado": aprox.traza | {"decisiones_por_etapa": conjunto.decisiones_por_etapa(flujo, aud, aprox)}}
     if exacto is not None:
         resultado["exacto"] = exacto.como_dict(B)
-        traza["exacto"] = exacto.traza
+        traza["exacto"] = exacto.traza | {"decisiones_por_etapa": conjunto.decisiones_por_etapa(flujo, aud, exacto)}
+        inicio = time.perf_counter()
+        ver = conjunto.verificar_por_enumeracion(flujo, aud, B)
+        if ver is not None:
+            ver["tiempo_ms"] = round((time.perf_counter() - inicio) * 1000.0, 6)
+            ver["coincide_con_el_exacto"] = (ver["factible"] == exacto.factible and
+                                             (not ver["factible"] or ver["duracion_optima"] == exacto.duracion_minima))
+            resultado["verificacion_por_enumeracion"] = ver
+        else:
+            resultado["verificacion_por_enumeracion"] = (
+                f"omitida: más de {conjunto.MAX_N_VERIFICACION} etapas o candidatas de auditoría")
         if exacto.factible and aprox.factible:
             resultado["comparacion"] = {
                 "sobrecosto_de_auditoria_del_voraz": aprox.costo_auditoria - exacto.costo_auditoria,
@@ -279,6 +289,13 @@ def _tiempos_texto(a: dict) -> str:
     return "; ".join(f"{k} mediana = {v['mediana']}, mínimo = {v['minimo']}" for k, v in a["tiempos_ms"].items())
 
 
+def _rutas_legibles(titulo: str, datos: dict, sufijo: str = "") -> list[str]:
+    rutas = datos.get("rutas_criticas" + sufijo, [])
+    total = datos.get("numero_de_rutas_criticas" + sufijo, len(rutas))
+    extra = f" (se listan {len(rutas)})" if total > len(rutas) else ""
+    return [f"{titulo}: {total}{extra}"] + [f"      {' -> '.join(r)}" for r in rutas]
+
+
 def _legible_dag(a: dict) -> list[str]:
     L = ["=== Variante 3: etapas en paralelo (ruta más larga en el DAG y aceleración) ===",
          f"n = {a['instancia']['n']} etapas, m = {a['instancia']['m']} aristas, "
@@ -294,6 +311,7 @@ def _legible_dag(a: dict) -> list[str]:
         L.append(f"  {e['id']:<6} {e['ES']:<6} {e['EF']:<6} {e['LS']:<6} {e['holgura']}"
                  + ("   crítica" if abs(e["holgura"]) < 1e-9 else ""))
     L.append(f"  Ruta crítica: {' -> '.join(rl['ruta_critica'])}; duración = {rl['duracion']}")
+    L += _rutas_legibles("  Rutas críticas", rl)
     L.append("Paso 2. Qué acelerar:")
     if "exacto" in res:
         ex, tx = res["exacto"], tr.get("exacto", {})
@@ -309,8 +327,8 @@ def _legible_dag(a: dict) -> list[str]:
             if tx.get("motivo"):
                 L.append(f"    {tx['motivo']}")
             L.append(f"    subconjuntos evaluados = {tx['subconjuntos_evaluados']} de {tx['subconjuntos_posibles']}")
-        L.append(f"    ruta crítica después: {' -> '.join(tx.get('ruta_critica_despues', []))}; "
-                 f"verificación: {tx.get('verificacion')}")
+        L += _rutas_legibles("    Rutas críticas después", tx, "_despues")
+        L.append(f"    verificación: {tx.get('verificacion')}")
     else:
         L.append(f"  Exacto: {res['metodo_exacto']}")
     vz, tv = res["voraz"], tr["voraz"]
@@ -319,6 +337,7 @@ def _legible_dag(a: dict) -> list[str]:
     for p in tv["elecciones"]:
         L.append(f"    paso {p['paso']}: {p['etapa']} (costo {p['costo']}) reduce {p['reduccion_ruta_critica']}"
                  f" -> duración {p['duracion']}; queda {p['presupuesto_restante']}")
+    L += _rutas_legibles("    Rutas críticas al parar", tv, "_despues")
     L.append(f"    parada: {tv['motivo_de_parada']}; verificación: {tv['verificacion']}")
     if "razon_voraz_sobre_optimo" in res:
         L.append(f"  Razón voraz/óptimo (duración) = {res['razon_voraz_sobre_optimo']}")
@@ -365,6 +384,19 @@ def _legible_plan(nombre: str, p: dict | str) -> list[str]:
                 f"    costo total = {p['costo_total']}; duración {p['duracion_normal']} -> {p['duracion_minima']}"]
 
 
+def _tabla_decisiones(filas: list[dict] | None) -> list[str]:
+    if not filas:
+        return []
+    L = ["    etapa   auditar             acelerar  c.aud  c.acel  riesgos nuevos"]
+    for f in filas:
+        L.append(f"    {f['etapa']:<7} {f['auditar'] or '-':<19} {'sí' if f['acelerar'] else '-':<9} "
+                 f"{f['costo_auditoria']:<6} {f['costo_aceleracion']:<7} {', '.join(f['riesgos_nuevos']) or '-'}")
+    if any(f["auditar"] and not f["riesgos_nuevos"] for f in filas):
+        L.append("    (riesgos nuevos en orden de etapa; una etapa auditada sin riesgos nuevos es una "
+                 "auditoría redundante: otras ya cubren lo que ella cubre)")
+    return L
+
+
 def _legible_conjunto(a: dict) -> list[str]:
     ins = a["instancia"]
     L = ["=== Variante 2: presupuesto conjunto para acelerar y auditar ===",
@@ -372,10 +404,21 @@ def _legible_conjunto(a: dict) -> list[str]:
          f"{ins['n_interacciones']} interacciones, r = {ins['r']}, presupuesto conjunto B = {ins['presupuesto_conjunto']}"]
     if "error" in a:
         return L + [f"ERROR: {a['error']}", ""]
-    res = a["resultado"]
+    res, tr = a["resultado"], a["traza"]
+    L.append(f"Hipótesis: {res['hipotesis']}")
     L.append("Primero la cobertura (obligatoria) y luego la aceleración con lo que sobra:")
     L += _legible_plan("Exacto (cobertura de costo mínimo)", res["exacto"])
+    L += _tabla_decisiones(tr.get("exacto", {}).get("decisiones_por_etapa"))
     L += _legible_plan("Aproximado (voraz de cobertura)", res["aproximado"])
+    L += _tabla_decisiones(tr["aproximado"].get("decisiones_por_etapa"))
+    ver = res.get("verificacion_por_enumeracion")
+    if isinstance(ver, dict):
+        detalle = (f"duración óptima {ver['duracion_optima']}" if ver["factible"] else "infactible")
+        L.append(f"  Verificación por enumeración ({ver.get('auditorias_enumeradas', '-')} auditorías x "
+                 f"{ver.get('aceleraciones_enumeradas', '-')} aceleraciones): {detalle}; coincide con el "
+                 f"exacto: {ver['coincide_con_el_exacto']}")
+    elif ver:
+        L.append(f"  Verificación por enumeración: {ver}")
     if "comparacion" in res:
         cmp = res["comparacion"]
         L.append(f"  El voraz gasta {cmp['sobrecosto_de_auditoria_del_voraz']} más en auditoría, la aceleración "

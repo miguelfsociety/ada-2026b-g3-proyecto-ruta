@@ -16,6 +16,15 @@ alcanza. Por lo tanto el problema conjunto se resuelve exactamente:
        serie-paralelo o fuerza bruta en un DAG).
 Si C* > B no hay solución: ni siquiera alcanza para auditar.
 
+Hipótesis de modelado (explícita, adoptada por el equipo): auditar una etapa y
+acelerarla son acciones independientes. Una misma etapa puede auditarse y
+acelerarse a la vez; sus costos se suman y ninguna cambia el efecto de la otra
+(la auditoría no alarga la etapa ni la aceleración cambia lo que cubre).
+
+Verificación independiente (`verificar_por_enumeracion`, solo para instancias
+pequeñas): revisa todas las auditorías que cubren y todas las aceleraciones,
+sin usar la descomposición ni la mochila, y confirma el mismo óptimo.
+
 Versión aproximada (polinomial en la parte de auditoría): el voraz ponderado
 de cobertura (costo C_v <= H(d_w)·C*) y luego la misma aceleración con
 B - C_v. Como C_v >= C*, a la aceleración le queda igual o menos presupuesto:
@@ -28,6 +37,10 @@ from dataclasses import dataclass, field
 
 from . import aceleracion, auditoria, grafo
 from .modelos import InstanciaAceleracion, InstanciaAuditoria
+
+HIPOTESIS = ("auditar y acelerar una misma etapa son acciones independientes: pueden "
+             "elegirse ambas, sus costos se suman y ninguna cambia el efecto de la otra")
+MAX_N_VERIFICACION = 16
 
 
 @dataclass
@@ -126,3 +139,78 @@ def aproximado(flujo: InstanciaAceleracion, aud: InstanciaAuditoria, B: int,
     """Voraz ponderado de cobertura + aceleración óptima con lo que sobra."""
     voraz = auditoria.voraz_ponderado(aud)
     return _plan(flujo, aud, B, voraz.indices, "voraz ponderado (Chvátal)", True, max_n_dag, registrar_traza)
+
+
+def _etapa_de(nombre_candidata: str) -> str:
+    """'E01:parcial' -> 'E01' (las candidatas del formato docente llevan el id de su etapa)."""
+    return nombre_candidata.split(":", 1)[0]
+
+
+def decisiones_por_etapa(flujo: InstanciaAceleracion, aud: InstanciaAuditoria,
+                         plan: PlanConjunto) -> list[dict] | None:
+    """Tabla etapa por etapa: qué se audita, qué se acelera, costos y riesgos nuevos.
+
+    Solo aplica si cada candidata de auditoría pertenece a una etapa del flujo
+    (formato de la docente); si no, devuelve None.
+    """
+    ids = [e.nombre for e in flujo.etapas]
+    if not all(ids) or not all(_etapa_de(c) in ids for c in aud.nombres_interacciones):
+        return None
+    indice = {c: j for j, c in enumerate(aud.nombres_interacciones)}
+    aceleradas = set(plan.aceleradas)
+    cubiertas: set[int] = set()
+    filas = []
+    for e in flujo.etapas:
+        audita = [c for c in plan.auditadas if _etapa_de(c) == e.nombre]
+        nuevas: set[int] = set()
+        for c in audita:
+            nuevas |= aud.interacciones[indice[c]] - cubiertas
+        cubiertas |= nuevas
+        acelera = e.nombre in aceleradas
+        filas.append({
+            "etapa": e.nombre,
+            "auditar": ", ".join(audita) if audita else "",
+            "acelerar": acelera,
+            "costo_auditoria": sum(aud.costos[indice[c]] for c in audita),
+            "costo_aceleracion": e.c if acelera else 0,
+            "riesgos_nuevos": [aud.categorias[k] for k in sorted(nuevas)],
+            "reduccion": e.d if acelera else 0,
+        })
+    return filas
+
+
+def verificar_por_enumeracion(flujo: InstanciaAceleracion, aud: InstanciaAuditoria, B: int,
+                              max_n: int = MAX_N_VERIFICACION) -> dict | None:
+    """Óptimo conjunto por enumeración, independiente de la descomposición.
+
+    Una pareja (S, A) es factible si S cubre las r categorías y
+    costo(S) + costo(A) <= B. Se enumeran las 2^n_aud selecciones de auditoría
+    (se guarda la más barata que cubre: para cada A basta con ella) y las 2^n
+    aceleraciones, calculando la duración de cada una con la ruta más larga.
+    Θ(2^n_aud·n_aud + 2^n·(n + m)). None si alguna de las dos partes supera max_n.
+    """
+    if aud.n > max_n or flujo.n > max_n:
+        return None
+    universo = frozenset(range(aud.r))
+    cobertura_minima = None
+    for S in range(1 << aud.n):
+        cubre: set[int] = set()
+        costo = 0
+        for j in range(aud.n):
+            if S >> j & 1:
+                cubre |= aud.interacciones[j]
+                costo += aud.costos[j]
+        if cubre >= universo and (cobertura_minima is None or costo < cobertura_minima):
+            cobertura_minima = costo
+    if cobertura_minima is None or cobertura_minima > B:
+        return {"metodo": "enumeración de auditorías y aceleraciones", "factible": False}
+    est = grafo.estructura(flujo)
+    mejor = None
+    for A in range(1 << flujo.n):
+        sel = {i for i in range(flujo.n) if A >> i & 1}
+        if sum(flujo.etapas[i].c for i in sel) + cobertura_minima <= B:
+            L = grafo.ruta_mas_larga(flujo, sel, est).duracion
+            mejor = L if mejor is None else min(mejor, L)
+    return {"metodo": "enumeración de auditorías y aceleraciones", "factible": True,
+            "auditorias_enumeradas": 1 << aud.n, "aceleraciones_enumeradas": 1 << flujo.n,
+            "duracion_optima": mejor}

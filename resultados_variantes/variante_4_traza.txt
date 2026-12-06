@@ -1,4 +1,4 @@
-Caso: variante_4   (código v0.3.0, 2026-12-05T14:48:19, Python 3.12.10)
+Caso: variante_4   (código v0.3.1, 2026-12-06T11:02:57, Python 3.12.10)
 Archivo: casos_variantes/variante_4.json (formato docente)
 Variante declarada: paralelo_con_cruces
 Partes ejecutadas: aceleracion_dag
@@ -24,17 +24,24 @@ Paso 1. Ruta más larga sin acelerar (programación dinámica sobre el orden top
   E08    48     55     56     8
   E10    63     75     63     0   crítica
   Ruta crítica: E01 -> E02 -> E05 -> E07 -> E09 -> E10; duración = 75
+  Rutas críticas: 1
+      E01 -> E02 -> E05 -> E07 -> E09 -> E10
 Paso 2. Qué acelerar:
   Exacto (fuerza bruta sobre subconjuntos de etapas): acelerar ['E01', 'E06', 'E07', 'E09', 'E08', 'E10'], costo 23 <= B = 24; duración mínima = 49
     el flujo no es serie-paralelo (hay aristas que cruzan entre ramas)
     subconjuntos evaluados = 734 de 1024
-    ruta crítica después: E01 -> E02 -> E05 -> E07 -> E09 -> E10; verificación: {'costo_dentro_del_presupuesto': True, 'duracion_coincide_con_ruta_mas_larga': True}
+    Rutas críticas después: 2
+      E01 -> E02 -> E05 -> E06 -> E09 -> E10
+      E01 -> E02 -> E05 -> E07 -> E09 -> E10
+    verificación: {'costo_dentro_del_presupuesto': True, 'duracion_coincide_con_ruta_mas_larga': True}
   Voraz sobre la ruta crítica: acelerar ['E01', 'E05', 'E07', 'E09', 'E10'], costo 23; duración = 49
     paso 1: E10 (costo 3) reduce 5 -> duración 70; queda 21
     paso 2: E01 (costo 3) reduce 4 -> duración 66; queda 18
     paso 3: E09 (costo 6) reduce 8 -> duración 58; queda 12
     paso 4: E05 (costo 6) reduce 5 -> duración 53; queda 6
     paso 5: E07 (costo 5) reduce 4 -> duración 49; queda 1
+    Rutas críticas al parar: 1
+      E01 -> E02 -> E04 -> E06 -> E08 -> E10
     parada: ninguna etapa crítica que quepa en el presupuesto restante reduce la ruta crítica por sí sola; verificación: {'costo_dentro_del_presupuesto': True, 'duracion_coincide_con_ruta_mas_larga': True}
   Razón voraz/óptimo (duración) = 1.0
-Tiempos (ms): ruta_mas_larga mediana = 0.0087, mínimo = 0.0079; exacto mediana = 0.8798, mínimo = 0.8765; voraz mediana = 0.0717, mínimo = 0.0698
+Tiempos (ms): ruta_mas_larga mediana = 0.0081, mínimo = 0.0076; exacto mediana = 0.8537, mínimo = 0.847; voraz mediana = 0.0692, mínimo = 0.0673

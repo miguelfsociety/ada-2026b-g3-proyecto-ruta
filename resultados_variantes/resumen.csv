@@ -1,6 +1,6 @@
 caso,parte,version_codigo,n,B_o_r,resultado,tiempo_mediana_ms,tiempo_min_ms,detalle
-variante_1,auditoria,0.3.0,10,8,3,0.0099,0.008,"auditar ['E01', 'E06', 'E05']; óptimo 3 (programación dinámica sobre subconjuntos de categorías)"
-variante_1,auditoria_ponderada,0.3.0,10,8,14,0.0165,0.0154,"voraz auditar ['E03', 'E01', 'E05', 'E09']; óptimo costo 13 ['E01', 'E05', 'E06'] (programación dinámica de costo mínimo sobre subconjuntos de categorías)"
-variante_2,presupuesto_conjunto,0.3.0,10,30,89,0.0548,0.0474,"exacto: auditar ['E01', 'E02'] (7) + acelerar ['E01', 'E02', 'E03', 'E04', 'E05', 'E06'] (23) -> 89; voraz: auditar ['E03', 'E01', 'E02'] (10) + acelerar ['E01', 'E02', 'E03', 'E04', 'E05'] (20) -> 93"
-variante_3,aceleracion_dag,0.3.0,10,20,48,0.1397,0.1308,"sin acelerar 69; exacto acelerar ['E01', 'E02', 'E07', 'E10'] costo 19 (programación dinámica sobre la descomposición serie-paralelo); voraz 52 acelerando ['E01', 'E03', 'E10']"
-variante_4,aceleracion_dag,0.3.0,10,24,49,0.8798,0.8765,"sin acelerar 75; exacto acelerar ['E01', 'E06', 'E07', 'E09', 'E08', 'E10'] costo 23 (fuerza bruta sobre subconjuntos de etapas); voraz 49 acelerando ['E01', 'E05', 'E07', 'E09', 'E10']"
+variante_1,auditoria,0.3.1,10,8,3,0.0087,0.0075,"auditar ['E01', 'E06', 'E05']; óptimo 3 (programación dinámica sobre subconjuntos de categorías)"
+variante_1,auditoria_ponderada,0.3.1,10,8,14,0.0153,0.0148,"voraz auditar ['E03', 'E01', 'E05', 'E09']; óptimo costo 13 ['E01', 'E05', 'E06'] (programación dinámica de costo mínimo sobre subconjuntos de categorías)"
+variante_2,presupuesto_conjunto,0.3.1,10,30,89,0.0498,0.0473,"exacto: auditar ['E01', 'E02'] (7) + acelerar ['E01', 'E02', 'E03', 'E04', 'E05', 'E06'] (23) -> 89; voraz: auditar ['E03', 'E01', 'E02'] (10) + acelerar ['E01', 'E02', 'E03', 'E04', 'E05'] (20) -> 93"
+variante_3,aceleracion_dag,0.3.1,10,20,48,0.1394,0.1287,"sin acelerar 69; exacto acelerar ['E01', 'E02', 'E07', 'E10'] costo 19 (programación dinámica sobre la descomposición serie-paralelo); voraz 52 acelerando ['E01', 'E03', 'E10']"
+variante_4,aceleracion_dag,0.3.1,10,24,49,0.8537,0.847,"sin acelerar 75; exacto acelerar ['E01', 'E06', 'E07', 'E09', 'E08', 'E10'] costo 23 (fuerza bruta sobre subconjuntos de etapas); voraz 49 acelerando ['E01', 'E05', 'E07', 'E09', 'E10']"

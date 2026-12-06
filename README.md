@@ -19,9 +19,26 @@ Variantes del punto 4.4 (segunda entrega, todas obligatorias). El detalle de cad
 
 Por cada caso se reporta el resultado, el tiempo de ejecución y una traza: estados y decisiones de la programación dinámica, etapas aceleradas, ruta crítica, costos y elecciones de la cobertura de auditoría. El módulo `ruta.experimentos` mide el tiempo para tamaños crecientes de n y lo compara con la función de eficiencia T(n) de cada algoritmo.
 
-**Versión del código: 0.3.0** (también en `ruta/__init__.py` y en cada archivo de resultados).
+**Versión del código: 0.3.1** (también en `ruta/__init__.py` y en cada archivo de resultados).
 
-Cambios respecto a la 0.2.0:
+Cambios respecto a la 0.3.0, adaptados de la propuesta de Jeison en la rama `feat/variantes`:
+
+- Variante 3: se listan todas las rutas críticas empatadas (antes y después de acelerar), con su número total.
+- Variante 2:
+  - hipótesis de modelado explícita;
+  - tabla de decisiones por etapa (auditar, acelerar, costos, riesgos nuevos);
+  - verificación del óptimo por enumeración en instancias pequeñas.
+- Experimentos:
+  - pico de memoria con `tracemalloc` frente a la memoria teórica M(n);
+  - barridos del presupuesto B con n fijo para la mochila y la DP serie-paralelo.
+- Pruebas de casos borde:
+  - empates con duraciones decimales;
+  - reducción 0 y presupuesto 0;
+  - costos de auditoría inválidos;
+  - una misma etapa auditada y acelerada.
+- Instrucciones de instalación para Windows (PowerShell).
+
+Cambios de la 0.3.0 respecto a la 0.2.0:
 
 - Las tres variantes del punto 4.4, con sus pruebas y las evidencias de los casos del monitor en `resultados_variantes/`.
 - Lectura de flujos que no son cadena (DAG), de `presupuesto_conjunto_aceleracion_y_auditoria`, `costo_auditoria`, `variaciones_auditoria`, `importancia` y `parametros.variante`. `presupuesto_aceleracion_B` ya no es obligatorio si hay presupuesto conjunto.
@@ -40,9 +57,21 @@ Cambios respecto a la 0.2.0:
 git clone https://github.com/miguelfsociety/ada-2026b-g3-proyecto-ruta.git
 cd ada-2026b-g3-proyecto-ruta
 python -m venv .venv
-source .venv/bin/activate             # En Windows: .venv\Scripts\activate
+source .venv/bin/activate             # Linux o macOS
 pip install -r requirements-dev.txt   # opcional: pruebas y gráficas
 ```
+
+En Windows (PowerShell):
+
+```powershell
+git clone https://github.com/miguelfsociety/ada-2026b-g3-proyecto-ruta.git
+cd ada-2026b-g3-proyecto-ruta
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1          # si lo bloquea: Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+python -m pip install -r requirements-dev.txt
+```
+
+Sin activar el entorno, también se puede usar su intérprete directamente: `.\.venv\Scripts\python.exe -m ruta.ejecutar ...`.
 
 ## Uso rápido
 
@@ -66,7 +95,7 @@ python -m ruta.ejecutar casos_variantes --salida resultados_variantes
 
 Para un caso nuevo de la docente basta con copiar su archivo en una de esas carpetas (o pasar la ruta del archivo) y repetir el comando; no hay que modificar el código.
 
-Medir los tiempos contra T(n) y generar las gráficas en `resultados_experimentos/` (tarda unos 10 segundos):
+Medir los tiempos contra T(n) y generar las gráficas en `resultados_experimentos/` (tarda menos de un minuto):
 
 ```bash
 python -m ruta.experimentos --salida resultados_experimentos
@@ -133,6 +162,9 @@ Con un solo presupuesto B se elige qué auditar (S) y qué acelerar (A), con cos
   - Toda solución factible cumple costo(A) ≤ B − costo(S) ≤ B − C*, donde C* es el costo de la cobertura mínima. Por eso ninguna supera a K(B − C*).
   - La pareja (cobertura mínima, aceleración óptima con B − C*) es factible y alcanza ese valor. Por lo tanto, el óptimo conjunto es cobertura de costo mínimo + aceleración óptima con lo que sobra.
   - Tiempo: Θ(n·2^r + n·B) en una cadena. En un DAG, la aceleración se resuelve como en la variante 3.
+- **Hipótesis de modelado.** Auditar y acelerar una misma etapa son acciones independientes. Pueden elegirse ambas, sus costos se suman y ninguna cambia el efecto de la otra. En `variante_2`, E01 y E02 se auditan y se aceleran a la vez.
+- **Traza.** Muestra una tabla etapa por etapa: qué se audita, qué se acelera, costos y riesgos nuevos. Una etapa auditada sin riesgos nuevos es una auditoría redundante del voraz.
+- **Verificación independiente.** Con hasta 16 etapas y 16 candidatas, `verificar_por_enumeracion` revisa todas las auditorías que cubren y todas las aceleraciones, sin usar la descomposición, y confirma el óptimo.
 - **Versión aproximada.** Usa el voraz ponderado de cobertura (C_v ≥ C*) y luego la misma aceleración con B − C_v. La traza muestra cuánto presupuesto pierde la aceleración por usar el voraz. Si ni la cobertura cabe en B, el caso es infactible.
 
 ### Variante 3 — Etapas en paralelo (`ruta/grafo.py`)
@@ -144,6 +176,7 @@ El flujo es un DAG con n etapas y m aristas. La duración ya no es la suma de la
    - Programación dinámica: ES[v] = máx(EF[u] : u → v) y EF[v] = ES[v] + t′ᵥ.
    - Pasada de vuelta: LS y holgura. Las etapas con holgura 0 son críticas.
    - Tiempo: Θ(n + m).
+   - `rutas_criticas` cuenta todas las rutas críticas empatadas con una DP en Θ(n + m) y lista hasta 20. En `variante_3` muestra que, después de acelerar, quedan dos rutas críticas empatadas; por eso el voraz se detiene.
 2. **Qué acelerar.** El problema es NP-difícil (la cadena ya es la Mochila 0/1).
    - **Serie-paralelo** (`exacta_serie_paralelo`), exacta cuando las ramas no se cruzan:
      - Cada etapa se convierte en una arista con f(b) = duración mínima con presupuesto b.
@@ -216,7 +249,7 @@ Por cada caso, en la carpeta de salida:
 | Archivo | Contenido |
 |---|---|
 | `<id>.json` | Partes ejecutadas, resultado, tiempos (todas las mediciones, mediana y mínimo), traza completa y metadatos: versión del código, formato de entrada, variante, notas de lectura, fecha, versión de Python y plataforma |
-| `<id>_traza.txt` | La misma información en texto legible, por partes. Incluye: tabla DP y reconstrucción de la mochila; tabla ES/EF/LS/holgura y ruta crítica del DAG; función f(b) del flujo serie-paralelo; pasos del voraz sobre la ruta crítica; elecciones de los voraces de cobertura con su costo por importancia; verificación contra el óptimo; plan exacto y aproximado del presupuesto conjunto |
+| `<id>_traza.txt` | La misma información en texto legible, por partes. Incluye: tabla DP y reconstrucción de la mochila; tabla ES/EF/LS/holgura y todas las rutas críticas del DAG; función f(b) del flujo serie-paralelo; pasos del voraz sobre la ruta crítica; elecciones de los voraces de cobertura con su costo por importancia; verificación contra el óptimo; plan exacto y aproximado del presupuesto conjunto, con su tabla por etapa y la verificación por enumeración |
 | `resumen.csv` | Una fila por caso y parte: tamaño, resultado, tiempo y detalle |
 
 Los tiempos se miden con `time.perf_counter`, solo sobre el algoritmo (sin lectura ni escritura de archivos) y sin registrar traza. Dependen de la máquina; en Windows el reloj tiene una resolución de 0,0001 ms.
@@ -239,24 +272,30 @@ Sin ellas, el caso es idéntico al de la versión 0.2.0.
 
 ## Validación experimental
 
-`python -m ruta.experimentos` mide 8 algoritmos con 5 tamaños crecientes y 3 semillas por tamaño:
+`python -m ruta.experimentos` corre 10 experimentos, con 5 tamaños crecientes y 3 semillas por tamaño. En cada uno mide el tiempo y el pico de memoria; la memoria se mide con `tracemalloc` en una llamada aparte, para no afectar el tiempo.
 
-| Experimento | Algoritmo | T(n) |
-|---|---|---|
-| `mochila_cadena` | Parte 1, mochila | n·(B′+1) |
-| `ruta_mas_larga_dag` | Variante 3, ruta más larga | n + m |
-| `serie_paralelo_dag` | Variante 3, exacto serie-paralelo | (n+m)·(B′+1)² |
-| `fuerza_bruta_dag` | Variante 3, exacto con cruces | 2^n·(n+m) |
-| `voraz_dag` | Variante 3, voraz | n²·(n+m) (cota superior) |
-| `voraz_ponderado` | Variante 1, voraz | n·r·mín(n, r) (cota superior) |
-| `exacta_ponderada_categorias` | Variante 1, exacto | n·2^r |
-| `presupuesto_conjunto` | Variante 2, exacto | n·2^r + n·B |
+| Experimento | Algoritmo | T(n) | M(n) |
+|---|---|---|---|
+| `mochila_cadena` | Parte 1, mochila (B = 400) | n·(B′+1) | (n+1)·(B′+1) |
+| `mochila_B` | Parte 1, mochila (n = 400, B creciente) | n·(B′+1) | (n+1)·(B′+1) |
+| `ruta_mas_larga_dag` | Variante 3, ruta más larga | n + m | n + m |
+| `serie_paralelo_dag` | Variante 3, exacto serie-paralelo (B = 40) | (n+m)·(B′+1)² | (n+m)·(B′+1) |
+| `serie_paralelo_B` | Variante 3, serie-paralelo (n = 40, B creciente) | (n+m)·(B′+1)² | (n+m)·(B′+1) |
+| `fuerza_bruta_dag` | Variante 3, exacto con cruces | 2^n·(n+m) | n + m |
+| `voraz_dag` | Variante 3, voraz | n²·(n+m) (cota superior) | n + m |
+| `voraz_ponderado` | Variante 1, voraz | n·r·mín(n, r) (cota superior) | n·r |
+| `exacta_ponderada_categorias` | Variante 1, exacto | n·2^r | 2^r |
+| `presupuesto_conjunto` | Variante 2, exacto | n·2^r + n·B | 2^r + n·B |
+
+Los barridos en B muestran que la mochila crece linealmente con el presupuesto y la DP serie-paralelo, cuadráticamente. Ese es el carácter pseudo-polinomial que pide el enunciado.
 
 En `resultados_experimentos/` quedan tres tipos de archivo:
 
-- `tiempos.csv`: tamaño, T teórica, tiempo, tiempo/T, constante ajustada y pendientes log-log.
+- `tiempos.csv`: tamaño, T teórica, tiempo, tiempo/T, constante ajustada, pendientes log-log, memoria pico y M teórica.
 - `resumen.txt`.
-- Una gráfica `.png` por experimento, con el tiempo medido y c·T(n). La constante c se ajusta por mínimos cuadrados.
+- Dos gráficas por experimento: `<nombre>.png`, con el tiempo medido y c·T(n), y `<nombre>_memoria.png`, con la memoria medida y c·M(n). Las constantes se ajustan por mínimos cuadrados.
+
+La memoria de `tracemalloc` es la de los objetos Python, no la del proceso completo.
 
 Si tiempo/T se mantiene casi constante y la pendiente log-log medida se parece a la teórica, el crecimiento observado coincide con T(n). Para los exactos se usan instancias de peor caso, sin poda. En los voraces la pendiente medida queda por debajo, porque T(n) es una cota de peor caso.
 
@@ -281,7 +320,9 @@ Incluyen:
   - la programación dinámica serie-paralelo y la fuerza bruta contra la enumeración de todos los subconjuntos;
   - el DAG con forma de cadena contra la mochila;
   - los exactos ponderados contra la enumeración y la cota H(d_w) del voraz ponderado;
-  - el presupuesto conjunto contra la enumeración de todas las parejas (auditoría, aceleración);
+  - el presupuesto conjunto contra la enumeración de todas las parejas (auditoría, aceleración), y la verificación integrada contra el exacto;
+  - todas las rutas críticas (empates, conteo sin listar todas, duraciones decimales);
+  - reducción 0, presupuesto 0, costos de auditoría inválidos y una etapa auditada y acelerada a la vez;
   - los nuevos errores de formato;
   - una corrida rápida de los experimentos.
 
@@ -299,7 +340,7 @@ ada-2026b-g3-proyecto-ruta/
 │   ├── grafo.py             Variante 3: ruta más larga, serie-paralelo, fuerza bruta y voraz en el DAG
 │   ├── ejecutar.py          ejecución por línea de comandos, tiempos y trazas
 │   ├── generador.py         generador de casos sintéticos con semilla
-│   └── experimentos.py      validación experimental: tiempos contra T(n), CSV y gráficas
+│   └── experimentos.py      validación experimental: tiempo y memoria contra T(n) y M(n), CSV y gráficas
 ├── casos/                   casos de ejemplo (formato propio)
 ├── resultados/              evidencias de los casos de ejemplo
 ├── casos_profesora/         caso del monitor de la primera entrega (formato de la docente)
