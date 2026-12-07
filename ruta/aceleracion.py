@@ -56,6 +56,28 @@ class ResultadoAceleracion:
         }
 
 
+def ultima_fila(inst: InstanciaAceleracion, presupuesto: int | None = None) -> list[float]:
+    """Última fila DP[n][b] para b = 0..B: la mayor reducción con presupuesto a lo sumo b.
+
+    Es la misma recurrencia de `resolver`, guardando una sola fila (se recorre
+    b de mayor a menor para no pisar DP[i-1][b - c_i] antes de usarlo).
+    Tiempo Θ(n·B') y memoria Θ(B'). Para b > B' = Σc_i el valor ya no cambia,
+    así que la fila se extiende con DP[n][B'] hasta llegar a B.
+    """
+    B = inst.presupuesto if presupuesto is None else presupuesto
+    Bef = min(B, sum(e.c for e in inst.etapas))
+    if (Bef + 1) * max(inst.n, 1) > LIMITE_CELDAS:
+        raise PresupuestoDemasiadoGrande(
+            f"la fila DP[n][·] requiere {(Bef + 1) * inst.n:,} operaciones (límite {LIMITE_CELDAS:,})")
+    fila = [0] * (Bef + 1)
+    for e in inst.etapas:
+        for b in range(Bef, e.c - 1, -1):
+            tomar = fila[b - e.c] + e.d
+            if tomar > fila[b]:
+                fila[b] = tomar
+    return fila + [fila[-1]] * (B - Bef)
+
+
 def resolver(inst: InstanciaAceleracion, registrar_traza: bool = False) -> ResultadoAceleracion:
     n = inst.n
     c = [e.c for e in inst.etapas]

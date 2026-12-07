@@ -12,8 +12,8 @@
     "el archivo lista las etapas en otro orden; se usa el orden del flujo",
     "auditoría (base): cada etapa es una interacción candidata con la cobertura de 'riesgos_cubiertos_auditoria_completa'; para minimizar el número de auditorías la completa domina a las demás variaciones"
   ],
-  "version_codigo": "0.3.1",
-  "fecha": "2026-12-06T11:02:57",
+  "version_codigo": "0.3.2",
+  "fecha": "2026-12-06T14:45:04",
   "python": "3.12.10",
   "plataforma": "Windows-11-10.0.26300-SP0",
   "repeticiones": 5,
@@ -26,48 +26,48 @@
     },
     "tiempos_ms": {
       "ruta_mas_larga": {
-        "mediana": 0.0081,
-        "minimo": 0.0076,
+        "mediana": 0.008,
+        "minimo": 0.0073,
         "mediciones": [
-          0.0142,
-          0.0093,
+          0.0141,
+          0.0095,
           0.008,
-          0.0081,
-          0.0076
+          0.0075,
+          0.0073
         ]
       },
       "exacto": {
-        "mediana": 0.8537,
-        "minimo": 0.847,
+        "mediana": 0.8503,
+        "minimo": 0.8473,
         "mediciones": [
-          0.8814,
-          0.907,
-          0.8537,
-          0.847,
-          0.847
+          0.8618,
+          0.902,
+          0.8473,
+          0.8474,
+          0.8503
         ]
       },
       "voraz": {
-        "mediana": 0.0692,
-        "minimo": 0.0673,
+        "mediana": 0.0719,
+        "minimo": 0.0694,
         "mediciones": [
-          0.0793,
-          0.0708,
-          0.0692,
-          0.0675,
-          0.0673
+          0.0872,
+          0.0731,
+          0.0719,
+          0.07,
+          0.0694
         ]
       }
     },
     "tiempo_ms": {
-      "mediana": 0.8537,
-      "minimo": 0.847,
+      "mediana": 0.8503,
+      "minimo": 0.8473,
       "mediciones": [
-        0.8814,
-        0.907,
-        0.8537,
-        0.847,
-        0.847
+        0.8618,
+        0.902,
+        0.8473,
+        0.8474,
+        0.8503
       ]
     },
     "resultado": {
@@ -82,17 +82,18 @@
       ],
       "metodo_exacto": "fuerza bruta sobre subconjuntos de etapas",
       "voraz": {
-        "metodo": "voraz sobre la ruta crítica",
+        "metodo": "voraz sobre la ruta crítica (mayor d/c)",
         "etapas_aceleradas_id": [
           "E01",
-          "E05",
+          "E02",
           "E07",
+          "E08",
           "E09",
           "E10"
         ],
-        "costo_total": 23,
+        "costo_total": 24,
         "presupuesto": 24,
-        "duracion_minima": 49
+        "duracion_minima": 52
       },
       "exacto": {
         "metodo": "fuerza bruta sobre subconjuntos de etapas",
@@ -100,15 +101,50 @@
           "E01",
           "E06",
           "E07",
-          "E09",
           "E08",
+          "E09",
           "E10"
         ],
         "costo_total": 23,
         "presupuesto": 24,
         "duracion_minima": 49
       },
-      "razon_voraz_sobre_optimo": 1.0
+      "razon_voraz_sobre_optimo": 1.061224,
+      "mochila_por_rama": [
+        {
+          "ruta": [
+            "E01",
+            "E02",
+            "E05",
+            "E07",
+            "E09",
+            "E10"
+          ],
+          "mochila_sobre_la_ruta": [
+            "E01",
+            "E05",
+            "E07",
+            "E09",
+            "E10"
+          ],
+          "reduccion": 33,
+          "duracion_como_cadena": 42,
+          "duracion_del_flujo_completo": 49,
+          "subconjuntos_optimos_empatados": [
+            {
+              "aceleradas": [
+                "E01",
+                "E05",
+                "E07",
+                "E09",
+                "E10"
+              ],
+              "costo": 23,
+              "duracion_del_flujo_completo": 49
+            }
+          ]
+        }
+      ]
     },
     "traza": {
       "orden_topologico": [
@@ -225,7 +261,7 @@
           "E01",
           "E02",
           "E05",
-          "E07",
+          "E06",
           "E09",
           "E10"
         ],
@@ -254,64 +290,141 @@
         }
       },
       "voraz": {
+        "regla": "en la ruta crítica lexicográficamente menor, la etapa no acelerada que cabe con mayor d/c; empates: mayor d y luego menor índice",
         "elecciones": [
           {
             "paso": 1,
+            "ruta_critica": [
+              "E01",
+              "E02",
+              "E05",
+              "E07",
+              "E09",
+              "E10"
+            ],
+            "duracion_antes": 75,
             "etapa": "E10",
             "costo": 3,
-            "reduccion_ruta_critica": 5,
-            "duracion": 70,
+            "reduccion_d": 5,
+            "razon_d_sobre_c": 1.666667,
+            "duracion_despues": 70,
             "presupuesto_restante": 21
           },
           {
             "paso": 2,
-            "etapa": "E01",
-            "costo": 3,
-            "reduccion_ruta_critica": 4,
-            "duracion": 66,
-            "presupuesto_restante": 18
+            "ruta_critica": [
+              "E01",
+              "E02",
+              "E05",
+              "E07",
+              "E09",
+              "E10"
+            ],
+            "duracion_antes": 70,
+            "etapa": "E07",
+            "costo": 5,
+            "reduccion_d": 8,
+            "razon_d_sobre_c": 1.6,
+            "duracion_despues": 66,
+            "presupuesto_restante": 16
           },
           {
             "paso": 3,
+            "ruta_critica": [
+              "E01",
+              "E02",
+              "E05",
+              "E06",
+              "E09",
+              "E10"
+            ],
+            "duracion_antes": 66,
             "etapa": "E09",
             "costo": 6,
-            "reduccion_ruta_critica": 8,
-            "duracion": 58,
-            "presupuesto_restante": 12
+            "reduccion_d": 9,
+            "razon_d_sobre_c": 1.5,
+            "duracion_despues": 58,
+            "presupuesto_restante": 10
           },
           {
             "paso": 4,
-            "etapa": "E05",
-            "costo": 6,
-            "reduccion_ruta_critica": 5,
-            "duracion": 53,
-            "presupuesto_restante": 6
+            "ruta_critica": [
+              "E01",
+              "E02",
+              "E05",
+              "E06",
+              "E08",
+              "E10"
+            ],
+            "duracion_antes": 58,
+            "etapa": "E01",
+            "costo": 3,
+            "reduccion_d": 4,
+            "razon_d_sobre_c": 1.333333,
+            "duracion_despues": 54,
+            "presupuesto_restante": 7
           },
           {
             "paso": 5,
-            "etapa": "E07",
+            "ruta_critica": [
+              "E01",
+              "E02",
+              "E05",
+              "E06",
+              "E08",
+              "E10"
+            ],
+            "duracion_antes": 54,
+            "etapa": "E02",
             "costo": 5,
-            "reduccion_ruta_critica": 4,
-            "duracion": 49,
-            "presupuesto_restante": 1
+            "reduccion_d": 6,
+            "razon_d_sobre_c": 1.2,
+            "duracion_despues": 53,
+            "presupuesto_restante": 2
+          },
+          {
+            "paso": 6,
+            "ruta_critica": [
+              "E01",
+              "E03",
+              "E05",
+              "E06",
+              "E08",
+              "E10"
+            ],
+            "duracion_antes": 53,
+            "etapa": "E08",
+            "costo": 2,
+            "reduccion_d": 2,
+            "razon_d_sobre_c": 1.0,
+            "duracion_despues": 52,
+            "presupuesto_restante": 0
           }
         ],
-        "motivo_de_parada": "ninguna etapa crítica que quepa en el presupuesto restante reduce la ruta crítica por sí sola",
+        "ruta_critica_final": [
+          "E01",
+          "E03",
+          "E05",
+          "E06",
+          "E09",
+          "E10"
+        ],
+        "motivo_de_parada": "ninguna etapa no acelerada de la ruta crítica cabe en el presupuesto restante (0)",
         "ruta_critica_despues": [
           "E01",
-          "E02",
-          "E04",
+          "E03",
+          "E05",
           "E06",
-          "E08",
+          "E09",
           "E10"
         ],
         "rutas_criticas_despues": [
           [
             "E01",
-            "E02",
-            "E04",
+            "E03",
+            "E05",
             "E06",
-            "E08",
+            "E09",
             "E10"
           ]
         ],

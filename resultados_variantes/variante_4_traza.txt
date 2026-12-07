@@ -1,4 +1,4 @@
-Caso: variante_4   (código v0.3.1, 2026-12-06T11:02:57, Python 3.12.10)
+Caso: variante_4   (código v0.3.2, 2026-12-06T14:45:04, Python 3.12.10)
 Archivo: casos_variantes/variante_4.json (formato docente)
 Variante declarada: paralelo_con_cruces
 Partes ejecutadas: aceleracion_dag
@@ -27,21 +27,28 @@ Paso 1. Ruta más larga sin acelerar (programación dinámica sobre el orden top
   Rutas críticas: 1
       E01 -> E02 -> E05 -> E07 -> E09 -> E10
 Paso 2. Qué acelerar:
-  Exacto (fuerza bruta sobre subconjuntos de etapas): acelerar ['E01', 'E06', 'E07', 'E09', 'E08', 'E10'], costo 23 <= B = 24; duración mínima = 49
+  Exacto (fuerza bruta sobre subconjuntos de etapas): acelerar ['E01', 'E06', 'E07', 'E08', 'E09', 'E10'], costo 23 <= B = 24; duración mínima = 49
     el flujo no es serie-paralelo (hay aristas que cruzan entre ramas)
     subconjuntos evaluados = 734 de 1024
+    duración 75 -> 49; ruta crítica informada (lexicográficamente menor): E01 -> E02 -> E05 -> E06 -> E09 -> E10
     Rutas críticas después: 2
       E01 -> E02 -> E05 -> E06 -> E09 -> E10
       E01 -> E02 -> E05 -> E07 -> E09 -> E10
     verificación: {'costo_dentro_del_presupuesto': True, 'duracion_coincide_con_ruta_mas_larga': True}
-  Voraz sobre la ruta crítica: acelerar ['E01', 'E05', 'E07', 'E09', 'E10'], costo 23; duración = 49
-    paso 1: E10 (costo 3) reduce 5 -> duración 70; queda 21
-    paso 2: E01 (costo 3) reduce 4 -> duración 66; queda 18
-    paso 3: E09 (costo 6) reduce 8 -> duración 58; queda 12
-    paso 4: E05 (costo 6) reduce 5 -> duración 53; queda 6
-    paso 5: E07 (costo 5) reduce 4 -> duración 49; queda 1
+  Voraz sobre la ruta crítica: acelerar ['E01', 'E02', 'E07', 'E08', 'E09', 'E10'], costo 24; duración = 52
+    regla: en la ruta crítica lexicográficamente menor, la etapa no acelerada que cabe con mayor d/c; empates: mayor d y luego menor índice
+    paso 1: ruta E01 -> E02 -> E05 -> E07 -> E09 -> E10 (duración 75); acelera E10 (c = 3, d = 5, d/c = 1.666667) -> duración 70; queda 21
+    paso 2: ruta E01 -> E02 -> E05 -> E07 -> E09 -> E10 (duración 70); acelera E07 (c = 5, d = 8, d/c = 1.6) -> duración 66; queda 16
+    paso 3: ruta E01 -> E02 -> E05 -> E06 -> E09 -> E10 (duración 66); acelera E09 (c = 6, d = 9, d/c = 1.5) -> duración 58; queda 10
+    paso 4: ruta E01 -> E02 -> E05 -> E06 -> E08 -> E10 (duración 58); acelera E01 (c = 3, d = 4, d/c = 1.333333) -> duración 54; queda 7
+    paso 5: ruta E01 -> E02 -> E05 -> E06 -> E08 -> E10 (duración 54); acelera E02 (c = 5, d = 6, d/c = 1.2) -> duración 53; queda 2
+    paso 6: ruta E01 -> E03 -> E05 -> E06 -> E08 -> E10 (duración 53); acelera E08 (c = 2, d = 2, d/c = 1.0) -> duración 52; queda 0
+    ruta crítica final: E01 -> E03 -> E05 -> E06 -> E09 -> E10
     Rutas críticas al parar: 1
-      E01 -> E02 -> E04 -> E06 -> E08 -> E10
-    parada: ninguna etapa crítica que quepa en el presupuesto restante reduce la ruta crítica por sí sola; verificación: {'costo_dentro_del_presupuesto': True, 'duracion_coincide_con_ruta_mas_larga': True}
-  Razón voraz/óptimo (duración) = 1.0
-Tiempos (ms): ruta_mas_larga mediana = 0.0081, mínimo = 0.0076; exacto mediana = 0.8537, mínimo = 0.847; voraz mediana = 0.0692, mínimo = 0.0673
+      E01 -> E03 -> E05 -> E06 -> E09 -> E10
+    parada: ninguna etapa no acelerada de la ruta crítica cabe en el presupuesto restante (0); verificación: {'costo_dentro_del_presupuesto': True, 'duracion_coincide_con_ruta_mas_larga': True}
+  Razón voraz/óptimo (duración) = 1.061224
+  Tratar cada ruta crítica inicial como una cadena aislada (mochila de la Parte 1 solo con sus etapas):
+    E01 -> E02 -> E05 -> E07 -> E09 -> E10: mochila acelera ['E01', 'E05', 'E07', 'E09', 'E10'] (reducción 33); duración como cadena 42, duración del flujo completo 49
+      empate de la mochila: ['E01', 'E05', 'E07', 'E09', 'E10'] (costo 23) -> flujo completo 49
+Tiempos (ms): ruta_mas_larga mediana = 0.008, mínimo = 0.0073; exacto mediana = 0.8503, mínimo = 0.8473; voraz mediana = 0.0719, mínimo = 0.0694

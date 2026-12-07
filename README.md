@@ -19,9 +19,24 @@ Variantes del punto 4.4 (segunda entrega, todas obligatorias). El detalle de cad
 
 Por cada caso se reporta el resultado, el tiempo de ejecución y una traza: estados y decisiones de la programación dinámica, etapas aceleradas, ruta crítica, costos y elecciones de la cobertura de auditoría. El módulo `ruta.experimentos` mide el tiempo para tamaños crecientes de n y lo compara con la función de eficiencia T(n) de cada algoritmo.
 
-**Versión del código: 0.3.1** (también en `ruta/__init__.py` y en cada archivo de resultados).
+**Versión del código: 0.3.2** (también en `ruta/__init__.py` y en cada archivo de resultados).
 
-Cambios respecto a la 0.3.0, adaptados de la propuesta de Jeison en la rama `feat/variantes`:
+**Documentos de la segunda entrega** (misma versión 0.3.2), en `documentos/`:
+
+- [Informe de la segunda entrega](documentos/Informe_2da_Entrega_Proyecto_Ruta_G3_v0.3.2.pdf): tamaño de la entrada, función de eficiencia, garantía o contraejemplo, medición y calidad de cada variante.
+- [Manual técnico](documentos/2da_entrega_Manual_Tecnico_Proyecto_Ruta_G3_v0.3.2.pdf): módulos y formatos nuevos, salida, ejecución y pruebas.
+
+Cambios respecto a la 0.3.1, para cumplir la guía de la segunda entrega (`Segunda_Entrega_2026B.pdf` y su resumen `Guia_Segunda_Entrega_ADAG_2026B_Resumen.pdf`):
+
+- Variante 3: la heurística sigue ahora la regla del enunciado y de la guía. En cada paso toma la ruta crítica (si hay varias, la lexicográficamente menor) y acelera, entre sus etapas que caben, la de mayor dᵢ/cᵢ; si empatan, la de mayor dᵢ y luego la de menor índice. Cuesta O(n·(n + m)). La versión anterior elegía por reducción real de la ruta crítica.
+- Variante 3: casos de control de la guía en `casos_control/`, con los datos de la Tabla 4.1. La heurística devuelve {B} con duración 35 y la enumeración, {C} con duración 28. Sobre la cadena, la ruta más larga es la suma de las duraciones y la enumeración acelera lo mismo que la mochila de la primera entrega.
+- Variante 4 (solo equipos de tres; el nuestro es de dos y la incluye porque el código la resuelve): el control de las Tablas 4.2 y 4.3. La heurística devuelve {B, F} con duración 22 y ruta final A → C → E → F; el óptimo es {A, E, F}, costo 7, duración 15 y ruta informada A → B → E → F. La traza muestra que la mochila resuelta solo sobre A → C → E → F da 14 como cadena, mientras el flujo completo mide 20.
+- Variante 1: la traza de cada elección trae el costo acumulado, y el óptimo se comprueba también por enumeración.
+- Variante 3: cuando el exacto es el serie-paralelo, la traza muestra también la fuerza bruta (enumeración de subconjuntos) y comprueba que coinciden.
+- Variante 2: la reducción que se pierde por usar el voraz de cobertura se lee de la última fila DP[n][·] de una sola mochila, junto con la cota a_v ≤ H(d)·a*. El análisis experimental de esa pérdida está en `resultados_experimentos/perdida_conjunto.csv`.
+- Calidad contra el exacto en instancias pequeñas (`resultados_experimentos/calidad_ponderada.csv` y `calidad_dag.csv`): el costo del voraz ponderado contra el óptimo por enumeración y la cota H(d), y la duración de la heurística del DAG contra el óptimo por enumeración, con y sin cruces.
+
+Cambios de la 0.3.1 respecto a la 0.3.0, adaptados de la propuesta de Jeison en la rama `feat/variantes`:
 
 - Variante 3: se listan todas las rutas críticas empatadas (antes y después de acelerar), con su número total.
 - Variante 2:
@@ -93,6 +108,26 @@ Ejecutar los casos de prueba de las variantes (`casos_variantes/`, uno por varia
 python -m ruta.ejecutar casos_variantes --salida resultados_variantes
 ```
 
+Ejecutar los casos de control de la guía de la segunda entrega (`casos_control/`):
+
+```bash
+python -m ruta.ejecutar casos_control --salida resultados_control
+```
+
+Comando de cada caso de control por separado. Cada uno escribe `<caso>.json` y `<caso>_traza.txt` en la carpeta de salida; los comandos de carpeta de arriba regeneran todas las evidencias y el `resumen.csv` completo:
+
+| Caso | Comando | Resultado esperado |
+|---|---|---|
+| Variante 1 (monitor) | `python -m ruta.ejecutar casos_variantes/variante_1.json --salida resultados_variantes` | Voraz: costo 14 (E03, E01, E05, E09); óptimo: costo 13 (E01, E05, E06); cota H(d) |
+| Variante 2 (monitor) | `python -m ruta.ejecutar casos_variantes/variante_2.json --salida resultados_variantes` | Exacto: auditar E01 y E02 (7), duración 89. Voraz: auditar 10, duración 93. Pérdida leída de DP[n][·]: 4 |
+| Variante 3 (monitor) | `python -m ruta.ejecutar casos_variantes/variante_3.json --salida resultados_variantes` | Ruta crítica 69; óptimo 48; heurística 57 |
+| Variante 4 (monitor) | `python -m ruta.ejecutar casos_variantes/variante_4.json --salida resultados_variantes` | Ruta crítica 75; óptimo 49; heurística 52 |
+| Tabla 4.1, variante 3 (guía) | `python -m ruta.ejecutar casos_control/control_v3_tabla_4_1.json --salida resultados_control` | Sin acelerar 39. Heurística {B}, duración 35; enumeración {C}, duración 28 |
+| Tabla 4.1 sobre una cadena (guía) | `python -m ruta.ejecutar casos_control/control_v3_cadena.json --salida resultados_control` | Ruta más larga = suma = 39. Mochila = enumeración = {C}, duración 28 |
+| Tablas 4.2 y 4.3, variante 4 (guía, equipos de tres) | `python -m ruta.ejecutar casos_control/control_v4_tabla_4_3.json --salida resultados_control` | Heurística {B, F}, duración 22, ruta final A → C → E → F. Óptimo {A, E, F}, costo 7, duración 15, ruta A → B → E → F |
+
+Las semillas de los experimentos y de los casos sintéticos son fijas, así que los resultados se repiten; solo cambian los tiempos medidos.
+
 Para un caso nuevo de la docente basta con copiar su archivo en una de esas carpetas (o pasar la ruta del archivo) y repetir el comando; no hay que modificar el código.
 
 Medir los tiempos contra T(n) y generar las gráficas en `resultados_experimentos/` (tarda menos de un minuto):
@@ -132,7 +167,7 @@ Cada parte de un caso se ejecuta si el caso trae los datos que necesita. Si el a
 |---|---|
 | `auditoria_ponderada` | `auditoria` (base, número de auditorías) y `auditoria_ponderada` |
 | `presupuesto_conjunto` | `presupuesto_conjunto` |
-| `paralelo_sin_cruce`, `paralelo_con_cruces` | `aceleracion_dag` |
+| `paralelo_sin_cruce`, `paralelo_con_cruces` | `aceleracion_dag`. Si el flujo es una cadena, también `aceleracion` (mochila) y la comparación de las dos |
 | sin variante o desconocida | Todas las aplicables: `aceleracion` (cadena) o `aceleracion_dag` (DAG), `auditoria`, `auditoria_ponderada` (si hay costos o importancias) y `presupuesto_conjunto` (si hay presupuesto conjunto) |
 
 El caso del monitor de la primera entrega no declara variante y trae importancias, variaciones de auditoría y presupuesto conjunto, así que corre las cuatro partes de una cadena.
@@ -166,6 +201,12 @@ Con un solo presupuesto B se elige qué auditar (S) y qué acelerar (A), con cos
 - **Traza.** Muestra una tabla etapa por etapa: qué se audita, qué se acelera, costos y riesgos nuevos. Una etapa auditada sin riesgos nuevos es una auditoría redundante del voraz.
 - **Verificación independiente.** Con hasta 16 etapas y 16 candidatas, `verificar_por_enumeracion` revisa todas las auditorías que cubren y todas las aceleraciones, sin usar la descomposición, y confirma el óptimo.
 - **Versión aproximada.** Usa el voraz ponderado de cobertura (C_v ≥ C*) y luego la misma aceleración con B − C_v. La traza muestra cuánto presupuesto pierde la aceleración por usar el voraz. Si ni la cobertura cabe en B, el caso es infactible.
+- **Pérdida leída de la última fila** (`perdida_por_ultima_fila`, solo en cadena):
+  - Se llena una sola mochila con presupuesto B − C*. Su última fila K(b) = DP[n][b] da la mejor reducción para todo b ≤ B − C*.
+  - La reducción perdida es K(B − C*) − K(B − C_v), sin resolver otra mochila.
+  - Por Chvátal, C_v ≤ H(d)·C*, así que la pérdida nunca supera K(B − C*) − K(B − ⌊H(d)·C*⌋). Con importancias distintas de 1 la cota es H(d_w).
+  - `ultima_fila` guarda una sola fila: Θ(n·B) tiempo y Θ(B) memoria.
+  - En `variante_2`: C* = 7, C_v = 10, K(23) = 31 y K(20) = 27, así que se pierden 4 unidades de reducción. La cota permite perder hasta 9.
 
 ### Variante 3 — Etapas en paralelo (`ruta/grafo.py`)
 
@@ -176,8 +217,8 @@ El flujo es un DAG con n etapas y m aristas. La duración ya no es la suma de la
    - Programación dinámica: ES[v] = máx(EF[u] : u → v) y EF[v] = ES[v] + t′ᵥ.
    - Pasada de vuelta: LS y holgura. Las etapas con holgura 0 son críticas.
    - Tiempo: Θ(n + m).
-   - `rutas_criticas` cuenta todas las rutas críticas empatadas con una DP en Θ(n + m) y lista hasta 20. En `variante_3` muestra que, después de acelerar, quedan dos rutas críticas empatadas; por eso el voraz se detiene.
-2. **Qué acelerar.** El problema es NP-difícil (la cadena ya es la Mochila 0/1).
+   - `rutas_criticas` cuenta todas las rutas críticas empatadas con una DP en Θ(n + m) y lista hasta 20. En `variante_3` muestra que, después del óptimo, quedan dos rutas críticas empatadas.
+2. **Qué acelerar.** El problema es fuertemente NP-difícil: es un caso del compromiso tiempo-costo discreto (De, Dunne, Ghosh y Wells, 1997). Por eso la tabla pseudo-polinomial de la mochila no se extiende a un DAG general. La cadena es el caso particular que ya es la Mochila 0/1.
    - **Serie-paralelo** (`exacta_serie_paralelo`), exacta cuando las ramas no se cruzan:
      - Cada etapa se convierte en una arista con f(b) = duración mínima con presupuesto b.
      - La red se reduce por composiciones. En serie: f(b) = mín f₁(b₁) + f₂(b − b₁). En paralelo: f(b) = mín máx(f₁(b₁), f₂(b − b₁)).
@@ -185,10 +226,15 @@ El flujo es un DAG con n etapas y m aristas. La duración ya no es la suma de la
      - Al reconstruir se quitan las aceleraciones que no acortan la ruta crítica.
      - Si la red no se reduce a una sola arista (hay cruces), el flujo no es serie-paralelo.
    - **Fuerza bruta** (`exacta_fuerza_bruta`), para cualquier DAG: revisa los subconjuntos que caben en B y calcula la ruta más larga de cada uno. Tiempo: O(2^n·(n + m)), con n ≤ `--max-n-exacta-dag`.
-   - **Voraz sobre la ruta crítica** (`voraz_ruta_critica`):
-     - Mientras quede presupuesto, acelera la etapa crítica de mayor reducción real por unidad de costo.
-     - Tiempo: O(n²·(n + m)).
-     - No tiene garantía: cuando dos ramas quedan empatadas en la ruta crítica, acelerar una sola etapa no reduce nada y se detiene. En `variante_3` llega a 52 y el óptimo es 48.
+   - **Heurística sobre la ruta crítica** (`voraz_ruta_critica`), con la regla del enunciado:
+     - En cada paso recalcula la ruta crítica. Si hay varias, toma la lexicográficamente menor (`ruta_critica_lexicografica`, Θ(n + m)).
+     - Entre las etapas de esa ruta que no están aceleradas y caben en el presupuesto restante, acelera la de mayor dᵢ/cᵢ. Si empatan, la de mayor dᵢ y luego la de menor índice. Las razones se comparan con productos cruzados, sin redondeo.
+     - "Menor índice" y "lexicográficamente menor" usan el orden de los nombres de las etapas (A < B, E01 < E02), no el orden topológico interno.
+     - Termina cuando ninguna etapa de la ruta cabe. Hay a lo sumo n pasos de Θ(n + m): O(n·(n + m)).
+     - No tiene garantía. La razón dᵢ/cᵢ no ve que otra etapa reduce más con el mismo presupuesto (Tabla 4.1: elige B, 35, y el óptimo es C, 28), ni que otra rama queda empatada (Tabla 4.3: acelera B, que no acorta A → C → E → F, y queda en 22 frente a 15; en `variante_3` acelera E03 sin acortar nada y llega a 57 frente a 48).
+   - Si el exacto es el serie-paralelo y n ≤ `--max-n-exacta-dag`, la traza incluye también la fuerza bruta y comprueba que da la misma duración.
+   - Si el flujo de un caso con variante paralela es una cadena, se ejecutan la mochila de la Parte 1 y los algoritmos del DAG. La traza comprueba que la ruta más larga es la suma de las duraciones y que la enumeración acelera el mismo subconjunto que la mochila.
+   - En la variante con cruces (`paralelo_con_cruces`), la traza resuelve además la mochila sobre cada ruta crítica inicial como si fuera una cadena aislada, y muestra la duración que tendría esa cadena frente a la del flujo completo con las mismas etapas aceleradas. Lista también los subconjuntos empatados de esa mochila.
 
 ## Formatos de entrada
 
@@ -272,7 +318,7 @@ Sin ellas, el caso es idéntico al de la versión 0.2.0.
 
 ## Validación experimental
 
-`python -m ruta.experimentos` corre 10 experimentos, con 5 tamaños crecientes y 3 semillas por tamaño. En cada uno mide el tiempo y el pico de memoria; la memoria se mide con `tracemalloc` en una llamada aparte, para no afectar el tiempo.
+`python -m ruta.experimentos` corre 10 experimentos de tiempo, con 5 tamaños crecientes y 3 semillas por tamaño, el análisis de pérdida de la variante 2 y dos análisis de calidad contra el exacto. En cada uno mide el tiempo y el pico de memoria; la memoria se mide con `tracemalloc` en una llamada aparte, para no afectar el tiempo.
 
 | Experimento | Algoritmo | T(n) | M(n) |
 |---|---|---|---|
@@ -282,10 +328,17 @@ Sin ellas, el caso es idéntico al de la versión 0.2.0.
 | `serie_paralelo_dag` | Variante 3, exacto serie-paralelo (B = 40) | (n+m)·(B′+1)² | (n+m)·(B′+1) |
 | `serie_paralelo_B` | Variante 3, serie-paralelo (n = 40, B creciente) | (n+m)·(B′+1)² | (n+m)·(B′+1) |
 | `fuerza_bruta_dag` | Variante 3, exacto con cruces | 2^n·(n+m) | n + m |
-| `voraz_dag` | Variante 3, voraz | n²·(n+m) (cota superior) | n + m |
+| `voraz_dag` | Variante 3, heurística (peor caso: cadena con saltos, n pasos) | n·(n+m) | n + m |
 | `voraz_ponderado` | Variante 1, voraz | n·r·mín(n, r) (cota superior) | n·r |
 | `exacta_ponderada_categorias` | Variante 1, exacto | n·2^r | 2^r |
 | `presupuesto_conjunto` | Variante 2, exacto | n·2^r + n·B | 2^r + n·B |
+
+Además, `perdida_conjunto` (variante 2) genera 30 instancias por tamaño (n = 10, 20, 40, 80 y 160; cadena, n candidatas con costo, r = 10, B = a* + Σc/2). En cada una lee de DP[n][·] la reducción que se pierde al auditar con el voraz y la compara con la que permite la cota H(d)·a*. Resultados en `perdida_conjunto.csv` y `perdida_conjunto.png`.
+
+Los análisis de calidad usan 30 instancias por tamaño (n = 6, 8, 10, 12 y 14) y calculan el óptimo por enumeración:
+
+- `calidad_ponderada` (variante 1, r = 8; la mitad de las instancias con importancias distintas de 1): razón costo del voraz / costo óptimo, frente a la cota H(d) (o H(d_w)). Resultados en `calidad_ponderada.csv` y `.png`.
+- `calidad_dag` (variantes 3 y 4, flujos serie-paralelo y generales, B = Σc/3): razón duración de la heurística / duración óptima y fracción de la reducción óptima que logra la heurística. Resultados en `calidad_dag.csv` y `.png`.
 
 Los barridos en B muestran que la mochila crece linealmente con el presupuesto y la DP serie-paralelo, cuadráticamente. Ese es el carácter pseudo-polinomial que pide el enunciado.
 
@@ -297,7 +350,7 @@ En `resultados_experimentos/` quedan tres tipos de archivo:
 
 La memoria de `tracemalloc` es la de los objetos Python, no la del proceso completo.
 
-Si tiempo/T se mantiene casi constante y la pendiente log-log medida se parece a la teórica, el crecimiento observado coincide con T(n). Para los exactos se usan instancias de peor caso, sin poda. En los voraces la pendiente medida queda por debajo, porque T(n) es una cota de peor caso.
+Si tiempo/T se mantiene casi constante y la pendiente log-log medida se parece a la teórica, el crecimiento observado coincide con T(n). Para los exactos y para la heurística del DAG se usan instancias de peor caso, sin poda. En los voraces de cobertura la pendiente medida queda por debajo, porque T(n) es una cota de peor caso.
 
 ## Pruebas
 
@@ -325,6 +378,14 @@ Incluyen:
   - reducción 0, presupuesto 0, costos de auditoría inválidos y una etapa auditada y acelerada a la vez;
   - los nuevos errores de formato;
   - una corrida rápida de los experimentos.
+- **Guía de la segunda entrega:**
+  - los casos de control de las Tablas 4.1 y 4.3 (subconjunto, costo, duración y ruta de la heurística y del óptimo; las cuatro rutas de la Tabla 4.3; la mochila sobre A → C → E → F), y la cadena contra la mochila;
+  - el costo acumulado de la traza de la variante 1 y su óptimo por enumeración;
+  - los desempates de la heurística (d/c, luego mayor d, luego menor índice por nombre, y c = 0);
+  - la ruta crítica lexicográficamente menor contra la enumeración de todas las rutas críticas, en 40 DAG aleatorios;
+  - la heurística contra una implementación independiente de la regla del enunciado, en 30 DAG aleatorios;
+  - la última fila DP[n][·] contra una mochila por cada presupuesto, y la pérdida de `variante_2`;
+  - los análisis de calidad contra el exacto (el voraz ponderado no pasa de H(d) y la heurística nunca es mejor que el óptimo).
 
 ## Estructura del repositorio
 
@@ -347,8 +408,11 @@ ada-2026b-g3-proyecto-ruta/
 ├── resultados_profesora/    evidencias del caso del monitor
 ├── casos_variantes/         casos de prueba de las variantes (formato de la docente)
 ├── resultados_variantes/    evidencias de las variantes
+├── casos_control/           casos de control de la guía de la segunda entrega
+├── resultados_control/      evidencias de los casos de control
 ├── resultados_experimentos/ tiempos, resumen y gráficas de la validación experimental
 ├── tests/                   pruebas automáticas
+├── documentos/              informe y manual técnico de la segunda entrega (PDF)
 ├── README.md
 ├── requirements.txt
 └── requirements-dev.txt
@@ -366,12 +430,15 @@ ada-2026b-g3-proyecto-ruta/
 | `casos_profesora/entrada_G3_mochila_20_nodos` | Caso de prueba del monitor: 20 etapas, B = 72, 12 categorías de riesgo; también presupuesto conjunto 100, importancias y auditorías parciales |
 | `casos_variantes/variante_1` | Auditoría ponderada por costo: el voraz cuesta 14 (E03, E01, E05, E09) y el óptimo 13 (E01, E05, E06) |
 | `casos_variantes/variante_2` | Presupuesto conjunto 30 en una cadena. Exacto: auditar E01 y E02 (7), quedan 23 para acelerar y la duración baja de 120 a 89. Voraz: la auditoría cuesta 10, quedan 20 y la duración queda en 93 |
-| `casos_variantes/variante_3` | Paralelo sin cruce (tres ramas entre E01 y E10), B = 20. Ruta crítica 69; óptimo serie-paralelo 48 acelerando E01, E02, E07 y E10; el voraz llega a 52 |
-| `casos_variantes/variante_4` | Paralelo con cruces (no es serie-paralelo), B = 24. Ruta crítica 75; óptimo por fuerza bruta 49. Esta variante es solo para equipos de tres; se incluye porque el mismo código la resuelve |
+| `casos_variantes/variante_3` | Paralelo sin cruce (tres ramas entre E01 y E10), B = 20. Ruta crítica 69; óptimo serie-paralelo 48 acelerando E01, E02, E07 y E10 (la fuerza bruta da lo mismo); la heurística acelera E02, E07, E03 y E06 y llega a 57 |
+| `casos_variantes/variante_4` | Paralelo con cruces (no es serie-paralelo), B = 24. Ruta crítica 75; óptimo por fuerza bruta 49; la heurística llega a 52. Esta variante es solo para equipos de tres; se incluye porque el mismo código la resuelve |
+| `casos_control/control_v3_tabla_4_1` | Tabla 4.1 de la guía: A → B, A → C, B → C y C → D, B = 4. Sin acelerar 39. La heurística devuelve {B} con duración 35; la enumeración, {C} con duración 28 |
+| `casos_control/control_v3_cadena` | Las etapas de la Tabla 4.1 en la cadena A → B → C → D, B = 4. Ruta más larga = suma = 39. La mochila y la enumeración dan {C} con duración 28; la heurística, {B} con 35 |
+| `casos_control/control_v4_tabla_4_3` | Tablas 4.2 y 4.3 (equipos de tres): ocho aristas con los cruces B → E y C → D, B = 7. Heurística {B, F}, duración 22, ruta final A → C → E → F. Óptimo {A, E, F}, costo 7, duración 15, ruta A → B → E → F |
 
 ## Limitaciones
 
 - La programación dinámica de la mochila es pseudo-polinomial: su tabla tiene (n + 1)(B′ + 1) celdas. Por encima de 50 millones de celdas el programa se detiene con un mensaje en lugar de agotar la memoria. La de serie-paralelo es O((n + m)·B′²) y se detiene por encima de 50 millones de operaciones.
-- Los voraces de auditoría no garantizan el óptimo, solo un factor H(d) (o H(d_w) en la ponderada). El óptimo exacto solo se calcula si r ≤ 16 (costo 2^r) o n ≤ 20 (costo 2^n). El presupuesto conjunto exacto necesita ese óptimo; si no es viable, solo se reporta la versión aproximada.
+- Los voraces de auditoría no garantizan el óptimo, solo un factor H(d) (o H(d_w) en la ponderada). El óptimo exacto solo se calcula si r ≤ 16 (costo 2^r) o n ≤ 20 (costo 2^n). El presupuesto conjunto exacto necesita ese óptimo; si no es viable, solo se reporta la versión aproximada y la traza dice que la comparación contra a* no se hizo.
 - En un DAG con cruces el exacto es la fuerza bruta (n ≤ 18 por defecto). La reducción serie-paralelo reconoce las composiciones en serie a través de una sola etapa: dos bloques paralelos seguidos con todas las aristas entre ellos (como en `variante_4`) se tratan como cruces. El voraz sobre la ruta crítica no tiene garantía de aproximación.
-- Los empates se resuelven de forma fija: menor índice en los voraces, no acelerar en la programación dinámica y menor costo entre los óptimos de la fuerza bruta. Otra regla puede producir una solución distinta con el mismo valor.
+- Los empates se resuelven de forma fija: en la heurística del DAG, mayor dᵢ y luego menor índice (por nombre); menor índice en los voraces de cobertura, no acelerar en la programación dinámica y menor costo entre los óptimos de la fuerza bruta. Otra regla puede producir una solución distinta con el mismo valor.

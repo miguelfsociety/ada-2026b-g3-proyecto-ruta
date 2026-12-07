@@ -14,8 +14,8 @@
     "auditoría (base): cada etapa es una interacción candidata con la cobertura de 'riesgos_cubiertos_auditoria_completa'; para minimizar el número de auditorías la completa domina a las demás variaciones",
     "auditoría ponderada: 35 candidatas (la auditoría completa de cada etapa con 'costo_auditoria' y cada variación con costo o cobertura distinta, con nombre 'etapa:variación'); importancias de 'categorias_riesgo[].importancia'"
   ],
-  "version_codigo": "0.3.1",
-  "fecha": "2026-12-06T11:02:57",
+  "version_codigo": "0.3.2",
+  "fecha": "2026-12-06T14:45:04",
   "python": "3.12.10",
   "plataforma": "Windows-11-10.0.26300-SP0",
   "repeticiones": 5,
@@ -27,13 +27,13 @@
     },
     "tiempo_ms": {
       "mediana": 0.0676,
-      "minimo": 0.0654,
+      "minimo": 0.0656,
       "mediciones": [
-        0.1023,
-        0.0737,
+        0.0953,
+        0.0718,
         0.0676,
-        0.0665,
-        0.0654
+        0.0664,
+        0.0656
       ]
     },
     "resultado": {
@@ -3343,14 +3343,14 @@
     },
     "factible": true,
     "tiempo_ms": {
-      "mediana": 0.0156,
-      "minimo": 0.0141,
+      "mediana": 0.0179,
+      "minimo": 0.0138,
       "mediciones": [
-        0.0263,
-        0.0177,
-        0.0156,
-        0.0146,
-        0.0141
+        0.0274,
+        0.0211,
+        0.0179,
+        0.0145,
+        0.0138
       ]
     },
     "resultado": {
@@ -3427,7 +3427,7 @@
       ],
       "razon_voraz_sobre_optimo": 1.0,
       "cumple_cota_H_d": true,
-      "tiempo_ms": 0.7067
+      "tiempo_ms": 0.7039
     }
   },
   "auditoria_ponderada": {
@@ -3491,14 +3491,14 @@
     },
     "factible": true,
     "tiempo_ms": {
-      "mediana": 0.0548,
-      "minimo": 0.0509,
+      "mediana": 0.054,
+      "minimo": 0.0518,
       "mediciones": [
-        0.0654,
-        0.0548,
-        0.0516,
-        0.0509,
-        0.0572
+        0.0683,
+        0.0569,
+        0.0539,
+        0.0518,
+        0.054
       ]
     },
     "resultado": {
@@ -3521,6 +3521,7 @@
           "paso": 1,
           "interaccion": "E01:parcial",
           "costo": 3,
+          "costo_acumulado": 3,
           "categorias_nuevas": [
             "R01",
             "R02"
@@ -3533,6 +3534,7 @@
           "paso": 2,
           "interaccion": "E05",
           "costo": 7,
+          "costo_acumulado": 10,
           "categorias_nuevas": [
             "R04",
             "R10",
@@ -3546,6 +3548,7 @@
           "paso": 3,
           "interaccion": "E04",
           "costo": 6,
+          "costo_acumulado": 16,
           "categorias_nuevas": [
             "R03",
             "R08",
@@ -3559,6 +3562,7 @@
           "paso": 4,
           "interaccion": "E13",
           "costo": 6,
+          "costo_acumulado": 22,
           "categorias_nuevas": [
             "R05",
             "R06"
@@ -3571,6 +3575,7 @@
           "paso": 5,
           "interaccion": "E12",
           "costo": 7,
+          "costo_acumulado": 29,
           "categorias_nuevas": [
             "R07",
             "R12"
@@ -3601,7 +3606,7 @@
       ],
       "razon_voraz_sobre_optimo": 1.208333,
       "cumple_cota_H_d_ponderado": true,
-      "tiempo_ms": 2.2313
+      "tiempo_ms": 2.2146
     }
   },
   "presupuesto_conjunto": {
@@ -3615,37 +3620,37 @@
     },
     "tiempos_ms": {
       "exacto": {
-        "mediana": 2.3112,
-        "minimo": 2.2408,
+        "mediana": 2.258,
+        "minimo": 2.2444,
         "mediciones": [
-          2.3234,
-          2.2408,
-          2.2683,
-          2.3112,
-          2.7265
+          2.4742,
+          2.4079,
+          2.258,
+          2.2506,
+          2.2444
         ]
       },
       "aproximado": {
-        "mediana": 0.1255,
-        "minimo": 0.1218,
+        "mediana": 0.1314,
+        "minimo": 0.1241,
         "mediciones": [
-          0.221,
-          0.1323,
-          0.1232,
-          0.1218,
-          0.1255
+          0.2151,
+          0.1314,
+          0.1317,
+          0.128,
+          0.1241
         ]
       }
     },
     "tiempo_ms": {
-      "mediana": 2.3112,
-      "minimo": 2.2408,
+      "mediana": 2.258,
+      "minimo": 2.2444,
       "mediciones": [
-        2.3234,
-        2.2408,
-        2.2683,
-        2.3112,
-        2.7265
+        2.4742,
+        2.4079,
+        2.258,
+        2.2506,
+        2.2444
       ]
     },
     "resultado": {
@@ -3706,6 +3711,100 @@
         "sobrecosto_de_auditoria_del_voraz": 5,
         "presupuesto_que_pierde_la_aceleracion": 5,
         "duracion_extra_por_usar_el_voraz": 4
+      },
+      "perdida_ultima_fila_DP": {
+        "fila_DP_n": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          4,
+          4,
+          5,
+          6,
+          7,
+          7,
+          8,
+          9,
+          10,
+          11,
+          11,
+          12,
+          13,
+          14,
+          14,
+          15,
+          16,
+          17,
+          17,
+          18,
+          19,
+          20,
+          21,
+          21,
+          22,
+          23,
+          24,
+          24,
+          25,
+          26,
+          27,
+          27,
+          28,
+          29,
+          30,
+          30,
+          31,
+          32,
+          33,
+          34,
+          34,
+          35,
+          36,
+          36,
+          37,
+          38,
+          39,
+          40,
+          40,
+          41,
+          42,
+          43,
+          43,
+          44,
+          45,
+          46,
+          46,
+          47,
+          48,
+          49,
+          49,
+          50,
+          51,
+          52,
+          52,
+          53,
+          54,
+          55,
+          55,
+          56,
+          57,
+          58
+        ],
+        "cota_usada": "H(d_w)",
+        "H": 3.380729,
+        "costo_cobertura_minima": 24,
+        "costo_cobertura_voraz": 29,
+        "cota_costo_voraz": 81.137496,
+        "presupuesto_mochila_exacto": 76,
+        "reduccion_exacta": 58,
+        "presupuesto_mochila_voraz": 71,
+        "reduccion_voraz": 54,
+        "reduccion_perdida": 4,
+        "perdida_maxima_segun_cota": 44,
+        "coincide_con_el_plan_exacto": true,
+        "coincide_con_el_plan_voraz": true
       }
     },
     "traza": {

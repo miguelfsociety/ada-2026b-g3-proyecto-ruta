@@ -1,0 +1,347 @@
+{
+  "caso": "control_v4_tabla_4_3",
+  "archivo": "casos_control/control_v4_tabla_4_3.json",
+  "formato": "docente",
+  "variante": "paralelo_con_cruces",
+  "partes": [
+    "aceleracion_dag"
+  ],
+  "notas_lectura": [
+    "variante declarada: paralelo_con_cruces",
+    "formato docente: el flujo es un grafo acíclico dirigido con 8 aristas (etapas en paralelo); orden topológico A, B, C, E, D, F",
+    "el archivo lista las etapas en otro orden; se usa el orden del flujo",
+    "auditoría (base): cada etapa es una interacción candidata con la cobertura de 'riesgos_cubiertos_auditoria_completa'; para minimizar el número de auditorías la completa domina a las demás variaciones"
+  ],
+  "version_codigo": "0.3.2",
+  "fecha": "2026-12-06T14:45:05",
+  "python": "3.12.10",
+  "plataforma": "Windows-11-10.0.26300-SP0",
+  "repeticiones": 5,
+  "aceleracion_dag": {
+    "instancia": {
+      "n": 6,
+      "m": 8,
+      "presupuesto": 7,
+      "suma_de_duraciones": 35
+    },
+    "tiempos_ms": {
+      "ruta_mas_larga": {
+        "mediana": 0.0053,
+        "minimo": 0.0048,
+        "mediciones": [
+          0.0115,
+          0.0068,
+          0.0053,
+          0.0049,
+          0.0048
+        ]
+      },
+      "exacto": {
+        "mediana": 0.0433,
+        "minimo": 0.0423,
+        "mediciones": [
+          0.0588,
+          0.046,
+          0.0433,
+          0.043,
+          0.0423
+        ]
+      },
+      "voraz": {
+        "mediana": 0.0294,
+        "minimo": 0.0265,
+        "mediciones": [
+          0.0399,
+          0.0302,
+          0.0294,
+          0.029,
+          0.0265
+        ]
+      }
+    },
+    "tiempo_ms": {
+      "mediana": 0.0433,
+      "minimo": 0.0423,
+      "mediciones": [
+        0.0588,
+        0.046,
+        0.0433,
+        0.043,
+        0.0423
+      ]
+    },
+    "resultado": {
+      "duracion_sin_acelerar": 25,
+      "ruta_critica_sin_acelerar": [
+        "A",
+        "B",
+        "E",
+        "F"
+      ],
+      "metodo_exacto": "fuerza bruta sobre subconjuntos de etapas",
+      "voraz": {
+        "metodo": "voraz sobre la ruta crítica (mayor d/c)",
+        "etapas_aceleradas_id": [
+          "B",
+          "F"
+        ],
+        "costo_total": 6,
+        "presupuesto": 7,
+        "duracion_minima": 22
+      },
+      "exacto": {
+        "metodo": "fuerza bruta sobre subconjuntos de etapas",
+        "etapas_aceleradas_id": [
+          "A",
+          "E",
+          "F"
+        ],
+        "costo_total": 7,
+        "presupuesto": 7,
+        "duracion_minima": 15
+      },
+      "razon_voraz_sobre_optimo": 1.466667,
+      "mochila_por_rama": [
+        {
+          "ruta": [
+            "A",
+            "B",
+            "E",
+            "F"
+          ],
+          "mochila_sobre_la_ruta": [
+            "B",
+            "F"
+          ],
+          "reduccion": 10,
+          "duracion_como_cadena": 15,
+          "duracion_del_flujo_completo": 22,
+          "subconjuntos_optimos_empatados": [
+            {
+              "aceleradas": [
+                "A",
+                "E",
+                "F"
+              ],
+              "costo": 7,
+              "duracion_del_flujo_completo": 15
+            },
+            {
+              "aceleradas": [
+                "B",
+                "F"
+              ],
+              "costo": 6,
+              "duracion_del_flujo_completo": 22
+            }
+          ]
+        },
+        {
+          "ruta": [
+            "A",
+            "C",
+            "E",
+            "F"
+          ],
+          "mochila_sobre_la_ruta": [
+            "C",
+            "E"
+          ],
+          "reduccion": 11,
+          "duracion_como_cadena": 14,
+          "duracion_del_flujo_completo": 20,
+          "subconjuntos_optimos_empatados": [
+            {
+              "aceleradas": [
+                "A",
+                "C",
+                "F"
+              ],
+              "costo": 6,
+              "duracion_del_flujo_completo": 20
+            },
+            {
+              "aceleradas": [
+                "C",
+                "E"
+              ],
+              "costo": 7,
+              "duracion_del_flujo_completo": 20
+            }
+          ]
+        }
+      ]
+    },
+    "traza": {
+      "orden_topologico": [
+        "A",
+        "B",
+        "C",
+        "E",
+        "D",
+        "F"
+      ],
+      "ruta_mas_larga_sin_acelerar": {
+        "duracion": 25,
+        "ruta_critica": [
+          "A",
+          "B",
+          "E",
+          "F"
+        ],
+        "rutas_criticas": [
+          [
+            "A",
+            "B",
+            "E",
+            "F"
+          ],
+          [
+            "A",
+            "C",
+            "E",
+            "F"
+          ]
+        ],
+        "numero_de_rutas_criticas": 2,
+        "etapas": [
+          {
+            "id": "A",
+            "ES": 0,
+            "EF": 5,
+            "LS": 0,
+            "holgura": 0
+          },
+          {
+            "id": "B",
+            "ES": 5,
+            "EF": 13,
+            "LS": 5,
+            "holgura": 0
+          },
+          {
+            "id": "C",
+            "ES": 5,
+            "EF": 13,
+            "LS": 5,
+            "holgura": 0
+          },
+          {
+            "id": "E",
+            "ES": 13,
+            "EF": 21,
+            "LS": 13,
+            "holgura": 0
+          },
+          {
+            "id": "D",
+            "ES": 13,
+            "EF": 15,
+            "LS": 19,
+            "holgura": 6
+          },
+          {
+            "id": "F",
+            "ES": 21,
+            "EF": 25,
+            "LS": 21,
+            "holgura": 0
+          }
+        ]
+      },
+      "exacto": {
+        "subconjuntos_evaluados": 19,
+        "subconjuntos_posibles": 64,
+        "motivo": "el flujo no es serie-paralelo (hay aristas que cruzan entre ramas)",
+        "ruta_critica_despues": [
+          "A",
+          "B",
+          "E",
+          "F"
+        ],
+        "rutas_criticas_despues": [
+          [
+            "A",
+            "B",
+            "E",
+            "F"
+          ],
+          [
+            "A",
+            "C",
+            "E",
+            "F"
+          ]
+        ],
+        "numero_de_rutas_criticas_despues": 2,
+        "verificacion": {
+          "costo_dentro_del_presupuesto": true,
+          "duracion_coincide_con_ruta_mas_larga": true
+        }
+      },
+      "voraz": {
+        "regla": "en la ruta crítica lexicográficamente menor, la etapa no acelerada que cabe con mayor d/c; empates: mayor d y luego menor índice",
+        "elecciones": [
+          {
+            "paso": 1,
+            "ruta_critica": [
+              "A",
+              "B",
+              "E",
+              "F"
+            ],
+            "duracion_antes": 25,
+            "etapa": "F",
+            "costo": 1,
+            "reduccion_d": 3,
+            "razon_d_sobre_c": 3.0,
+            "duracion_despues": 22,
+            "presupuesto_restante": 6
+          },
+          {
+            "paso": 2,
+            "ruta_critica": [
+              "A",
+              "B",
+              "E",
+              "F"
+            ],
+            "duracion_antes": 22,
+            "etapa": "B",
+            "costo": 5,
+            "reduccion_d": 7,
+            "razon_d_sobre_c": 1.4,
+            "duracion_despues": 22,
+            "presupuesto_restante": 1
+          }
+        ],
+        "ruta_critica_final": [
+          "A",
+          "C",
+          "E",
+          "F"
+        ],
+        "motivo_de_parada": "ninguna etapa no acelerada de la ruta crítica cabe en el presupuesto restante (1)",
+        "ruta_critica_despues": [
+          "A",
+          "C",
+          "E",
+          "F"
+        ],
+        "rutas_criticas_despues": [
+          [
+            "A",
+            "C",
+            "E",
+            "F"
+          ]
+        ],
+        "numero_de_rutas_criticas_despues": 1,
+        "verificacion": {
+          "costo_dentro_del_presupuesto": true,
+          "duracion_coincide_con_ruta_mas_larga": true
+        }
+      }
+    }
+  }
+}

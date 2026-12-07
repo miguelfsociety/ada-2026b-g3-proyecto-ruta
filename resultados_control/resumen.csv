@@ -1,0 +1,5 @@
+caso,parte,version_codigo,n,B_o_r,resultado,tiempo_mediana_ms,tiempo_min_ms,detalle
+control_v3_cadena,aceleracion,0.3.2,4,4,28,0.0051,0.0035,acelerar ['C']; costo 4; reducción 11
+control_v3_cadena,aceleracion_dag,0.3.2,4,4,28,0.0315,0.0272,sin acelerar 39; exacto acelerar ['C'] costo 4 (programación dinámica sobre la descomposición serie-paralelo); voraz 35 acelerando ['B']
+control_v3_tabla_4_1,aceleracion_dag,0.3.2,4,4,28,0.0293,0.0268,sin acelerar 39; exacto acelerar ['C'] costo 4 (programación dinámica sobre la descomposición serie-paralelo); voraz 35 acelerando ['B']
+control_v4_tabla_4_3,aceleracion_dag,0.3.2,6,7,15,0.0433,0.0423,"sin acelerar 25; exacto acelerar ['A', 'E', 'F'] costo 7 (fuerza bruta sobre subconjuntos de etapas); voraz 22 acelerando ['B', 'F']"

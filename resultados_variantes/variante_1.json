@@ -13,8 +13,8 @@
     "auditoría (base): cada etapa es una interacción candidata con la cobertura de 'riesgos_cubiertos_auditoria_completa'; para minimizar el número de auditorías la completa domina a las demás variaciones",
     "auditoría ponderada: 10 candidatas (la auditoría completa de cada etapa con 'costo_auditoria' y cada variación con costo o cobertura distinta, con nombre 'etapa:variación'); importancias de 'categorias_riesgo[].importancia'"
   ],
-  "version_codigo": "0.3.1",
-  "fecha": "2026-12-06T11:02:57",
+  "version_codigo": "0.3.2",
+  "fecha": "2026-12-06T14:45:04",
   "python": "3.12.10",
   "plataforma": "Windows-11-10.0.26300-SP0",
   "repeticiones": 5,
@@ -26,14 +26,14 @@
     },
     "factible": true,
     "tiempo_ms": {
-      "mediana": 0.0087,
-      "minimo": 0.0075,
+      "mediana": 0.0116,
+      "minimo": 0.008,
       "mediciones": [
-        0.025,
-        0.0122,
+        0.0238,
+        0.0116,
         0.0087,
-        0.0079,
-        0.0075
+        0.008,
+        0.0157
       ]
     },
     "resultado": {
@@ -96,7 +96,7 @@
       ],
       "razon_voraz_sobre_optimo": 1.0,
       "cumple_cota_H_d": true,
-      "tiempo_ms": 0.0505
+      "tiempo_ms": 0.0485
     }
   },
   "auditoria_ponderada": {
@@ -131,14 +131,14 @@
     },
     "factible": true,
     "tiempo_ms": {
-      "mediana": 0.0153,
-      "minimo": 0.0148,
+      "mediana": 0.0158,
+      "minimo": 0.0151,
       "mediciones": [
-        0.026,
-        0.0177,
+        0.0269,
+        0.018,
+        0.0158,
         0.0153,
-        0.0148,
-        0.0149
+        0.0151
       ]
     },
     "resultado": {
@@ -160,6 +160,7 @@
           "paso": 1,
           "interaccion": "E03",
           "costo": 3,
+          "costo_acumulado": 3,
           "categorias_nuevas": [
             "R3",
             "R5",
@@ -173,6 +174,7 @@
           "paso": 2,
           "interaccion": "E01",
           "costo": 4,
+          "costo_acumulado": 7,
           "categorias_nuevas": [
             "R1",
             "R2"
@@ -185,6 +187,7 @@
           "paso": 3,
           "interaccion": "E05",
           "costo": 2,
+          "costo_acumulado": 9,
           "categorias_nuevas": [
             "R4"
           ],
@@ -196,6 +199,7 @@
           "paso": 4,
           "interaccion": "E09",
           "costo": 5,
+          "costo_acumulado": 14,
           "categorias_nuevas": [
             "R7",
             "R8"
@@ -225,7 +229,18 @@
       ],
       "razon_voraz_sobre_optimo": 1.076923,
       "cumple_cota_H_d_ponderado": true,
-      "tiempo_ms": 0.0535
+      "tiempo_ms": 0.0519,
+      "enumeracion": {
+        "costo_optimo": 13,
+        "seleccion_optima": [
+          "E01",
+          "E05",
+          "E06"
+        ],
+        "subconjuntos_posibles": 1024,
+        "coincide_el_costo": true,
+        "tiempo_ms": 0.3944
+      }
     }
   }
 }

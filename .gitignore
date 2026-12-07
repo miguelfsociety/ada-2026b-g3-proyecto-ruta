@@ -9,3 +9,22 @@ Análisis y Diseño de Algoritmos; Un enfoque práctico.pdf
 Proyecto-2026B.pdf
 Proyecto_ADAG3.docx
 LEEME.md
+Segunda_Entrega_2026B.pdf
+Guia_Segunda_Entrega_ADAG_2026B_Resumen.pdf
+data-segunda-entrega/
+data-segunda-entrega.zip
+
+# Versiones editables de los documentos (se entregan los PDF de documentos/)
+*.docx
+~$*
+
+# Preparación de la sustentación (solo local, no se versiona)
+.claude/
+sustentacion/
+casos_sustentacion/
+resultados_sustentacion/
+evidencias_sustentacion/
+ruta/sustentacion.py
+ruta/metricas.py
+tests/test_sustentacion.py
+tests/test_documento_sustentacion.py

@@ -24,16 +24,20 @@ más larga y después se decide qué acelerar:
    - `exacta_fuerza_bruta`: para un DAG cualquiera (con cruces), revisa los
      subconjuntos que caben en el presupuesto y calcula la ruta más larga de
      cada uno: O(2^n·(n + m)).
-   - `voraz_ruta_critica`: heurística polinomial. Mientras quede presupuesto,
-     entre las etapas críticas no aceleradas que caben, acelera la de mayor
-     reducción real de la ruta crítica por unidad de costo. Hasta n rondas,
-     cada una con hasta n evaluaciones de Θ(n + m): O(n²·(n + m)). No da
-     garantía: si hay dos rutas críticas empatadas, acelerar una sola etapa no
-     reduce nada y el voraz se detiene aunque quede presupuesto.
+   - `voraz_ruta_critica`: heurística polinomial del enunciado (4.4) y de la
+     guía de la segunda entrega. En cada paso recalcula la ruta crítica (si hay
+     varias, la lexicográficamente menor) y acelera, entre las etapas de esa
+     ruta que no están aceleradas y caben en el presupuesto restante, la de
+     mayor razón d_i/c_i; si empatan, la de mayor d_i y luego la de menor
+     índice. Termina cuando ninguna etapa de la ruta cabe. Hay a lo sumo n
+     pasos y cada uno cuesta Θ(n + m) (ruta crítica) + O(n) (elección):
+     O(n·(n + m)). No da garantía: la razón d_i/c_i no ve que otra etapa
+     reduce más con el mismo presupuesto, ni que otra rama queda empatada.
 """
 
 from __future__ import annotations
 
+import re
 from collections import deque
 from dataclasses import dataclass, field
 
@@ -476,44 +480,120 @@ def exacta(inst: InstanciaAceleracion, max_n: int = MAX_N_EXACTA_DAG,
 
 # ---------------------------------------------------------------- voraz
 
+def _clave_natural(nombre: str) -> tuple:
+    """'E2' < 'E10': compara los tramos numéricos como números."""
+    return tuple((0, int(p), "") if p.isdigit() else (1, 0, p)
+                 for p in re.split(r"(\d+)", nombre) if p)
+
+
+def rangos(inst: InstanciaAceleracion) -> list[int]:
+    """Posición de cada etapa en el orden de sus nombres (o de su índice si no tienen nombre).
+
+    En el formato de la docente un DAG se guarda en orden topológico, así que
+    el índice interno no es el del archivo. Los desempates de la heurística
+    ("menor índice", "ruta lexicográficamente menor") usan este rango, que
+    sigue el orden de los nombres: A < B < C, E01 < E02 < E10.
+    """
+    if all(e.nombre for e in inst.etapas) and len({e.nombre for e in inst.etapas}) == inst.n:
+        orden = sorted(range(inst.n), key=lambda i: _clave_natural(inst.etapas[i].nombre))
+    else:
+        orden = list(range(inst.n))
+    rango = [0] * inst.n
+    for k, i in enumerate(orden):
+        rango[i] = k
+    return rango
+
+
+def ruta_critica_lexicografica(inst: InstanciaAceleracion, aceleradas=frozenset(),
+                               est: Estructura | None = None, res: ResultadoRuta | None = None,
+                               rango: list[int] | None = None) -> list[int]:
+    """La ruta crítica lexicográficamente menor (comparando etapas por `rangos`). Θ(n + m).
+
+    Una ruta crítica empieza en una etapa crítica con ES = 0, sigue por
+    aristas ajustadas (EF[u] = ES[v]) entre etapas críticas y termina en una
+    etapa con EF = duración. Desde una etapa crítica que no termina siempre
+    hay un sucesor crítico ajustado, así que elegir en cada paso el de menor
+    rango da la ruta lexicográficamente menor; un prefijo es menor que sus
+    extensiones, por eso se para en la primera etapa con EF = duración.
+    """
+    est = est or estructura(inst)
+    res = res or ruta_mas_larga(inst, aceleradas, est)
+    rango = rango or rangos(inst)
+    if inst.n == 0:
+        return []
+    tol = _EPS * max(1.0, abs(res.duracion))
+    ES, EF = res.inicio_temprano, res.fin_temprano
+    critica = [abs(h) <= tol for h in res.holgura]
+    v = min((u for u in range(inst.n) if critica[u] and ES[u] <= tol), key=lambda u: rango[u])
+    ruta = [v]
+    while abs(EF[v] - res.duracion) > tol:
+        v = min((w for w in est.suc[v] if critica[w] and abs(EF[v] - ES[w]) <= tol),
+                key=lambda w: rango[w])
+        ruta.append(v)
+    return ruta
+
+
+def _mejor_para_acelerar(a, b, rango_a: int, rango_b: int) -> bool:
+    """¿La etapa a gana a la b? Mayor d/c, luego mayor d, luego menor rango.
+
+    Las razones se comparan con productos cruzados (d_a·c_b frente a d_b·c_a),
+    sin dividir: c puede ser 0 (razón infinita) y no hay redondeo.
+    """
+    izq, der = a.d * b.c, b.d * a.c
+    if izq != der:
+        return izq > der
+    if a.d != b.d:
+        return a.d > b.d
+    return rango_a < rango_b
+
+
 def voraz_ruta_critica(inst: InstanciaAceleracion, registrar_traza: bool = False) -> SolucionDAG:
-    """Heurística: acelerar etapas críticas por reducción real / costo. O(n²·(n + m))."""
+    """Heurística sobre la ruta crítica con la regla del enunciado. O(n·(n + m)).
+
+    Cada paso: ruta más larga Θ(n + m), ruta crítica lexicográficamente menor
+    Θ(n + m) y elección entre sus etapas O(n). Cada paso acelera una etapa
+    distinta, así que hay a lo sumo n pasos. Las etapas con d = 0 no se
+    consideran (acelerarlas solo gasta presupuesto).
+    """
     est = estructura(inst)
+    rango = rangos(inst)
     A: set[int] = set()
     restante = inst.presupuesto
-    L = _makespan(est, duraciones(inst, A))
     pasos = []
     while True:
-        criticas = ruta_mas_larga(inst, A, est).criticas
-        mejor_v, mejor_g, mejor_L = -1, 0.0, L
-        for v in criticas:
+        res = ruta_mas_larga(inst, A, est)
+        ruta = ruta_critica_lexicografica(inst, A, est, res, rango)
+        mejor = -1
+        for v in ruta:
             et = inst.etapas[v]
             if v in A or et.c > restante or et.d <= 0:
                 continue
-            A.add(v)
-            L2 = _makespan(est, duraciones(inst, A))
-            A.discard(v)
-            g = L - L2
-            if g <= _EPS:
-                continue
-            # g / c_v > mejor_g / c_mejor, sin dividir (c puede ser 0)
-            if mejor_v < 0 or g * inst.etapas[mejor_v].c > mejor_g * et.c:
-                mejor_v, mejor_g, mejor_L = v, g, L2
-        if mejor_v < 0:
+            if mejor < 0 or _mejor_para_acelerar(et, inst.etapas[mejor], rango[v], rango[mejor]):
+                mejor = v
+        if mejor < 0:
             break
-        A.add(mejor_v)
-        restante -= inst.etapas[mejor_v].c
+        A.add(mejor)
+        et = inst.etapas[mejor]
+        restante -= et.c
         if registrar_traza:
-            pasos.append({"paso": len(pasos) + 1, "etapa": _ids(inst, [mejor_v])[0],
-                          "costo": inst.etapas[mejor_v].c, "reduccion_ruta_critica": mejor_g,
-                          "duracion": mejor_L, "presupuesto_restante": restante})
-        L = mejor_L
-    sol = SolucionDAG(aceleradas=sorted(A), costo=inst.presupuesto - restante, duracion=L,
-                      metodo="voraz sobre la ruta crítica")
+            pasos.append({"paso": len(pasos) + 1,
+                          "ruta_critica": _ids(inst, ruta),
+                          "duracion_antes": res.duracion,
+                          "etapa": _ids(inst, [mejor])[0],
+                          "costo": et.c, "reduccion_d": et.d,
+                          "razon_d_sobre_c": "infinita" if et.c == 0 else round(et.d / et.c, 6),
+                          "duracion_despues": _makespan(est, duraciones(inst, A)),
+                          "presupuesto_restante": restante})
+    final = ruta_mas_larga(inst, A, est)
+    sol = SolucionDAG(aceleradas=sorted(A), costo=inst.presupuesto - restante, duracion=final.duracion,
+                      metodo="voraz sobre la ruta crítica (mayor d/c)")
     if registrar_traza:
-        sol.traza = {"elecciones": pasos,
-                     "motivo_de_parada": "ninguna etapa crítica que quepa en el presupuesto "
-                                         "restante reduce la ruta crítica por sí sola"}
+        sol.traza = {"regla": "en la ruta crítica lexicográficamente menor, la etapa no acelerada que cabe "
+                              "con mayor d/c; empates: mayor d y luego menor índice",
+                     "elecciones": pasos,
+                     "ruta_critica_final": _ids(inst, ruta_critica_lexicografica(inst, A, est, final, rango)),
+                     "motivo_de_parada": "ninguna etapa no acelerada de la ruta crítica cabe en el "
+                                         f"presupuesto restante ({restante})"}
     return sol
 
 
@@ -533,17 +613,19 @@ def resolver_dag(inst: InstanciaAceleracion, max_n_exacta: int = MAX_N_EXACTA_DA
                  registrar_traza: bool = False) -> ResultadoDAG:
     """Primero la ruta más larga sin acelerar, después qué acelerar (exacto y voraz)."""
     est = estructura(inst)
+    rango = rangos(inst)
     base = ruta_mas_larga(inst, frozenset(), est)
+    ruta_base = ruta_critica_lexicografica(inst, frozenset(), est, base, rango)
     opt, metodo = exacta(inst, max_n_exacta, registrar_traza)
     voraz = voraz_ruta_critica(inst, registrar_traza)
-    res = ResultadoDAG(base.duracion, _ids(inst, base.ruta_critica), opt, metodo, voraz)
+    res = ResultadoDAG(base.duracion, _ids(inst, ruta_base), opt, metodo, voraz)
     if registrar_traza:
         nombres = _ids(inst, range(inst.n))
         traza = {
             "orden_topologico": _ids(inst, est.orden),
             "ruta_mas_larga_sin_acelerar": {
                 "duracion": base.duracion,
-                "ruta_critica": _ids(inst, base.ruta_critica),
+                "ruta_critica": _ids(inst, ruta_base),
                 **_rutas_traza(inst, frozenset(), est),
                 "etapas": [{"id": nombres[v], "ES": base.inicio_temprano[v], "EF": base.fin_temprano[v],
                             "LS": base.inicio_tardio[v], "holgura": base.holgura[v]}
@@ -555,7 +637,8 @@ def resolver_dag(inst: InstanciaAceleracion, max_n_exacta: int = MAX_N_EXACTA_DA
                 continue
             despues = ruta_mas_larga(inst, set(sol.aceleradas), est)
             traza[nombre] = sol.traza | {
-                "ruta_critica_despues": _ids(inst, despues.ruta_critica),
+                "ruta_critica_despues": _ids(inst, ruta_critica_lexicografica(
+                    inst, set(sol.aceleradas), est, despues, rango)),
                 **{k + "_despues": v for k, v in _rutas_traza(inst, set(sol.aceleradas), est).items()},
                 "verificacion": {
                     "costo_dentro_del_presupuesto": sol.costo <= inst.presupuesto,
@@ -575,7 +658,7 @@ def _rutas_traza(inst: InstanciaAceleracion, aceleradas, est: Estructura) -> dic
 def solucion_como_dict(inst: InstanciaAceleracion, sol: SolucionDAG) -> dict:
     return {
         "metodo": sol.metodo,
-        "etapas_aceleradas_id": _ids(inst, sol.aceleradas),
+        "etapas_aceleradas_id": _ids(inst, sorted(sol.aceleradas, key=rangos(inst).__getitem__)),
         "costo_total": sol.costo,
         "presupuesto": inst.presupuesto,
         "duracion_minima": sol.duracion,

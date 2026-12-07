@@ -1,4 +1,4 @@
-Caso: caso_07   (código v0.3.1, 2026-12-06T11:02:57, Python 3.12.10)
+Caso: caso_07   (código v0.3.2, 2026-12-06T14:45:04, Python 3.12.10)
 Archivo: casos/caso_07.json (formato propio)
 Partes ejecutadas: aceleracion, auditoria
 
@@ -105,7 +105,7 @@ Reconstrucción (de la última etapa a la primera):
 Etapas aceleradas: [1, 2, 3, 6, 7, 10, 12, 13, 15, 16, 17, 19, 20, 21, 22, 24, 25, 27]
 Costo total = 99 <= B = 100; reducción = 139; duración mínima = 163
 Verificación: {'costo_dentro_del_presupuesto': True, 'reduccion_coincide_con_tabla': True, 'd_menor_o_igual_t': True}
-Tiempo (ms): mediana = 0.1321, mínimo = 0.1296
+Tiempo (ms): mediana = 0.1337, mínimo = 0.1314
 
 === Parte 2: cobertura de auditoría (voraz) ===
 n = 15 interacciones, r = 25 categorías, d = 10
@@ -119,4 +119,4 @@ Elecciones del voraz:
 Interacciones auditadas: ['9', '2', '6', '10', '11'] (5 auditorías)
 Verificación: {'cubre_todas_las_categorias': True}
 Óptimo exacto (fuerza bruta): 5 -> ['1', '2', '9', '10', '11']; razón voraz/óptimo = 1.0; cota H(d) = 2.928968; cumple la cota: True
-Tiempo voraz (ms): mediana = 0.0167, mínimo = 0.0149
+Tiempo voraz (ms): mediana = 0.015, mínimo = 0.0147

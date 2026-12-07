@@ -1,0 +1,112 @@
+{
+  "caso": "control_v4_tabla_4_3",
+  "parametros": {
+    "variante": "paralelo_con_cruces",
+    "numero_etapas": 6,
+    "presupuesto_aceleracion_B": 7,
+    "numero_categorias_riesgo": 1
+  },
+  "flujo": [
+    {
+      "origen": "A",
+      "destino": "B"
+    },
+    {
+      "origen": "A",
+      "destino": "C"
+    },
+    {
+      "origen": "B",
+      "destino": "D"
+    },
+    {
+      "origen": "C",
+      "destino": "E"
+    },
+    {
+      "origen": "B",
+      "destino": "E"
+    },
+    {
+      "origen": "C",
+      "destino": "D"
+    },
+    {
+      "origen": "E",
+      "destino": "F"
+    },
+    {
+      "origen": "D",
+      "destino": "F"
+    }
+  ],
+  "categorias_riesgo": [
+    {
+      "id": "R1",
+      "categoria": "r1",
+      "importancia": 1
+    }
+  ],
+  "etapas": [
+    {
+      "id": "A",
+      "duracion_normal": 5,
+      "costo_aceleracion": 2,
+      "reduccion_tiempo_si_acelera": 2,
+      "costo_auditoria": 1,
+      "riesgos_cubiertos_auditoria_completa": [
+        "R1"
+      ]
+    },
+    {
+      "id": "B",
+      "duracion_normal": 8,
+      "costo_aceleracion": 5,
+      "reduccion_tiempo_si_acelera": 7,
+      "costo_auditoria": 1,
+      "riesgos_cubiertos_auditoria_completa": [
+        "R1"
+      ]
+    },
+    {
+      "id": "C",
+      "duracion_normal": 8,
+      "costo_aceleracion": 3,
+      "reduccion_tiempo_si_acelera": 6,
+      "costo_auditoria": 1,
+      "riesgos_cubiertos_auditoria_completa": [
+        "R1"
+      ]
+    },
+    {
+      "id": "D",
+      "duracion_normal": 2,
+      "costo_aceleracion": 5,
+      "reduccion_tiempo_si_acelera": 1,
+      "costo_auditoria": 1,
+      "riesgos_cubiertos_auditoria_completa": [
+        "R1"
+      ]
+    },
+    {
+      "id": "E",
+      "duracion_normal": 8,
+      "costo_aceleracion": 4,
+      "reduccion_tiempo_si_acelera": 5,
+      "costo_auditoria": 1,
+      "riesgos_cubiertos_auditoria_completa": [
+        "R1"
+      ]
+    },
+    {
+      "id": "F",
+      "duracion_normal": 4,
+      "costo_aceleracion": 1,
+      "reduccion_tiempo_si_acelera": 3,
+      "costo_auditoria": 1,
+      "riesgos_cubiertos_auditoria_completa": [
+        "R1"
+      ]
+    }
+  ]
+}
