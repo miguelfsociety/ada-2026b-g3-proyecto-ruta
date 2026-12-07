@@ -1,0 +1,149 @@
+Caso: variante_4   (código v0.3.2, 2026-12-07T09:31:26, Python 3.12.10)
+Archivo: casos_profesora/variante_4.json (formato docente)
+Variante declarada: paralelo_con_cruces
+Partes ejecutadas: aceleracion_dag
+Notas de lectura:
+  - variante declarada: paralelo_con_cruces
+  - formato docente: el flujo es un grafo acíclico dirigido con 104 aristas (etapas en paralelo); orden topológico E01, E02, E03, E04, E05, E06, E07, E08, E09, E10, E12, E11, E13, E14, E15, E16, E17, E18, E19, E20, E21, E22, E23, E24, E25, E26, E27, E28, E30, E29, E31, E33, E32, E34, E35, E36, E37, E38, E39, E40, E41, E42, E43, E44, E45, E46, E47, E48, E49, E50
+  - el archivo lista las etapas en otro orden; se usa el orden del flujo
+  - auditoría (base): cada etapa es una interacción candidata con la cobertura de 'riesgos_cubiertos_auditoria_completa'; para minimizar el número de auditorías la completa domina a las demás variaciones
+
+=== Variante 3: etapas en paralelo (ruta más larga en el DAG y aceleración) ===
+n = 50 etapas, m = 104 aristas, presupuesto B = 137
+Orden topológico: E01, E02, E03, E04, E05, E06, E07, E08, E09, E10, E12, E11, E13, E14, E15, E16, E17, E18, E19, E20, E21, E22, E23, E24, E25, E26, E27, E28, E30, E29, E31, E33, E32, E34, E35, E36, E37, E38, E39, E40, E41, E42, E43, E44, E45, E46, E47, E48, E49, E50
+Paso 1. Ruta más larga sin acelerar (programación dinámica sobre el orden topológico, Θ(n + m)):
+  etapa   ES     EF     LS     holgura
+  E01    0      19     0      0   crítica
+  E02    19     47     19     0   crítica
+  E03    19     45     22     3
+  E04    19     32     42     23
+  E05    47     64     47     0   crítica
+  E06    45     61     48     3
+  E07    47     60     55     8
+  E08    64     94     64     0   crítica
+  E09    64     90     68     4
+  E10    64     90     68     4
+  E12    94     119    97     3
+  E11    94     118    94     0   crítica
+  E13    94     109    103    9
+  E14    118    145    118    0   crítica
+  E15    119    142    122    3
+  E16    119    135    129    10
+  E17    145    162    154    9
+  E18    145    171    145    0   crítica
+  E19    145    167    149    4
+  E20    171    196    171    0   crítica
+  E21    171    191    176    5
+  E22    171    184    183    12
+  E23    196    225    197    1
+  E24    196    226    196    0   crítica
+  E25    196    225    197    1
+  E26    225    238    241    16
+  E27    226    254    226    0   crítica
+  E28    226    246    234    8
+  E30    254    279    276    22
+  E29    254    282    254    0   crítica
+  E31    254    271    274    20
+  E33    279    293    301    22
+  E32    282    312    282    0   crítica
+  E34    271    292    291    20
+  E35    312    339    312    0   crítica
+  E36    293    317    315    22
+  E37    312    325    326    14
+  E38    339    365    342    3
+  E39    339    368    339    0   crítica
+  E40    325    353    343    18
+  E41    368    385    368    0   crítica
+  E42    368    390    375    7
+  E43    353    367    371    18
+  E44    385    414    385    0   crítica
+  E45    390    407    397    7
+  E46    390    404    413    23
+  E47    414    438    419    5
+  E48    414    443    414    0   crítica
+  E49    407    423    427    20
+  E50    443    469    443    0   crítica
+  Ruta crítica: E01 -> E02 -> E05 -> E08 -> E11 -> E14 -> E18 -> E20 -> E24 -> E27 -> E29 -> E32 -> E35 -> E39 -> E41 -> E44 -> E48 -> E50; duración = 469
+  Rutas críticas: 1
+      E01 -> E02 -> E05 -> E08 -> E11 -> E14 -> E18 -> E20 -> E24 -> E27 -> E29 -> E32 -> E35 -> E39 -> E41 -> E44 -> E48 -> E50
+Paso 2. Qué acelerar:
+  Exacto: omitida (el flujo no es serie-paralelo (hay aristas que cruzan entre ramas); fuerza bruta: n = 50 > 18)
+  Voraz sobre la ruta crítica: acelerar ['E02', 'E06', 'E08', 'E09', 'E10', 'E11', 'E12', 'E18', 'E19', 'E20', 'E32', 'E35', 'E36', 'E38', 'E39', 'E40', 'E50'], costo 137; duración = 349
+    regla: base: en la ruta crítica lexicográficamente menor, la etapa no acelerada que cabe con mayor d/c (empates: mayor d y luego menor índice); regla 1: intercambiar una acelerada por otra de la ruta crítica que quepa en B si baja la duración; regla 2: seguir dos planes con las dos mejores d/c de cada paso; regla 3: correr la base en cada mitad del orden topológico. Pasos: números = base, R1.k = intercambios, R2.k = plan ganador de la regla 2, R3a.k / R3b.k = cada mitad
+    paso 1: ruta E01 -> E02 -> E05 -> E08 -> E11 -> E14 -> E18 -> E20 -> E24 -> E27 -> E29 -> E32 -> E35 -> E39 -> E41 -> E44 -> E48 -> E50 (duración 469); acelera E02 (c = 3, d = 26, d/c = 8.666667) -> duración 466; queda 134
+    paso 2: ruta E01 -> E03 -> E06 -> E08 -> E11 -> E14 -> E18 -> E20 -> E24 -> E27 -> E29 -> E32 -> E35 -> E39 -> E41 -> E44 -> E48 -> E50 (duración 466); acelera E32 (c = 4, d = 29, d/c = 7.25) -> duración 446; queda 130
+    paso 3: ruta E01 -> E03 -> E06 -> E08 -> E11 -> E14 -> E18 -> E20 -> E24 -> E27 -> E31 -> E34 -> E35 -> E39 -> E41 -> E44 -> E48 -> E50 (duración 446); acelera E39 (c = 6, d = 25, d/c = 4.166667) -> duración 443; queda 124
+    paso 4: ruta E01 -> E03 -> E06 -> E08 -> E11 -> E14 -> E18 -> E20 -> E24 -> E27 -> E31 -> E34 -> E35 -> E38 -> E41 -> E44 -> E48 -> E50 (duración 443); acelera E11 (c = 5, d = 16, d/c = 3.2) -> duración 440; queda 119
+    paso 5: ruta E01 -> E03 -> E06 -> E08 -> E12 -> E15 -> E18 -> E20 -> E24 -> E27 -> E31 -> E34 -> E35 -> E38 -> E41 -> E44 -> E48 -> E50 (duración 440); acelera E18 (c = 6, d = 19, d/c = 3.166667) -> duración 436; queda 113
+    paso 6: ruta E01 -> E03 -> E06 -> E08 -> E12 -> E15 -> E19 -> E20 -> E24 -> E27 -> E31 -> E34 -> E35 -> E38 -> E41 -> E44 -> E48 -> E50 (duración 436); acelera E20 (c = 8, d = 22, d/c = 2.75) -> duración 431; queda 105
+    paso 7: ruta E01 -> E03 -> E06 -> E08 -> E12 -> E15 -> E19 -> E21 -> E24 -> E27 -> E31 -> E34 -> E35 -> E38 -> E41 -> E44 -> E48 -> E50 (duración 431); acelera E21 (c = 3, d = 18, d/c = 6.0) -> duración 424; queda 102
+    paso 8: ruta E01 -> E03 -> E06 -> E08 -> E12 -> E15 -> E19 -> E22 -> E24 -> E27 -> E31 -> E34 -> E35 -> E38 -> E41 -> E44 -> E48 -> E50 (duración 424); acelera E12 (c = 8, d = 19, d/c = 2.375) -> duración 418; queda 94
+    paso 9: ruta E01 -> E03 -> E06 -> E08 -> E13 -> E14 -> E19 -> E22 -> E24 -> E27 -> E31 -> E34 -> E35 -> E38 -> E41 -> E44 -> E48 -> E50 (duración 418); acelera E14 (c = 12, d = 21, d/c = 1.75) -> duración 414; queda 82
+    paso 10: ruta E01 -> E03 -> E06 -> E08 -> E13 -> E15 -> E19 -> E22 -> E24 -> E27 -> E31 -> E34 -> E35 -> E38 -> E41 -> E44 -> E48 -> E50 (duración 414); acelera E24 (c = 14, d = 23, d/c = 1.642857) -> duración 413; queda 68
+    paso 11: ruta E01 -> E03 -> E06 -> E08 -> E13 -> E15 -> E19 -> E22 -> E23 -> E27 -> E31 -> E34 -> E35 -> E38 -> E41 -> E44 -> E48 -> E50 (duración 413); acelera E38 (c = 18, d = 25, d/c = 1.388889) -> duración 410; queda 50
+    paso 12: ruta E01 -> E03 -> E06 -> E08 -> E13 -> E15 -> E19 -> E22 -> E23 -> E27 -> E30 -> E33 -> E36 -> E40 -> E43 -> E44 -> E48 -> E50 (duración 410); acelera E40 (c = 4, d = 19, d/c = 4.75) -> duración 391; queda 46
+    paso 13: ruta E01 -> E03 -> E06 -> E08 -> E13 -> E15 -> E19 -> E22 -> E23 -> E27 -> E30 -> E33 -> E36 -> E40 -> E43 -> E44 -> E48 -> E50 (duración 391); acelera E36 (c = 4, d = 15, d/c = 3.75) -> duración 391; queda 42
+    paso 14: ruta E01 -> E03 -> E06 -> E08 -> E13 -> E15 -> E19 -> E22 -> E23 -> E27 -> E31 -> E34 -> E35 -> E39 -> E41 -> E44 -> E48 -> E50 (duración 391); acelera E08 (c = 12, d = 13, d/c = 1.083333) -> duración 384; queda 30
+    paso 15: ruta E01 -> E03 -> E07 -> E10 -> E13 -> E15 -> E19 -> E22 -> E23 -> E27 -> E31 -> E34 -> E35 -> E39 -> E41 -> E44 -> E48 -> E50 (duración 384); acelera E10 (c = 5, d = 20, d/c = 4.0) -> duración 380; queda 25
+    paso 16: ruta E01 -> E03 -> E06 -> E09 -> E11 -> E15 -> E19 -> E22 -> E23 -> E27 -> E31 -> E34 -> E35 -> E39 -> E41 -> E44 -> E48 -> E50 (duración 380); acelera E35 (c = 14, d = 15, d/c = 1.071429) -> duración 369; queda 11
+    paso 17: ruta E01 -> E03 -> E06 -> E09 -> E11 -> E15 -> E19 -> E22 -> E23 -> E27 -> E30 -> E33 -> E37 -> E40 -> E43 -> E44 -> E48 -> E50 (duración 369); acelera E43 (c = 9, d = 10, d/c = 1.111111) -> duración 367; queda 2
+    paso R1.1: ruta E01 -> E03 -> E06 -> E09 -> E11 -> E15 -> E19 -> E22 -> E23 -> E27 -> E30 -> E33 -> E37 -> E39 -> E41 -> E44 -> E48 -> E50 (duración 367); acelera +E06 -E24 (c = -4, d = -13, d/c = intercambio) -> duración 358; queda 6
+    paso R1.2: ruta E01 -> E03 -> E06 -> E09 -> E11 -> E15 -> E19 -> E22 -> E24 -> E27 -> E30 -> E33 -> E37 -> E39 -> E41 -> E44 -> E48 -> E50 (duración 358); acelera +E50 -E43 (c = 3, d = -2, d/c = intercambio) -> duración 352; queda 3
+    paso R1.3: ruta E01 -> E03 -> E06 -> E09 -> E11 -> E15 -> E19 -> E22 -> E24 -> E27 -> E30 -> E33 -> E37 -> E40 -> E43 -> E44 -> E48 -> E50 (duración 352); acelera +E19 -E14 (c = 3, d = -7, d/c = intercambio) -> duración 351; queda 0
+    paso R1.4: ruta E01 -> E03 -> E06 -> E09 -> E11 -> E14 -> E17 -> E22 -> E24 -> E27 -> E30 -> E33 -> E37 -> E40 -> E43 -> E44 -> E48 -> E50 (duración 351); acelera +E09 -E21 (c = 0, d = -16, d/c = intercambio) -> duración 349; queda 0
+    paso R2.1: ruta E01 -> E02 -> E05 -> E08 -> E11 -> E14 -> E18 -> E20 -> E24 -> E27 -> E29 -> E32 -> E35 -> E39 -> E41 -> E44 -> E48 -> E50 (duración 469); acelera E32 (c = 4, d = 29, d/c = 7.25) -> duración 449; queda 133
+    paso R2.2: ruta E01 -> E02 -> E05 -> E08 -> E11 -> E14 -> E18 -> E20 -> E24 -> E27 -> E31 -> E34 -> E35 -> E39 -> E41 -> E44 -> E48 -> E50 (duración 449); acelera E02 (c = 3, d = 26, d/c = 8.666667) -> duración 446; queda 130
+    paso R2.3: ruta E01 -> E03 -> E06 -> E08 -> E11 -> E14 -> E18 -> E20 -> E24 -> E27 -> E31 -> E34 -> E35 -> E39 -> E41 -> E44 -> E48 -> E50 (duración 446); acelera E11 (c = 5, d = 16, d/c = 3.2) -> duración 443; queda 125
+    paso R2.4: ruta E01 -> E03 -> E06 -> E08 -> E12 -> E15 -> E18 -> E20 -> E24 -> E27 -> E31 -> E34 -> E35 -> E39 -> E41 -> E44 -> E48 -> E50 (duración 443); acelera E18 (c = 6, d = 19, d/c = 3.166667) -> duración 439; queda 119
+    paso R2.5: ruta E01 -> E03 -> E06 -> E08 -> E12 -> E15 -> E19 -> E20 -> E24 -> E27 -> E31 -> E34 -> E35 -> E39 -> E41 -> E44 -> E48 -> E50 (duración 439); acelera E20 (c = 8, d = 22, d/c = 2.75) -> duración 434; queda 111
+    paso R2.6: ruta E01 -> E03 -> E06 -> E08 -> E12 -> E15 -> E19 -> E21 -> E24 -> E27 -> E31 -> E34 -> E35 -> E39 -> E41 -> E44 -> E48 -> E50 (duración 434); acelera E21 (c = 3, d = 18, d/c = 6.0) -> duración 427; queda 108
+    paso R2.7: ruta E01 -> E03 -> E06 -> E08 -> E12 -> E15 -> E19 -> E22 -> E24 -> E27 -> E31 -> E34 -> E35 -> E39 -> E41 -> E44 -> E48 -> E50 (duración 427); acelera E12 (c = 8, d = 19, d/c = 2.375) -> duración 421; queda 100
+    paso R2.8: ruta E01 -> E03 -> E06 -> E08 -> E13 -> E14 -> E19 -> E22 -> E24 -> E27 -> E31 -> E34 -> E35 -> E39 -> E41 -> E44 -> E48 -> E50 (duración 421); acelera E14 (c = 12, d = 21, d/c = 1.75) -> duración 417; queda 88
+    paso R2.9: ruta E01 -> E03 -> E06 -> E08 -> E13 -> E15 -> E19 -> E22 -> E24 -> E27 -> E31 -> E34 -> E35 -> E39 -> E41 -> E44 -> E48 -> E50 (duración 417); acelera E39 (c = 6, d = 25, d/c = 4.166667) -> duración 414; queda 82
+    paso R2.10: ruta E01 -> E03 -> E06 -> E08 -> E13 -> E15 -> E19 -> E22 -> E24 -> E27 -> E31 -> E34 -> E35 -> E38 -> E41 -> E44 -> E48 -> E50 (duración 414); acelera E38 (c = 18, d = 25, d/c = 1.388889) -> duración 411; queda 64
+    paso R2.11: ruta E01 -> E03 -> E06 -> E08 -> E13 -> E15 -> E19 -> E22 -> E24 -> E27 -> E30 -> E33 -> E36 -> E40 -> E43 -> E44 -> E48 -> E50 (duración 411); acelera E40 (c = 4, d = 19, d/c = 4.75) -> duración 392; queda 60
+    paso R2.12: ruta E01 -> E03 -> E06 -> E08 -> E13 -> E15 -> E19 -> E22 -> E24 -> E27 -> E30 -> E33 -> E36 -> E40 -> E43 -> E44 -> E48 -> E50 (duración 392); acelera E36 (c = 4, d = 15, d/c = 3.75) -> duración 392; queda 56
+    paso R2.13: ruta E01 -> E03 -> E06 -> E08 -> E13 -> E15 -> E19 -> E22 -> E24 -> E27 -> E31 -> E34 -> E35 -> E39 -> E41 -> E44 -> E48 -> E50 (duración 392); acelera E08 (c = 12, d = 13, d/c = 1.083333) -> duración 385; queda 44
+    paso R2.14: ruta E01 -> E03 -> E07 -> E10 -> E13 -> E15 -> E19 -> E22 -> E24 -> E27 -> E31 -> E34 -> E35 -> E39 -> E41 -> E44 -> E48 -> E50 (duración 385); acelera E10 (c = 5, d = 20, d/c = 4.0) -> duración 381; queda 39
+    paso R2.15: ruta E01 -> E03 -> E06 -> E09 -> E11 -> E15 -> E19 -> E22 -> E24 -> E27 -> E31 -> E34 -> E35 -> E39 -> E41 -> E44 -> E48 -> E50 (duración 381); acelera E35 (c = 14, d = 15, d/c = 1.071429) -> duración 370; queda 25
+    paso R2.16: ruta E01 -> E03 -> E06 -> E09 -> E11 -> E15 -> E19 -> E22 -> E24 -> E27 -> E30 -> E33 -> E37 -> E40 -> E43 -> E44 -> E48 -> E50 (duración 370); acelera E43 (c = 9, d = 10, d/c = 1.111111) -> duración 368; queda 16
+    paso R2.17: ruta E01 -> E03 -> E06 -> E09 -> E11 -> E15 -> E19 -> E22 -> E24 -> E27 -> E30 -> E33 -> E37 -> E39 -> E41 -> E44 -> E48 -> E50 (duración 368); acelera E06 (c = 10, d = 10, d/c = 1.0) -> duración 358; queda 6
+    paso R2.18: ruta E01 -> E03 -> E06 -> E09 -> E11 -> E15 -> E19 -> E22 -> E24 -> E27 -> E30 -> E33 -> E37 -> E39 -> E41 -> E44 -> E48 -> E50 (duración 358); acelera E09 (c = 3, d = 2, d/c = 0.666667) -> duración 356; queda 3
+    paso R2.19: ruta E01 -> E03 -> E06 -> E08 -> E13 -> E15 -> E19 -> E22 -> E24 -> E27 -> E30 -> E33 -> E37 -> E39 -> E41 -> E44 -> E48 -> E50 (duración 356); acelera E22 (c = 3, d = 2, d/c = 0.666667) -> duración 354; queda 0
+    paso R3a.1: ruta E01 -> E02 -> E05 -> E08 -> E11 -> E14 -> E18 -> E20 -> E24 -> E27 -> E29 -> E32 -> E35 -> E39 -> E41 -> E44 -> E48 -> E50 (duración 469); acelera E02 (c = 3, d = 26, d/c = 8.666667) -> duración 466; queda 134
+    paso R3a.2: ruta E01 -> E03 -> E06 -> E08 -> E11 -> E14 -> E18 -> E20 -> E24 -> E27 -> E29 -> E32 -> E35 -> E39 -> E41 -> E44 -> E48 -> E50 (duración 466); acelera E11 (c = 5, d = 16, d/c = 3.2) -> duración 463; queda 129
+    paso R3a.3: ruta E01 -> E03 -> E06 -> E08 -> E12 -> E15 -> E18 -> E20 -> E24 -> E27 -> E29 -> E32 -> E35 -> E39 -> E41 -> E44 -> E48 -> E50 (duración 463); acelera E18 (c = 6, d = 19, d/c = 3.166667) -> duración 459; queda 123
+    paso R3a.4: ruta E01 -> E03 -> E06 -> E08 -> E12 -> E15 -> E19 -> E20 -> E24 -> E27 -> E29 -> E32 -> E35 -> E39 -> E41 -> E44 -> E48 -> E50 (duración 459); acelera E20 (c = 8, d = 22, d/c = 2.75) -> duración 454; queda 115
+    paso R3a.5: ruta E01 -> E03 -> E06 -> E08 -> E12 -> E15 -> E19 -> E21 -> E24 -> E27 -> E29 -> E32 -> E35 -> E39 -> E41 -> E44 -> E48 -> E50 (duración 454); acelera E21 (c = 3, d = 18, d/c = 6.0) -> duración 447; queda 112
+    paso R3a.6: ruta E01 -> E03 -> E06 -> E08 -> E12 -> E15 -> E19 -> E22 -> E24 -> E27 -> E29 -> E32 -> E35 -> E39 -> E41 -> E44 -> E48 -> E50 (duración 447); acelera E12 (c = 8, d = 19, d/c = 2.375) -> duración 441; queda 104
+    paso R3a.7: ruta E01 -> E03 -> E06 -> E08 -> E13 -> E14 -> E19 -> E22 -> E24 -> E27 -> E29 -> E32 -> E35 -> E39 -> E41 -> E44 -> E48 -> E50 (duración 441); acelera E14 (c = 12, d = 21, d/c = 1.75) -> duración 437; queda 92
+    paso R3a.8: ruta E01 -> E03 -> E06 -> E08 -> E13 -> E15 -> E19 -> E22 -> E24 -> E27 -> E29 -> E32 -> E35 -> E39 -> E41 -> E44 -> E48 -> E50 (duración 437); acelera E24 (c = 14, d = 23, d/c = 1.642857) -> duración 436; queda 78
+    paso R3a.9: ruta E01 -> E03 -> E06 -> E08 -> E13 -> E15 -> E19 -> E22 -> E23 -> E27 -> E29 -> E32 -> E35 -> E39 -> E41 -> E44 -> E48 -> E50 (duración 436); acelera E08 (c = 12, d = 13, d/c = 1.083333) -> duración 429; queda 66
+    paso R3a.10: ruta E01 -> E03 -> E07 -> E10 -> E13 -> E15 -> E19 -> E22 -> E23 -> E27 -> E29 -> E32 -> E35 -> E39 -> E41 -> E44 -> E48 -> E50 (duración 429); acelera E10 (c = 5, d = 20, d/c = 4.0) -> duración 425; queda 61
+    paso R3a.11: ruta E01 -> E03 -> E06 -> E09 -> E11 -> E15 -> E19 -> E22 -> E23 -> E27 -> E29 -> E32 -> E35 -> E39 -> E41 -> E44 -> E48 -> E50 (duración 425); acelera E06 (c = 10, d = 10, d/c = 1.0) -> duración 415; queda 51
+    paso R3a.12: ruta E01 -> E03 -> E06 -> E09 -> E11 -> E15 -> E19 -> E22 -> E23 -> E27 -> E29 -> E32 -> E35 -> E39 -> E41 -> E44 -> E48 -> E50 (duración 415); acelera E19 (c = 15, d = 14, d/c = 0.933333) -> duración 410; queda 36
+    paso R3a.13: ruta E01 -> E03 -> E06 -> E09 -> E11 -> E15 -> E17 -> E22 -> E23 -> E27 -> E29 -> E32 -> E35 -> E39 -> E41 -> E44 -> E48 -> E50 (duración 410); acelera E09 (c = 3, d = 2, d/c = 0.666667) -> duración 408; queda 33
+    paso R3a.14: ruta E01 -> E03 -> E06 -> E08 -> E13 -> E15 -> E17 -> E22 -> E23 -> E27 -> E29 -> E32 -> E35 -> E39 -> E41 -> E44 -> E48 -> E50 (duración 408); acelera E22 (c = 3, d = 2, d/c = 0.666667) -> duración 406; queda 30
+    paso R3a.15: ruta E01 -> E03 -> E06 -> E08 -> E13 -> E15 -> E17 -> E22 -> E23 -> E27 -> E29 -> E32 -> E35 -> E39 -> E41 -> E44 -> E48 -> E50 (duración 406); acelera E23 (c = 16, d = 10, d/c = 0.625) -> duración 406; queda 14
+    paso R3a.16: ruta E01 -> E03 -> E06 -> E08 -> E13 -> E15 -> E17 -> E22 -> E25 -> E27 -> E29 -> E32 -> E35 -> E39 -> E41 -> E44 -> E48 -> E50 (duración 406); acelera E25 (c = 9, d = 14, d/c = 1.555556) -> duración 396; queda 5
+    paso R3b.1: ruta E01 -> E02 -> E05 -> E08 -> E11 -> E14 -> E18 -> E20 -> E24 -> E27 -> E29 -> E32 -> E35 -> E39 -> E41 -> E44 -> E48 -> E50 (duración 469); acelera E32 (c = 4, d = 29, d/c = 7.25) -> duración 449; queda 133
+    paso R3b.2: ruta E01 -> E02 -> E05 -> E08 -> E11 -> E14 -> E18 -> E20 -> E24 -> E27 -> E31 -> E34 -> E35 -> E39 -> E41 -> E44 -> E48 -> E50 (duración 449); acelera E39 (c = 6, d = 25, d/c = 4.166667) -> duración 446; queda 127
+    paso R3b.3: ruta E01 -> E02 -> E05 -> E08 -> E11 -> E14 -> E18 -> E20 -> E24 -> E27 -> E31 -> E34 -> E35 -> E38 -> E41 -> E44 -> E48 -> E50 (duración 446); acelera E38 (c = 18, d = 25, d/c = 1.388889) -> duración 443; queda 109
+    paso R3b.4: ruta E01 -> E02 -> E05 -> E08 -> E11 -> E14 -> E18 -> E20 -> E24 -> E27 -> E30 -> E33 -> E36 -> E40 -> E43 -> E44 -> E48 -> E50 (duración 443); acelera E40 (c = 4, d = 19, d/c = 4.75) -> duración 424; queda 105
+    paso R3b.5: ruta E01 -> E02 -> E05 -> E08 -> E11 -> E14 -> E18 -> E20 -> E24 -> E27 -> E30 -> E33 -> E36 -> E40 -> E43 -> E44 -> E48 -> E50 (duración 424); acelera E36 (c = 4, d = 15, d/c = 3.75) -> duración 424; queda 101
+    paso R3b.6: ruta E01 -> E02 -> E05 -> E08 -> E11 -> E14 -> E18 -> E20 -> E24 -> E27 -> E31 -> E34 -> E35 -> E39 -> E41 -> E44 -> E48 -> E50 (duración 424); acelera E35 (c = 14, d = 15, d/c = 1.071429) -> duración 413; queda 87
+    paso R3b.7: ruta E01 -> E02 -> E05 -> E08 -> E11 -> E14 -> E18 -> E20 -> E24 -> E27 -> E30 -> E33 -> E37 -> E40 -> E43 -> E44 -> E48 -> E50 (duración 413); acelera E43 (c = 9, d = 10, d/c = 1.111111) -> duración 411; queda 78
+    paso R3b.8: ruta E01 -> E02 -> E05 -> E08 -> E11 -> E14 -> E18 -> E20 -> E24 -> E27 -> E30 -> E33 -> E37 -> E39 -> E41 -> E44 -> E48 -> E50 (duración 411); acelera E27 (c = 18, d = 19, d/c = 1.055556) -> duración 402; queda 60
+    paso R3b.9: ruta E01 -> E02 -> E05 -> E08 -> E11 -> E14 -> E18 -> E20 -> E24 -> E28 -> E31 -> E34 -> E37 -> E39 -> E41 -> E44 -> E48 -> E50 (duración 402); acelera E48 (c = 14, d = 13, d/c = 0.928571) -> duración 397; queda 46
+    paso R3b.10: ruta E01 -> E02 -> E05 -> E08 -> E11 -> E14 -> E18 -> E20 -> E24 -> E28 -> E31 -> E34 -> E37 -> E39 -> E41 -> E44 -> E47 -> E50 (duración 397); acelera E47 (c = 3, d = 20, d/c = 6.666667) -> duración 389; queda 43
+    paso R3b.11: ruta E01 -> E02 -> E05 -> E08 -> E11 -> E14 -> E18 -> E20 -> E24 -> E28 -> E31 -> E34 -> E37 -> E39 -> E41 -> E44 -> E48 -> E50 (duración 389); acelera E44 (c = 11, d = 10, d/c = 0.909091) -> duración 387; queda 32
+    paso R3b.12: ruta E01 -> E02 -> E05 -> E08 -> E11 -> E14 -> E18 -> E20 -> E24 -> E28 -> E31 -> E34 -> E37 -> E40 -> E42 -> E45 -> E48 -> E50 (duración 387); acelera E42 (c = 10, d = 18, d/c = 1.8) -> duración 379; queda 22
+    paso R3b.13: ruta E01 -> E02 -> E05 -> E08 -> E11 -> E14 -> E18 -> E20 -> E24 -> E28 -> E31 -> E34 -> E37 -> E39 -> E41 -> E44 -> E48 -> E50 (duración 379); acelera E50 (c = 12, d = 8, d/c = 0.666667) -> duración 371; queda 10
+    ruta crítica final: E01 -> E03 -> E06 -> E08 -> E13 -> E14 -> E17 -> E22 -> E24 -> E27 -> E30 -> E33 -> E37 -> E40 -> E43 -> E44 -> E48 -> E50
+    Rutas críticas al parar: 2
+      E01 -> E03 -> E06 -> E08 -> E13 -> E14 -> E17 -> E22 -> E24 -> E27 -> E30 -> E33 -> E37 -> E40 -> E43 -> E44 -> E48 -> E50
+      E01 -> E03 -> E06 -> E09 -> E11 -> E14 -> E17 -> E22 -> E24 -> E27 -> E30 -> E33 -> E37 -> E40 -> E43 -> E44 -> E48 -> E50
+    parada: voraz base: ['E02', 'E08', 'E10', 'E11', 'E12', 'E14', 'E18', 'E20', 'E21', 'E24', 'E32', 'E35', 'E36', 'E38', 'E39', 'E40', 'E43'], costo 135, duración 367; regla 1 (4 intercambios aceptados): ['E02', 'E06', 'E08', 'E09', 'E10', 'E11', 'E12', 'E18', 'E19', 'E20', 'E32', 'E35', 'E36', 'E38', 'E39', 'E40', 'E50'], costo 137, duración 349; regla 2 (2 planes terminados): ['E02', 'E06', 'E08', 'E09', 'E10', 'E11', 'E12', 'E14', 'E18', 'E20', 'E21', 'E22', 'E32', 'E35', 'E36', 'E38', 'E39', 'E40', 'E43'], costo 137, duración 354; regla 3 (mitad a: duración 396, mitad b: duración 371; gana la mitad b): ['E27', 'E32', 'E35', 'E36', 'E38', 'E39', 'E40', 'E42', 'E43', 'E44', 'E47', 'E48', 'E50'], costo 127, duración 371 -> se devuelve regla 1 (menor duración, luego menor costo); verificación: {'costo_dentro_del_presupuesto': True, 'duracion_coincide_con_ruta_mas_larga': True}
+  Tratar cada ruta crítica inicial como una cadena aislada (mochila de la Parte 1 solo con sus etapas):
+    E01 -> E02 -> E05 -> E08 -> E11 -> E14 -> E18 -> E20 -> E24 -> E27 -> E29 -> E32 -> E35 -> E39 -> E41 -> E44 -> E48 -> E50: mochila acelera ['E01', 'E02', 'E08', 'E11', 'E14', 'E18', 'E20', 'E24', 'E27', 'E32', 'E35', 'E39', 'E44', 'E48'] (reducción 254); duración como cadena 215, duración del flujo completo 389
+Tiempos (ms): ruta_mas_larga mediana = 0.1454, mínimo = 0.1368; exacto mediana = 4.0632, mínimo = 3.9108; voraz mediana = 25.8593, mínimo = 22.7243

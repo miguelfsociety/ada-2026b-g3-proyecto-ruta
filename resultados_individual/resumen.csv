@@ -1,0 +1,2 @@
+caso,parte,version_codigo,n,B_o_r,resultado,tiempo_mediana_ms,tiempo_min_ms,detalle
+variante_4,aceleracion_dag,0.3.2,50,137,349,4.0632,3.9108,"sin acelerar 469; exacto omitida (el flujo no es serie-paralelo (hay aristas que cruzan entre ramas); fuerza bruta: n = 50 > 18); voraz 349 acelerando ['E02', 'E06', 'E08', 'E09', 'E10', 'E11', 'E12', 'E18', 'E19', 'E20', 'E32', 'E35', 'E36', 'E38', 'E39', 'E40', 'E50']"

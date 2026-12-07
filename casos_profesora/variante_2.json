@@ -1,0 +1,1917 @@
+{
+  "caso": "variante_2",
+  "parametros": {
+    "variante": "presupuesto_conjunto",
+    "numero_etapas": 50,
+    "numero_categorias_riesgo": 40,
+    "presupuesto_conjunto_aceleracion_y_auditoria": 109
+  },
+  "flujo": [
+    {
+      "origen": "E01",
+      "destino": "E02"
+    },
+    {
+      "origen": "E02",
+      "destino": "E03"
+    },
+    {
+      "origen": "E03",
+      "destino": "E04"
+    },
+    {
+      "origen": "E04",
+      "destino": "E05"
+    },
+    {
+      "origen": "E05",
+      "destino": "E06"
+    },
+    {
+      "origen": "E06",
+      "destino": "E07"
+    },
+    {
+      "origen": "E07",
+      "destino": "E08"
+    },
+    {
+      "origen": "E08",
+      "destino": "E09"
+    },
+    {
+      "origen": "E09",
+      "destino": "E10"
+    },
+    {
+      "origen": "E10",
+      "destino": "E11"
+    },
+    {
+      "origen": "E11",
+      "destino": "E12"
+    },
+    {
+      "origen": "E12",
+      "destino": "E13"
+    },
+    {
+      "origen": "E13",
+      "destino": "E14"
+    },
+    {
+      "origen": "E14",
+      "destino": "E15"
+    },
+    {
+      "origen": "E15",
+      "destino": "E16"
+    },
+    {
+      "origen": "E16",
+      "destino": "E17"
+    },
+    {
+      "origen": "E17",
+      "destino": "E18"
+    },
+    {
+      "origen": "E18",
+      "destino": "E19"
+    },
+    {
+      "origen": "E19",
+      "destino": "E20"
+    },
+    {
+      "origen": "E20",
+      "destino": "E21"
+    },
+    {
+      "origen": "E21",
+      "destino": "E22"
+    },
+    {
+      "origen": "E22",
+      "destino": "E23"
+    },
+    {
+      "origen": "E23",
+      "destino": "E24"
+    },
+    {
+      "origen": "E24",
+      "destino": "E25"
+    },
+    {
+      "origen": "E25",
+      "destino": "E26"
+    },
+    {
+      "origen": "E26",
+      "destino": "E27"
+    },
+    {
+      "origen": "E27",
+      "destino": "E28"
+    },
+    {
+      "origen": "E28",
+      "destino": "E29"
+    },
+    {
+      "origen": "E29",
+      "destino": "E30"
+    },
+    {
+      "origen": "E30",
+      "destino": "E31"
+    },
+    {
+      "origen": "E31",
+      "destino": "E32"
+    },
+    {
+      "origen": "E32",
+      "destino": "E33"
+    },
+    {
+      "origen": "E33",
+      "destino": "E34"
+    },
+    {
+      "origen": "E34",
+      "destino": "E35"
+    },
+    {
+      "origen": "E35",
+      "destino": "E36"
+    },
+    {
+      "origen": "E36",
+      "destino": "E37"
+    },
+    {
+      "origen": "E37",
+      "destino": "E38"
+    },
+    {
+      "origen": "E38",
+      "destino": "E39"
+    },
+    {
+      "origen": "E39",
+      "destino": "E40"
+    },
+    {
+      "origen": "E40",
+      "destino": "E41"
+    },
+    {
+      "origen": "E41",
+      "destino": "E42"
+    },
+    {
+      "origen": "E42",
+      "destino": "E43"
+    },
+    {
+      "origen": "E43",
+      "destino": "E44"
+    },
+    {
+      "origen": "E44",
+      "destino": "E45"
+    },
+    {
+      "origen": "E45",
+      "destino": "E46"
+    },
+    {
+      "origen": "E46",
+      "destino": "E47"
+    },
+    {
+      "origen": "E47",
+      "destino": "E48"
+    },
+    {
+      "origen": "E48",
+      "destino": "E49"
+    },
+    {
+      "origen": "E49",
+      "destino": "E50"
+    }
+  ],
+  "categorias_riesgo": [
+    {
+      "id": "R1",
+      "categoria": "r1",
+      "importancia": 1
+    },
+    {
+      "id": "R2",
+      "categoria": "r2",
+      "importancia": 1
+    },
+    {
+      "id": "R3",
+      "categoria": "r3",
+      "importancia": 1
+    },
+    {
+      "id": "R4",
+      "categoria": "r4",
+      "importancia": 1
+    },
+    {
+      "id": "R5",
+      "categoria": "r5",
+      "importancia": 1
+    },
+    {
+      "id": "R6",
+      "categoria": "r6",
+      "importancia": 1
+    },
+    {
+      "id": "R7",
+      "categoria": "r7",
+      "importancia": 1
+    },
+    {
+      "id": "R8",
+      "categoria": "r8",
+      "importancia": 1
+    },
+    {
+      "id": "R9",
+      "categoria": "r9",
+      "importancia": 1
+    },
+    {
+      "id": "R10",
+      "categoria": "r10",
+      "importancia": 1
+    },
+    {
+      "id": "R11",
+      "categoria": "r11",
+      "importancia": 1
+    },
+    {
+      "id": "R12",
+      "categoria": "r12",
+      "importancia": 1
+    },
+    {
+      "id": "R13",
+      "categoria": "r13",
+      "importancia": 1
+    },
+    {
+      "id": "R14",
+      "categoria": "r14",
+      "importancia": 1
+    },
+    {
+      "id": "R15",
+      "categoria": "r15",
+      "importancia": 1
+    },
+    {
+      "id": "R16",
+      "categoria": "r16",
+      "importancia": 1
+    },
+    {
+      "id": "R17",
+      "categoria": "r17",
+      "importancia": 1
+    },
+    {
+      "id": "R18",
+      "categoria": "r18",
+      "importancia": 1
+    },
+    {
+      "id": "R19",
+      "categoria": "r19",
+      "importancia": 1
+    },
+    {
+      "id": "R20",
+      "categoria": "r20",
+      "importancia": 1
+    },
+    {
+      "id": "R21",
+      "categoria": "r21",
+      "importancia": 1
+    },
+    {
+      "id": "R22",
+      "categoria": "r22",
+      "importancia": 1
+    },
+    {
+      "id": "R23",
+      "categoria": "r23",
+      "importancia": 1
+    },
+    {
+      "id": "R24",
+      "categoria": "r24",
+      "importancia": 1
+    },
+    {
+      "id": "R25",
+      "categoria": "r25",
+      "importancia": 1
+    },
+    {
+      "id": "R26",
+      "categoria": "r26",
+      "importancia": 1
+    },
+    {
+      "id": "R27",
+      "categoria": "r27",
+      "importancia": 1
+    },
+    {
+      "id": "R28",
+      "categoria": "r28",
+      "importancia": 1
+    },
+    {
+      "id": "R29",
+      "categoria": "r29",
+      "importancia": 1
+    },
+    {
+      "id": "R30",
+      "categoria": "r30",
+      "importancia": 1
+    },
+    {
+      "id": "R31",
+      "categoria": "r31",
+      "importancia": 1
+    },
+    {
+      "id": "R32",
+      "categoria": "r32",
+      "importancia": 1
+    },
+    {
+      "id": "R33",
+      "categoria": "r33",
+      "importancia": 1
+    },
+    {
+      "id": "R34",
+      "categoria": "r34",
+      "importancia": 1
+    },
+    {
+      "id": "R35",
+      "categoria": "r35",
+      "importancia": 1
+    },
+    {
+      "id": "R36",
+      "categoria": "r36",
+      "importancia": 1
+    },
+    {
+      "id": "R37",
+      "categoria": "r37",
+      "importancia": 1
+    },
+    {
+      "id": "R38",
+      "categoria": "r38",
+      "importancia": 1
+    },
+    {
+      "id": "R39",
+      "categoria": "r39",
+      "importancia": 1
+    },
+    {
+      "id": "R40",
+      "categoria": "r40",
+      "importancia": 1
+    }
+  ],
+  "etapas": [
+    {
+      "id": "E01",
+      "duracion_normal": 26,
+      "costo_aceleracion": 8,
+      "reduccion_tiempo_si_acelera": 8,
+      "costo_auditoria": 15,
+      "riesgos_cubiertos_auditoria_completa": [
+        "R1",
+        "R6",
+        "R7",
+        "R19"
+      ],
+      "variaciones_auditoria": [
+        {
+          "id": "completa",
+          "costo": 15,
+          "riesgos_cubiertos": [
+            "R1",
+            "R6",
+            "R7",
+            "R19"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E02",
+      "duracion_normal": 22,
+      "costo_aceleracion": 15,
+      "reduccion_tiempo_si_acelera": 4,
+      "costo_auditoria": 5,
+      "riesgos_cubiertos_auditoria_completa": [
+        "R2",
+        "R9",
+        "R14",
+        "R15",
+        "R16",
+        "R18"
+      ],
+      "variaciones_auditoria": [
+        {
+          "id": "completa",
+          "costo": 5,
+          "riesgos_cubiertos": [
+            "R2",
+            "R9",
+            "R14",
+            "R15",
+            "R16",
+            "R18"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E03",
+      "duracion_normal": 35,
+      "costo_aceleracion": 7,
+      "reduccion_tiempo_si_acelera": 33,
+      "costo_auditoria": 13,
+      "riesgos_cubiertos_auditoria_completa": [
+        "R3",
+        "R9",
+        "R18",
+        "R20",
+        "R21",
+        "R22",
+        "R23",
+        "R24",
+        "R32"
+      ],
+      "variaciones_auditoria": [
+        {
+          "id": "completa",
+          "costo": 13,
+          "riesgos_cubiertos": [
+            "R3",
+            "R9",
+            "R18",
+            "R20",
+            "R21",
+            "R22",
+            "R23",
+            "R24",
+            "R32"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E04",
+      "duracion_normal": 35,
+      "costo_aceleracion": 8,
+      "reduccion_tiempo_si_acelera": 11,
+      "costo_auditoria": 19,
+      "riesgos_cubiertos_auditoria_completa": [
+        "R4",
+        "R26",
+        "R27",
+        "R28",
+        "R31"
+      ],
+      "variaciones_auditoria": [
+        {
+          "id": "completa",
+          "costo": 19,
+          "riesgos_cubiertos": [
+            "R4",
+            "R26",
+            "R27",
+            "R28",
+            "R31"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E05",
+      "duracion_normal": 18,
+      "costo_aceleracion": 12,
+      "reduccion_tiempo_si_acelera": 3,
+      "costo_auditoria": 18,
+      "riesgos_cubiertos_auditoria_completa": [
+        "R5",
+        "R17",
+        "R36",
+        "R40"
+      ],
+      "variaciones_auditoria": [
+        {
+          "id": "completa",
+          "costo": 18,
+          "riesgos_cubiertos": [
+            "R5",
+            "R17",
+            "R36",
+            "R40"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E06",
+      "duracion_normal": 28,
+      "costo_aceleracion": 6,
+      "reduccion_tiempo_si_acelera": 20,
+      "costo_auditoria": 5,
+      "riesgos_cubiertos_auditoria_completa": [
+        "R1",
+        "R2",
+        "R5",
+        "R6",
+        "R7",
+        "R21",
+        "R34"
+      ],
+      "variaciones_auditoria": [
+        {
+          "id": "completa",
+          "costo": 5,
+          "riesgos_cubiertos": [
+            "R1",
+            "R2",
+            "R5",
+            "R6",
+            "R7",
+            "R21",
+            "R34"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E07",
+      "duracion_normal": 40,
+      "costo_aceleracion": 10,
+      "reduccion_tiempo_si_acelera": 14,
+      "costo_auditoria": 8,
+      "riesgos_cubiertos_auditoria_completa": [
+        "R7",
+        "R9",
+        "R10",
+        "R11",
+        "R12",
+        "R15",
+        "R18",
+        "R29",
+        "R30"
+      ],
+      "variaciones_auditoria": [
+        {
+          "id": "completa",
+          "costo": 8,
+          "riesgos_cubiertos": [
+            "R7",
+            "R9",
+            "R10",
+            "R11",
+            "R12",
+            "R15",
+            "R18",
+            "R29",
+            "R30"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E08",
+      "duracion_normal": 28,
+      "costo_aceleracion": 17,
+      "reduccion_tiempo_si_acelera": 10,
+      "costo_auditoria": 4,
+      "riesgos_cubiertos_auditoria_completa": [
+        "R8",
+        "R16",
+        "R17",
+        "R21",
+        "R23",
+        "R29"
+      ],
+      "variaciones_auditoria": [
+        {
+          "id": "completa",
+          "costo": 4,
+          "riesgos_cubiertos": [
+            "R8",
+            "R16",
+            "R17",
+            "R21",
+            "R23",
+            "R29"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E09",
+      "duracion_normal": 34,
+      "costo_aceleracion": 15,
+      "reduccion_tiempo_si_acelera": 25,
+      "costo_auditoria": 5,
+      "riesgos_cubiertos_auditoria_completa": [
+        "R9",
+        "R20",
+        "R25",
+        "R26",
+        "R28",
+        "R29",
+        "R32"
+      ],
+      "variaciones_auditoria": [
+        {
+          "id": "completa",
+          "costo": 5,
+          "riesgos_cubiertos": [
+            "R9",
+            "R20",
+            "R25",
+            "R26",
+            "R28",
+            "R29",
+            "R32"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E10",
+      "duracion_normal": 21,
+      "costo_aceleracion": 18,
+      "reduccion_tiempo_si_acelera": 2,
+      "costo_auditoria": 19,
+      "riesgos_cubiertos_auditoria_completa": [
+        "R4",
+        "R10",
+        "R34",
+        "R39"
+      ],
+      "variaciones_auditoria": [
+        {
+          "id": "completa",
+          "costo": 19,
+          "riesgos_cubiertos": [
+            "R4",
+            "R10",
+            "R34",
+            "R39"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E11",
+      "duracion_normal": 43,
+      "costo_aceleracion": 5,
+      "reduccion_tiempo_si_acelera": 33,
+      "costo_auditoria": 17,
+      "riesgos_cubiertos_auditoria_completa": [
+        "R1",
+        "R3",
+        "R4",
+        "R7",
+        "R11",
+        "R16",
+        "R33"
+      ],
+      "variaciones_auditoria": [
+        {
+          "id": "completa",
+          "costo": 17,
+          "riesgos_cubiertos": [
+            "R1",
+            "R3",
+            "R4",
+            "R7",
+            "R11",
+            "R16",
+            "R33"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E12",
+      "duracion_normal": 34,
+      "costo_aceleracion": 13,
+      "reduccion_tiempo_si_acelera": 9,
+      "costo_auditoria": 9,
+      "riesgos_cubiertos_auditoria_completa": [
+        "R10",
+        "R11",
+        "R12",
+        "R14",
+        "R15",
+        "R16",
+        "R20",
+        "R27"
+      ],
+      "variaciones_auditoria": [
+        {
+          "id": "completa",
+          "costo": 9,
+          "riesgos_cubiertos": [
+            "R10",
+            "R11",
+            "R12",
+            "R14",
+            "R15",
+            "R16",
+            "R20",
+            "R27"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E13",
+      "duracion_normal": 25,
+      "costo_aceleracion": 16,
+      "reduccion_tiempo_si_acelera": 17,
+      "costo_auditoria": 18,
+      "riesgos_cubiertos_auditoria_completa": [
+        "R2",
+        "R11",
+        "R13",
+        "R18",
+        "R19",
+        "R23",
+        "R24"
+      ],
+      "variaciones_auditoria": [
+        {
+          "id": "completa",
+          "costo": 18,
+          "riesgos_cubiertos": [
+            "R2",
+            "R11",
+            "R13",
+            "R18",
+            "R19",
+            "R23",
+            "R24"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E14",
+      "duracion_normal": 45,
+      "costo_aceleracion": 7,
+      "reduccion_tiempo_si_acelera": 2,
+      "costo_auditoria": 17,
+      "riesgos_cubiertos_auditoria_completa": [
+        "R4",
+        "R8",
+        "R14",
+        "R27",
+        "R29",
+        "R30",
+        "R32"
+      ],
+      "variaciones_auditoria": [
+        {
+          "id": "completa",
+          "costo": 17,
+          "riesgos_cubiertos": [
+            "R4",
+            "R8",
+            "R14",
+            "R27",
+            "R29",
+            "R30",
+            "R32"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E15",
+      "duracion_normal": 38,
+      "costo_aceleracion": 4,
+      "reduccion_tiempo_si_acelera": 8,
+      "costo_auditoria": 13,
+      "riesgos_cubiertos_auditoria_completa": [
+        "R13",
+        "R15",
+        "R18",
+        "R32",
+        "R35",
+        "R37",
+        "R40"
+      ],
+      "variaciones_auditoria": [
+        {
+          "id": "completa",
+          "costo": 13,
+          "riesgos_cubiertos": [
+            "R13",
+            "R15",
+            "R18",
+            "R32",
+            "R35",
+            "R37",
+            "R40"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E16",
+      "duracion_normal": 26,
+      "costo_aceleracion": 4,
+      "reduccion_tiempo_si_acelera": 8,
+      "costo_auditoria": 19,
+      "riesgos_cubiertos_auditoria_completa": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R6",
+        "R11",
+        "R16"
+      ],
+      "variaciones_auditoria": [
+        {
+          "id": "completa",
+          "costo": 19,
+          "riesgos_cubiertos": [
+            "R1",
+            "R2",
+            "R3",
+            "R4",
+            "R6",
+            "R11",
+            "R16"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E17",
+      "duracion_normal": 34,
+      "costo_aceleracion": 5,
+      "reduccion_tiempo_si_acelera": 25,
+      "costo_auditoria": 11,
+      "riesgos_cubiertos_auditoria_completa": [
+        "R4",
+        "R9",
+        "R12",
+        "R13",
+        "R14",
+        "R16",
+        "R17",
+        "R20"
+      ],
+      "variaciones_auditoria": [
+        {
+          "id": "completa",
+          "costo": 11,
+          "riesgos_cubiertos": [
+            "R4",
+            "R9",
+            "R12",
+            "R13",
+            "R14",
+            "R16",
+            "R17",
+            "R20"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E18",
+      "duracion_normal": 36,
+      "costo_aceleracion": 15,
+      "reduccion_tiempo_si_acelera": 27,
+      "costo_auditoria": 16,
+      "riesgos_cubiertos_auditoria_completa": [
+        "R13",
+        "R16",
+        "R18",
+        "R20",
+        "R21",
+        "R23"
+      ],
+      "variaciones_auditoria": [
+        {
+          "id": "completa",
+          "costo": 16,
+          "riesgos_cubiertos": [
+            "R13",
+            "R16",
+            "R18",
+            "R20",
+            "R21",
+            "R23"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E19",
+      "duracion_normal": 42,
+      "costo_aceleracion": 4,
+      "reduccion_tiempo_si_acelera": 26,
+      "costo_auditoria": 16,
+      "riesgos_cubiertos_auditoria_completa": [
+        "R11",
+        "R17",
+        "R19",
+        "R25",
+        "R28",
+        "R29",
+        "R31",
+        "R32"
+      ],
+      "variaciones_auditoria": [
+        {
+          "id": "completa",
+          "costo": 16,
+          "riesgos_cubiertos": [
+            "R11",
+            "R17",
+            "R19",
+            "R25",
+            "R28",
+            "R29",
+            "R31",
+            "R32"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E20",
+      "duracion_normal": 43,
+      "costo_aceleracion": 11,
+      "reduccion_tiempo_si_acelera": 37,
+      "costo_auditoria": 18,
+      "riesgos_cubiertos_auditoria_completa": [
+        "R3",
+        "R20",
+        "R21",
+        "R28",
+        "R36",
+        "R38",
+        "R40"
+      ],
+      "variaciones_auditoria": [
+        {
+          "id": "completa",
+          "costo": 18,
+          "riesgos_cubiertos": [
+            "R3",
+            "R20",
+            "R21",
+            "R28",
+            "R36",
+            "R38",
+            "R40"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E21",
+      "duracion_normal": 19,
+      "costo_aceleracion": 7,
+      "reduccion_tiempo_si_acelera": 18,
+      "costo_auditoria": 19,
+      "riesgos_cubiertos_auditoria_completa": [
+        "R3",
+        "R8",
+        "R21",
+        "R35"
+      ],
+      "variaciones_auditoria": [
+        {
+          "id": "completa",
+          "costo": 19,
+          "riesgos_cubiertos": [
+            "R3",
+            "R8",
+            "R21",
+            "R35"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E22",
+      "duracion_normal": 13,
+      "costo_aceleracion": 18,
+      "reduccion_tiempo_si_acelera": 2,
+      "costo_auditoria": 5,
+      "riesgos_cubiertos_auditoria_completa": [
+        "R12",
+        "R14",
+        "R22",
+        "R24",
+        "R30"
+      ],
+      "variaciones_auditoria": [
+        {
+          "id": "completa",
+          "costo": 5,
+          "riesgos_cubiertos": [
+            "R12",
+            "R14",
+            "R22",
+            "R24",
+            "R30"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E23",
+      "duracion_normal": 29,
+      "costo_aceleracion": 15,
+      "reduccion_tiempo_si_acelera": 9,
+      "costo_auditoria": 13,
+      "riesgos_cubiertos_auditoria_completa": [
+        "R17",
+        "R21",
+        "R22",
+        "R23"
+      ],
+      "variaciones_auditoria": [
+        {
+          "id": "completa",
+          "costo": 13,
+          "riesgos_cubiertos": [
+            "R17",
+            "R21",
+            "R22",
+            "R23"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E24",
+      "duracion_normal": 27,
+      "costo_aceleracion": 16,
+      "reduccion_tiempo_si_acelera": 7,
+      "costo_auditoria": 6,
+      "riesgos_cubiertos_auditoria_completa": [
+        "R6",
+        "R8",
+        "R24",
+        "R26",
+        "R28",
+        "R31",
+        "R32"
+      ],
+      "variaciones_auditoria": [
+        {
+          "id": "completa",
+          "costo": 6,
+          "riesgos_cubiertos": [
+            "R6",
+            "R8",
+            "R24",
+            "R26",
+            "R28",
+            "R31",
+            "R32"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E25",
+      "duracion_normal": 23,
+      "costo_aceleracion": 6,
+      "reduccion_tiempo_si_acelera": 14,
+      "costo_auditoria": 18,
+      "riesgos_cubiertos_auditoria_completa": [
+        "R25",
+        "R30",
+        "R33",
+        "R34",
+        "R38",
+        "R40"
+      ],
+      "variaciones_auditoria": [
+        {
+          "id": "completa",
+          "costo": 18,
+          "riesgos_cubiertos": [
+            "R25",
+            "R30",
+            "R33",
+            "R34",
+            "R38",
+            "R40"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E26",
+      "duracion_normal": 31,
+      "costo_aceleracion": 5,
+      "reduccion_tiempo_si_acelera": 11,
+      "costo_auditoria": 17,
+      "riesgos_cubiertos_auditoria_completa": [
+        "R1",
+        "R3",
+        "R4",
+        "R5",
+        "R6",
+        "R18",
+        "R26",
+        "R33"
+      ],
+      "variaciones_auditoria": [
+        {
+          "id": "completa",
+          "costo": 17,
+          "riesgos_cubiertos": [
+            "R1",
+            "R3",
+            "R4",
+            "R5",
+            "R6",
+            "R18",
+            "R26",
+            "R33"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E27",
+      "duracion_normal": 23,
+      "costo_aceleracion": 13,
+      "reduccion_tiempo_si_acelera": 16,
+      "costo_auditoria": 4,
+      "riesgos_cubiertos_auditoria_completa": [
+        "R6",
+        "R12",
+        "R16",
+        "R27"
+      ],
+      "variaciones_auditoria": [
+        {
+          "id": "completa",
+          "costo": 4,
+          "riesgos_cubiertos": [
+            "R6",
+            "R12",
+            "R16",
+            "R27"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E28",
+      "duracion_normal": 15,
+      "costo_aceleracion": 17,
+      "reduccion_tiempo_si_acelera": 14,
+      "costo_auditoria": 5,
+      "riesgos_cubiertos_auditoria_completa": [
+        "R8",
+        "R17",
+        "R18",
+        "R19",
+        "R21",
+        "R22",
+        "R28"
+      ],
+      "variaciones_auditoria": [
+        {
+          "id": "completa",
+          "costo": 5,
+          "riesgos_cubiertos": [
+            "R8",
+            "R17",
+            "R18",
+            "R19",
+            "R21",
+            "R22",
+            "R28"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E29",
+      "duracion_normal": 44,
+      "costo_aceleracion": 12,
+      "reduccion_tiempo_si_acelera": 8,
+      "costo_auditoria": 7,
+      "riesgos_cubiertos_auditoria_completa": [
+        "R26",
+        "R27",
+        "R29",
+        "R31",
+        "R32"
+      ],
+      "variaciones_auditoria": [
+        {
+          "id": "completa",
+          "costo": 7,
+          "riesgos_cubiertos": [
+            "R26",
+            "R27",
+            "R29",
+            "R31",
+            "R32"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E30",
+      "duracion_normal": 39,
+      "costo_aceleracion": 11,
+      "reduccion_tiempo_si_acelera": 16,
+      "costo_auditoria": 15,
+      "riesgos_cubiertos_auditoria_completa": [
+        "R11",
+        "R12",
+        "R30",
+        "R33",
+        "R34",
+        "R35",
+        "R36",
+        "R37",
+        "R38"
+      ],
+      "variaciones_auditoria": [
+        {
+          "id": "completa",
+          "costo": 15,
+          "riesgos_cubiertos": [
+            "R11",
+            "R12",
+            "R30",
+            "R33",
+            "R34",
+            "R35",
+            "R36",
+            "R37",
+            "R38"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E31",
+      "duracion_normal": 25,
+      "costo_aceleracion": 12,
+      "reduccion_tiempo_si_acelera": 22,
+      "costo_auditoria": 8,
+      "riesgos_cubiertos_auditoria_completa": [
+        "R2",
+        "R3",
+        "R6",
+        "R7",
+        "R8",
+        "R10",
+        "R22",
+        "R31"
+      ],
+      "variaciones_auditoria": [
+        {
+          "id": "completa",
+          "costo": 8,
+          "riesgos_cubiertos": [
+            "R2",
+            "R3",
+            "R6",
+            "R7",
+            "R8",
+            "R10",
+            "R22",
+            "R31"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E32",
+      "duracion_normal": 24,
+      "costo_aceleracion": 14,
+      "reduccion_tiempo_si_acelera": 4,
+      "costo_auditoria": 11,
+      "riesgos_cubiertos_auditoria_completa": [
+        "R9",
+        "R10",
+        "R11",
+        "R14",
+        "R27",
+        "R32"
+      ],
+      "variaciones_auditoria": [
+        {
+          "id": "completa",
+          "costo": 11,
+          "riesgos_cubiertos": [
+            "R9",
+            "R10",
+            "R11",
+            "R14",
+            "R27",
+            "R32"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E33",
+      "duracion_normal": 29,
+      "costo_aceleracion": 4,
+      "reduccion_tiempo_si_acelera": 14,
+      "costo_auditoria": 15,
+      "riesgos_cubiertos_auditoria_completa": [
+        "R4",
+        "R18",
+        "R22",
+        "R23",
+        "R24",
+        "R27",
+        "R29",
+        "R33"
+      ],
+      "variaciones_auditoria": [
+        {
+          "id": "completa",
+          "costo": 15,
+          "riesgos_cubiertos": [
+            "R4",
+            "R18",
+            "R22",
+            "R23",
+            "R24",
+            "R27",
+            "R29",
+            "R33"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E34",
+      "duracion_normal": 22,
+      "costo_aceleracion": 10,
+      "reduccion_tiempo_si_acelera": 5,
+      "costo_auditoria": 11,
+      "riesgos_cubiertos_auditoria_completa": [
+        "R25",
+        "R27",
+        "R28",
+        "R29",
+        "R31",
+        "R34"
+      ],
+      "variaciones_auditoria": [
+        {
+          "id": "completa",
+          "costo": 11,
+          "riesgos_cubiertos": [
+            "R25",
+            "R27",
+            "R28",
+            "R29",
+            "R31",
+            "R34"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E35",
+      "duracion_normal": 17,
+      "costo_aceleracion": 8,
+      "reduccion_tiempo_si_acelera": 6,
+      "costo_auditoria": 14,
+      "riesgos_cubiertos_auditoria_completa": [
+        "R24",
+        "R35",
+        "R36",
+        "R37",
+        "R38",
+        "R39"
+      ],
+      "variaciones_auditoria": [
+        {
+          "id": "completa",
+          "costo": 14,
+          "riesgos_cubiertos": [
+            "R24",
+            "R35",
+            "R36",
+            "R37",
+            "R38",
+            "R39"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E36",
+      "duracion_normal": 39,
+      "costo_aceleracion": 4,
+      "reduccion_tiempo_si_acelera": 35,
+      "costo_auditoria": 18,
+      "riesgos_cubiertos_auditoria_completa": [
+        "R1",
+        "R5",
+        "R7",
+        "R9",
+        "R27",
+        "R30",
+        "R36"
+      ],
+      "variaciones_auditoria": [
+        {
+          "id": "completa",
+          "costo": 18,
+          "riesgos_cubiertos": [
+            "R1",
+            "R5",
+            "R7",
+            "R9",
+            "R27",
+            "R30",
+            "R36"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E37",
+      "duracion_normal": 17,
+      "costo_aceleracion": 16,
+      "reduccion_tiempo_si_acelera": 14,
+      "costo_auditoria": 5,
+      "riesgos_cubiertos_auditoria_completa": [
+        "R4",
+        "R9",
+        "R10",
+        "R13",
+        "R14",
+        "R16",
+        "R24",
+        "R32",
+        "R37"
+      ],
+      "variaciones_auditoria": [
+        {
+          "id": "completa",
+          "costo": 5,
+          "riesgos_cubiertos": [
+            "R4",
+            "R9",
+            "R10",
+            "R13",
+            "R14",
+            "R16",
+            "R24",
+            "R32",
+            "R37"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E38",
+      "duracion_normal": 38,
+      "costo_aceleracion": 6,
+      "reduccion_tiempo_si_acelera": 2,
+      "costo_auditoria": 14,
+      "riesgos_cubiertos_auditoria_completa": [
+        "R18",
+        "R20",
+        "R21",
+        "R22",
+        "R23",
+        "R24",
+        "R28",
+        "R38"
+      ],
+      "variaciones_auditoria": [
+        {
+          "id": "completa",
+          "costo": 14,
+          "riesgos_cubiertos": [
+            "R18",
+            "R20",
+            "R21",
+            "R22",
+            "R23",
+            "R24",
+            "R28",
+            "R38"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E39",
+      "duracion_normal": 24,
+      "costo_aceleracion": 13,
+      "reduccion_tiempo_si_acelera": 19,
+      "costo_auditoria": 5,
+      "riesgos_cubiertos_auditoria_completa": [
+        "R7",
+        "R19",
+        "R25",
+        "R28",
+        "R39"
+      ],
+      "variaciones_auditoria": [
+        {
+          "id": "completa",
+          "costo": 5,
+          "riesgos_cubiertos": [
+            "R7",
+            "R19",
+            "R25",
+            "R28",
+            "R39"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E40",
+      "duracion_normal": 28,
+      "costo_aceleracion": 14,
+      "reduccion_tiempo_si_acelera": 6,
+      "costo_auditoria": 15,
+      "riesgos_cubiertos_auditoria_completa": [
+        "R14",
+        "R18",
+        "R24",
+        "R34",
+        "R35",
+        "R37",
+        "R38",
+        "R40"
+      ],
+      "variaciones_auditoria": [
+        {
+          "id": "completa",
+          "costo": 15,
+          "riesgos_cubiertos": [
+            "R14",
+            "R18",
+            "R24",
+            "R34",
+            "R35",
+            "R37",
+            "R38",
+            "R40"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E41",
+      "duracion_normal": 15,
+      "costo_aceleracion": 17,
+      "reduccion_tiempo_si_acelera": 3,
+      "costo_auditoria": 8,
+      "riesgos_cubiertos_auditoria_completa": [
+        "R1",
+        "R5",
+        "R6",
+        "R7",
+        "R8",
+        "R11",
+        "R18",
+        "R30"
+      ],
+      "variaciones_auditoria": [
+        {
+          "id": "completa",
+          "costo": 8,
+          "riesgos_cubiertos": [
+            "R1",
+            "R5",
+            "R6",
+            "R7",
+            "R8",
+            "R11",
+            "R18",
+            "R30"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E42",
+      "duracion_normal": 25,
+      "costo_aceleracion": 8,
+      "reduccion_tiempo_si_acelera": 24,
+      "costo_auditoria": 7,
+      "riesgos_cubiertos_auditoria_completa": [
+        "R2",
+        "R10",
+        "R11",
+        "R13",
+        "R14",
+        "R15",
+        "R19",
+        "R24",
+        "R33"
+      ],
+      "variaciones_auditoria": [
+        {
+          "id": "completa",
+          "costo": 7,
+          "riesgos_cubiertos": [
+            "R2",
+            "R10",
+            "R11",
+            "R13",
+            "R14",
+            "R15",
+            "R19",
+            "R24",
+            "R33"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E43",
+      "duracion_normal": 12,
+      "costo_aceleracion": 5,
+      "reduccion_tiempo_si_acelera": 9,
+      "costo_auditoria": 4,
+      "riesgos_cubiertos_auditoria_completa": [
+        "R3",
+        "R17",
+        "R18",
+        "R23",
+        "R24"
+      ],
+      "variaciones_auditoria": [
+        {
+          "id": "completa",
+          "costo": 4,
+          "riesgos_cubiertos": [
+            "R3",
+            "R17",
+            "R18",
+            "R23",
+            "R24"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E44",
+      "duracion_normal": 39,
+      "costo_aceleracion": 3,
+      "reduccion_tiempo_si_acelera": 7,
+      "costo_auditoria": 15,
+      "riesgos_cubiertos_auditoria_completa": [
+        "R2",
+        "R4",
+        "R9",
+        "R16",
+        "R25",
+        "R28",
+        "R29",
+        "R31"
+      ],
+      "variaciones_auditoria": [
+        {
+          "id": "completa",
+          "costo": 15,
+          "riesgos_cubiertos": [
+            "R2",
+            "R4",
+            "R9",
+            "R16",
+            "R25",
+            "R28",
+            "R29",
+            "R31"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E45",
+      "duracion_normal": 22,
+      "costo_aceleracion": 16,
+      "reduccion_tiempo_si_acelera": 18,
+      "costo_auditoria": 10,
+      "riesgos_cubiertos_auditoria_completa": [
+        "R5",
+        "R16",
+        "R34",
+        "R35",
+        "R36",
+        "R38"
+      ],
+      "variaciones_auditoria": [
+        {
+          "id": "completa",
+          "costo": 10,
+          "riesgos_cubiertos": [
+            "R5",
+            "R16",
+            "R34",
+            "R35",
+            "R36",
+            "R38"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E46",
+      "duracion_normal": 15,
+      "costo_aceleracion": 14,
+      "reduccion_tiempo_si_acelera": 14,
+      "costo_auditoria": 14,
+      "riesgos_cubiertos_auditoria_completa": [
+        "R6",
+        "R8",
+        "R20",
+        "R33"
+      ],
+      "variaciones_auditoria": [
+        {
+          "id": "completa",
+          "costo": 14,
+          "riesgos_cubiertos": [
+            "R6",
+            "R8",
+            "R20",
+            "R33"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E47",
+      "duracion_normal": 31,
+      "costo_aceleracion": 17,
+      "reduccion_tiempo_si_acelera": 9,
+      "costo_auditoria": 4,
+      "riesgos_cubiertos_auditoria_completa": [
+        "R7",
+        "R9",
+        "R10",
+        "R16",
+        "R31"
+      ],
+      "variaciones_auditoria": [
+        {
+          "id": "completa",
+          "costo": 4,
+          "riesgos_cubiertos": [
+            "R7",
+            "R9",
+            "R10",
+            "R16",
+            "R31"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E48",
+      "duracion_normal": 21,
+      "costo_aceleracion": 14,
+      "reduccion_tiempo_si_acelera": 4,
+      "costo_auditoria": 7,
+      "riesgos_cubiertos_auditoria_completa": [
+        "R5",
+        "R8",
+        "R20",
+        "R22"
+      ],
+      "variaciones_auditoria": [
+        {
+          "id": "completa",
+          "costo": 7,
+          "riesgos_cubiertos": [
+            "R5",
+            "R8",
+            "R20",
+            "R22"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E49",
+      "duracion_normal": 23,
+      "costo_aceleracion": 9,
+      "reduccion_tiempo_si_acelera": 22,
+      "costo_auditoria": 11,
+      "riesgos_cubiertos_auditoria_completa": [
+        "R4",
+        "R5",
+        "R9",
+        "R25",
+        "R27",
+        "R29",
+        "R30",
+        "R32"
+      ],
+      "variaciones_auditoria": [
+        {
+          "id": "completa",
+          "costo": 11,
+          "riesgos_cubiertos": [
+            "R4",
+            "R5",
+            "R9",
+            "R25",
+            "R27",
+            "R29",
+            "R30",
+            "R32"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E50",
+      "duracion_normal": 18,
+      "costo_aceleracion": 6,
+      "reduccion_tiempo_si_acelera": 16,
+      "costo_auditoria": 14,
+      "riesgos_cubiertos_auditoria_completa": [
+        "R8",
+        "R10",
+        "R12",
+        "R29",
+        "R34",
+        "R36",
+        "R38",
+        "R40"
+      ],
+      "variaciones_auditoria": [
+        {
+          "id": "completa",
+          "costo": 14,
+          "riesgos_cubiertos": [
+            "R8",
+            "R10",
+            "R12",
+            "R29",
+            "R34",
+            "R36",
+            "R38",
+            "R40"
+          ]
+        }
+      ]
+    }
+  ]
+}

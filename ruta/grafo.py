@@ -547,53 +547,175 @@ def _mejor_para_acelerar(a, b, rango_a: int, rango_b: int) -> bool:
     return rango_a < rango_b
 
 
-def voraz_ruta_critica(inst: InstanciaAceleracion, registrar_traza: bool = False) -> SolucionDAG:
-    """Heurística sobre la ruta crítica con la regla del enunciado. O(n·(n + m)).
+def voraz_ruta_critica(inst: InstanciaAceleracion, registrar_traza: bool = False,
+                       reglas: tuple[int, ...] = (1, 2, 3)) -> SolucionDAG:
+    """Heurística sobre la ruta crítica con las reglas 1, 2 y 3 de la sustentación (paralelo).
 
-    Cada paso: ruta más larga Θ(n + m), ruta crítica lexicográficamente menor
-    Θ(n + m) y elección entre sus etapas O(n). Cada paso acelera una etapa
-    distinta, así que hay a lo sumo n pasos. Las etapas con d = 0 no se
-    consideran (acelerarlas solo gasta presupuesto).
+    Base: en la ruta crítica lexicográficamente menor se acelera la etapa no
+    acelerada que cabe con mayor d/c (empates: mayor d, luego menor índice),
+    hasta que ninguna quepa. O(n·(n + m)).
+
+    Regla 1 (intercambio): desde la solución base se prueba quitar una etapa
+    acelerada y poner otra de la ruta crítica que quepa en B; si la duración
+    baja se acepta y se repite. Cada ronda O(n²·(n + m)); la duración baja
+    en cada ronda aceptada.
+    Regla 2 (dos planes): en cada paso se guardan las dos etapas de mejor d/c
+    de la ruta crítica y se siguen dos planes (de los hijos se quedan los dos
+    de menor duración). Se devuelve el de menor duración. O(n·(n + m)).
+    Regla 3 (dos mitades): las etapas se parten en dos según el orden
+    topológico; la heurística base corre en cada mitad (solo puede acelerar
+    etapas de esa mitad, con todo B). Se devuelve la de menor duración.
+
+    Se devuelve la mejor de las reglas activas (menor duración, luego menor
+    costo); la base también compite, así que nunca empeora a la original.
     """
+    from functools import cmp_to_key
+
     est = estructura(inst)
     rango = rangos(inst)
-    A: set[int] = set()
-    restante = inst.presupuesto
-    pasos = []
-    while True:
-        res = ruta_mas_larga(inst, A, est)
-        ruta = ruta_critica_lexicografica(inst, A, est, res, rango)
-        mejor = -1
-        for v in ruta:
-            et = inst.etapas[v]
-            if v in A or et.c > restante or et.d <= 0:
-                continue
-            if mejor < 0 or _mejor_para_acelerar(et, inst.etapas[mejor], rango[v], rango[mejor]):
-                mejor = v
-        if mejor < 0:
-            break
-        A.add(mejor)
-        et = inst.etapas[mejor]
-        restante -= et.c
-        if registrar_traza:
-            pasos.append({"paso": len(pasos) + 1,
-                          "ruta_critica": _ids(inst, ruta),
-                          "duracion_antes": res.duracion,
-                          "etapa": _ids(inst, [mejor])[0],
-                          "costo": et.c, "reduccion_d": et.d,
-                          "razon_d_sobre_c": "infinita" if et.c == 0 else round(et.d / et.c, 6),
-                          "duracion_despues": _makespan(est, duraciones(inst, A)),
-                          "presupuesto_restante": restante})
+    E = inst.etapas
+    B = inst.presupuesto
+    tol = _EPS * max(1.0, abs(_makespan(est, duraciones(inst, set()))))
+
+    def costo(A) -> float:
+        return sum(E[v].c for v in A)
+
+    def dur(A) -> float:
+        return _makespan(est, duraciones(inst, A))
+
+    def razon(v):
+        return "infinita" if E[v].c == 0 else round(E[v].d / E[v].c, 6)
+
+    def candidatas(A, ruta, restante, permitidas=None) -> list[int]:
+        """Etapas de la ruta no aceleradas, con d > 0, que caben; de mejor a peor (d/c, d, índice)."""
+        cs = [v for v in ruta if v not in A and E[v].c <= restante and E[v].d > 0
+              and (permitidas is None or v in permitidas)]
+        return sorted(cs, key=cmp_to_key(
+            lambda a, b: -1 if _mejor_para_acelerar(E[a], E[b], rango[a], rango[b]) else 1))
+
+    def paso(etiqueta, ruta, antes, v, A, restante) -> dict:
+        return {"paso": etiqueta, "ruta_critica": _ids(inst, ruta), "duracion_antes": antes,
+                "etapa": _ids(inst, [v])[0], "costo": E[v].c, "reduccion_d": E[v].d,
+                "razon_d_sobre_c": razon(v), "duracion_despues": dur(A), "presupuesto_restante": restante}
+
+    def voraz(permitidas=None, prefijo=""):
+        """La heurística base; si hay `permitidas`, solo acelera esas etapas."""
+        A: set[int] = set()
+        restante = B
+        pasos = []
+        while True:
+            res = ruta_mas_larga(inst, A, est)
+            ruta = ruta_critica_lexicografica(inst, A, est, res, rango)
+            cs = candidatas(A, ruta, restante, permitidas)
+            if not cs:
+                break
+            A.add(cs[0])
+            restante -= E[cs[0]].c
+            if registrar_traza:
+                k = len(pasos) + 1
+                pasos.append(paso(f"{prefijo}{k}" if prefijo else k, ruta, res.duracion, cs[0], A, restante))
+        return A, pasos
+
+    def regla_1(A0):
+        """Intercambio: sale una acelerada, entra una de la ruta crítica que quepa; se acepta si baja."""
+        A = set(A0)
+        pasos = []
+        while True:
+            res = ruta_mas_larga(inst, A, est)
+            ruta = ruta_critica_lexicografica(inst, A, est, res, rango)
+            gasto = costo(A)
+            mejor = None
+            for sale in sorted(A, key=rango.__getitem__):
+                for entra in ruta:
+                    if entra in A or E[entra].d <= 0 or gasto - E[sale].c + E[entra].c > B:
+                        continue
+                    nueva = dur((A - {sale}) | {entra})
+                    if nueva < res.duracion - tol and (mejor is None or nueva < mejor[0] - tol):
+                        mejor = (nueva, sale, entra)
+            if mejor is None:
+                return A, pasos
+            _, sale, entra = mejor
+            A = (A - {sale}) | {entra}
+            if registrar_traza:
+                pasos.append({"paso": f"R1.{len(pasos) + 1}", "ruta_critica": _ids(inst, ruta),
+                              "duracion_antes": res.duracion,
+                              "etapa": f"+{_ids(inst, [entra])[0]} -{_ids(inst, [sale])[0]}",
+                              "costo": E[entra].c - E[sale].c, "reduccion_d": E[entra].d - E[sale].d,
+                              "razon_d_sobre_c": "intercambio", "duracion_despues": dur(A),
+                              "presupuesto_restante": B - costo(A)})
+
+    def regla_2():
+        """Dos planes: cada plan abre sus dos mejores d/c; de los hijos siguen los dos de menor duración."""
+        planes = [(frozenset(), [])]
+        terminados = []
+        while planes:
+            hijos = {}
+            for A, pasos in planes:
+                res = ruta_mas_larga(inst, A, est)
+                ruta = ruta_critica_lexicografica(inst, A, est, res, rango)
+                cs = candidatas(A, ruta, B - costo(A))[:2]
+                if not cs:
+                    terminados.append((A, pasos))
+                    continue
+                for v in cs:
+                    nuevo = A | {v}
+                    if nuevo not in hijos:
+                        p = paso(f"R2.{len(pasos) + 1}", ruta, res.duracion, v, nuevo,
+                                 B - costo(nuevo)) if registrar_traza else None
+                        hijos[nuevo] = pasos + [p] if registrar_traza else pasos
+            planes = sorted(hijos.items(), key=lambda h: (dur(h[0]), costo(h[0]),
+                                                           sorted(rango[v] for v in h[0])))[:2]
+        A, pasos = min(terminados, key=lambda h: (dur(h[0]), costo(h[0]), sorted(rango[v] for v in h[0])))
+        return set(A), pasos, len(terminados)
+
+    def regla_3():
+        """Dos mitades del orden topológico; la heurística base en cada una; gana la de menor duración."""
+        mitad = inst.n // 2
+        mitades = [set(est.orden[:mitad]), set(est.orden[mitad:])]
+        corridas = [voraz(m, f"R3{'ab'[i]}.") for i, m in enumerate(mitades)]
+        i = min(range(2), key=lambda j: (dur(corridas[j][0]), costo(corridas[j][0]), j))
+        return corridas[i][0], corridas[0][1] + corridas[1][1], [dur(c[0]) for c in corridas], "ab"[i]
+
+    A_base, pasos_base = voraz()
+    opciones = [("voraz base", A_base)]
+    pasos = list(pasos_base)
+    resumen = [f"voraz base: {_ids(inst, sorted(A_base, key=rango.__getitem__))}, costo {costo(A_base)}, "
+               f"duración {dur(A_base)}"]
+    if 1 in reglas:
+        A1, p1 = regla_1(A_base)
+        opciones.append(("regla 1", A1))
+        pasos += p1
+        resumen.append(f"regla 1 ({len(p1)} intercambios aceptados): {_ids(inst, sorted(A1, key=rango.__getitem__))}, "
+                       f"costo {costo(A1)}, duración {dur(A1)}")
+    if 2 in reglas:
+        A2, p2, n_planes = regla_2()
+        opciones.append(("regla 2", A2))
+        pasos += p2
+        resumen.append(f"regla 2 ({n_planes} planes terminados): {_ids(inst, sorted(A2, key=rango.__getitem__))}, "
+                       f"costo {costo(A2)}, duración {dur(A2)}")
+    if 3 in reglas:
+        A3, p3, durs, gana = regla_3()
+        opciones.append(("regla 3", A3))
+        pasos += p3
+        resumen.append(f"regla 3 (mitad a: duración {durs[0]}, mitad b: duración {durs[1]}; gana la mitad {gana}): "
+                       f"{_ids(inst, sorted(A3, key=rango.__getitem__))}, costo {costo(A3)}, duración {dur(A3)}")
+    k = min(range(len(opciones)), key=lambda j: (dur(opciones[j][1]), costo(opciones[j][1]), j))
+    elegida, A = opciones[k]
     final = ruta_mas_larga(inst, A, est)
-    sol = SolucionDAG(aceleradas=sorted(A), costo=inst.presupuesto - restante, duracion=final.duracion,
-                      metodo="voraz sobre la ruta crítica (mayor d/c)")
+    activas = ", ".join(str(r) for r in sorted(reglas)) or "ninguna"
+    sol = SolucionDAG(aceleradas=sorted(A), costo=costo(A), duracion=final.duracion,
+                      metodo=f"voraz sobre la ruta crítica (mayor d/c) con reglas {activas}; se devuelve: {elegida}")
     if registrar_traza:
-        sol.traza = {"regla": "en la ruta crítica lexicográficamente menor, la etapa no acelerada que cabe "
-                              "con mayor d/c; empates: mayor d y luego menor índice",
+        sol.traza = {"regla": "base: en la ruta crítica lexicográficamente menor, la etapa no acelerada que cabe "
+                              "con mayor d/c (empates: mayor d y luego menor índice); regla 1: intercambiar una "
+                              "acelerada por otra de la ruta crítica que quepa en B si baja la duración; regla 2: "
+                              "seguir dos planes con las dos mejores d/c de cada paso; regla 3: correr la base en "
+                              "cada mitad del orden topológico. Pasos: números = base, R1.k = intercambios, "
+                              "R2.k = plan ganador de la regla 2, R3a.k / R3b.k = cada mitad",
                      "elecciones": pasos,
                      "ruta_critica_final": _ids(inst, ruta_critica_lexicografica(inst, A, est, final, rango)),
-                     "motivo_de_parada": "ninguna etapa no acelerada de la ruta crítica cabe en el "
-                                         f"presupuesto restante ({restante})"}
+                     "motivo_de_parada": "; ".join(resumen) + f" -> se devuelve {elegida} (menor duración, "
+                                                               "luego menor costo)"}
     return sol
 
 
