@@ -146,6 +146,16 @@ python -m ruta.experimentos --salida resultados_experimentos
 | `--max-r-exacta` | `16` | r máximo para el óptimo exacto de auditoría (normal y ponderada) por programación dinámica sobre categorías; `-1` lo desactiva |
 | `--max-n-exacta` | `20` | n máximo para el óptimo exacto de auditoría por fuerza bruta, que se usa si r supera el límite anterior; `-1` lo desactiva |
 | `--max-n-exacta-dag` | `18` | n máximo para el óptimo exacto de aceleración por fuerza bruta en un flujo que no es serie-paralelo; `-1` lo desactiva |
+| `--regla-paralelo` | `0` | Selector voraz del DAG: `0` original, `1` intercambio, `2` dos candidatos, `3` dos grupos. No cambia el algoritmo exacto |
+
+Ejecutar el control oficial de la Tabla 4.1 con una regla (PowerShell; usar una carpeta de salida distinta para conservar cada evidencia):
+
+```powershell
+.\.venv\Scripts\python.exe -m ruta.ejecutar .\casos_control\control_v3_tabla_4_1.json --regla-paralelo 0 --salida .\evidencia_paralelo_original --repeticiones 1
+.\.venv\Scripts\python.exe -m ruta.ejecutar .\casos_control\control_v3_tabla_4_1.json --regla-paralelo 1 --salida .\evidencia_paralelo_regla_1 --repeticiones 1
+.\.venv\Scripts\python.exe -m ruta.ejecutar .\casos_control\control_v3_tabla_4_1.json --regla-paralelo 2 --salida .\evidencia_paralelo_regla_2 --repeticiones 1
+.\.venv\Scripts\python.exe -m ruta.ejecutar .\casos_control\control_v3_tabla_4_1.json --regla-paralelo 3 --salida .\evidencia_paralelo_regla_3 --repeticiones 1
+```
 
 ### Opciones de `ruta.experimentos`
 

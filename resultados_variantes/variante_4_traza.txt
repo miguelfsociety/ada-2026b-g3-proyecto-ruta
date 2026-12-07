@@ -1,4 +1,4 @@
-Caso: variante_4   (código v0.3.2, 2026-12-06T14:45:04, Python 3.12.10)
+Caso: variante_4   (código v0.3.2, 2026-12-07T07:25:22, Python 3.12.10)
 Archivo: casos_variantes/variante_4.json (formato docente)
 Variante declarada: paralelo_con_cruces
 Partes ejecutadas: aceleracion_dag
@@ -51,4 +51,4 @@ Paso 2. Qué acelerar:
   Tratar cada ruta crítica inicial como una cadena aislada (mochila de la Parte 1 solo con sus etapas):
     E01 -> E02 -> E05 -> E07 -> E09 -> E10: mochila acelera ['E01', 'E05', 'E07', 'E09', 'E10'] (reducción 33); duración como cadena 42, duración del flujo completo 49
       empate de la mochila: ['E01', 'E05', 'E07', 'E09', 'E10'] (costo 23) -> flujo completo 49
-Tiempos (ms): ruta_mas_larga mediana = 0.008, mínimo = 0.0073; exacto mediana = 0.8503, mínimo = 0.8473; voraz mediana = 0.0719, mínimo = 0.0694
+Tiempos (ms): ruta_mas_larga mediana = 0.0142, mínimo = 0.0132; exacto mediana = 1.4166, mínimo = 1.3449; voraz mediana = 0.1313, mínimo = 0.1299

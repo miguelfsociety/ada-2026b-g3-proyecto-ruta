@@ -98,18 +98,20 @@ def _parte_auditoria(caso: Caso, repeticiones: int, max_n_exacta: int,
     return salida
 
 
-def _parte_aceleracion_dag(caso: Caso, repeticiones: int, max_n_dag: int) -> dict:
+def _parte_aceleracion_dag(caso: Caso, repeticiones: int, max_n_dag: int,
+                           regla_paralelo: int = 0) -> dict:
     """Variante 3: ruta más larga en el DAG y luego qué acelerar (exacto y voraz)."""
     inst = caso.aceleracion
     salida = {"instancia": {"n": inst.n, "m": inst.m, "presupuesto": inst.presupuesto,
-                            "suma_de_duraciones": inst.duracion_normal}}
+                            "suma_de_duraciones": inst.duracion_normal},
+              "regla_paralelo": regla_paralelo}
     try:
         salida["tiempos_ms"] = {
             "ruta_mas_larga": _medir(lambda: grafo.ruta_mas_larga(inst), repeticiones),
             "exacto": _medir(lambda: grafo.exacta(inst, max_n_dag), repeticiones),
-            "voraz": _medir(lambda: grafo.voraz_ruta_critica(inst), repeticiones),
+            "voraz": _medir(lambda: grafo.voraz_ruta_critica(inst, regla=regla_paralelo), repeticiones),
         }
-        res = grafo.resolver_dag(inst, max_n_dag, registrar_traza=True)
+        res = grafo.resolver_dag(inst, max_n_dag, registrar_traza=True, regla_voraz=regla_paralelo)
     except (aceleracion.PresupuestoDemasiadoGrande, grafo.FlujoConCiclo) as e:
         salida["error"] = str(e)
         return salida
@@ -355,7 +357,8 @@ def partes_a_ejecutar(caso: Caso) -> list[str]:
 
 def ejecutar_caso(caso: Caso, repeticiones: int, max_n_exacta: int,
                   max_r_exacta: int = auditoria.MAX_R_EXACTA,
-                  max_n_dag: int = grafo.MAX_N_EXACTA_DAG) -> dict:
+                  max_n_dag: int = grafo.MAX_N_EXACTA_DAG,
+                  regla_paralelo: int = 0) -> dict:
     partes = partes_a_ejecutar(caso)
     salida: dict = {
         "caso": caso.id,
@@ -373,7 +376,7 @@ def ejecutar_caso(caso: Caso, repeticiones: int, max_n_exacta: int,
     if "aceleracion" in partes:
         salida["aceleracion"] = _parte_aceleracion(caso, repeticiones)
     if "aceleracion_dag" in partes:
-        salida["aceleracion_dag"] = _parte_aceleracion_dag(caso, repeticiones, max_n_dag)
+        salida["aceleracion_dag"] = _parte_aceleracion_dag(caso, repeticiones, max_n_dag, regla_paralelo)
         if "aceleracion" in partes:
             _comparar_con_mochila(salida["aceleracion"], salida["aceleracion_dag"])
     if "auditoria" in partes:
@@ -412,6 +415,9 @@ def _legible_dag(a: dict) -> list[str]:
     L = ["=== Variante 3: etapas en paralelo (ruta más larga en el DAG y aceleración) ===",
          f"n = {a['instancia']['n']} etapas, m = {a['instancia']['m']} aristas, "
          f"presupuesto B = {a['instancia']['presupuesto']}"]
+    regla = a.get("regla_paralelo", 0)
+    nombre_regla = {0: "original", 1: "intercambio", 2: "dos candidatos", 3: "dos grupos"}.get(regla, str(regla))
+    L.append(f"Regla voraz ejecutada: {nombre_regla}")
     if "error" in a:
         return L + [f"ERROR: {a['error']}", ""]
     res, tr = a["resultado"], a["traza"]
@@ -780,6 +786,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--max-n-exacta-dag", type=int, default=grafo.MAX_N_EXACTA_DAG,
                    help="n máximo para el óptimo exacto de aceleración por fuerza bruta en un flujo "
                         "que no es serie-paralelo (-1 para desactivar)")
+    p.add_argument("--regla-paralelo", type=int, choices=(0, 1, 2, 3), default=0,
+                   help="selector voraz del DAG: 0 original, 1 intercambio, 2 dos candidatos, 3 dos grupos")
     args = p.parse_args(argv)
 
     archivos = listar_casos(args.rutas)
@@ -808,7 +816,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"[AVISO] {archivo}: el caso '{caso.id}' se guarda como '{nombre}' "
                   "(id repetido o con caracteres no válidos en un nombre de archivo)", file=sys.stderr)
         r = ejecutar_caso(caso, args.repeticiones, args.max_n_exacta, args.max_r_exacta,
-                          args.max_n_exacta_dag)
+                          args.max_n_exacta_dag, args.regla_paralelo)
         (salida / f"{nombre}.json").write_text(json.dumps(r, ensure_ascii=False, indent=2), encoding="utf-8")
         (salida / f"{nombre}_traza.txt").write_text(traza_legible(r), encoding="utf-8")
         for parte in ("aceleracion", "aceleracion_dag", "auditoria", "auditoria_ponderada",

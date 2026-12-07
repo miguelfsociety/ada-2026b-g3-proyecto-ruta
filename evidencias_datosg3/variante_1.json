@@ -1,0 +1,425 @@
+{
+  "caso": "variante_1",
+  "archivo": "datosg3.json",
+  "formato": "docente",
+  "variante": "auditoria_ponderada",
+  "partes": [
+    "auditoria",
+    "auditoria_ponderada"
+  ],
+  "notas_lectura": [
+    "variante declarada: auditoria_ponderada",
+    "formato docente: etapas ordenadas según el flujo E01 -> E02 -> E03 -> E04 -> E05 -> E06 -> E07 -> E08 -> E09 -> E10 -> E11 -> E12 -> E13 -> E14 -> E15 -> E16 -> E17 -> E18 -> E19 -> E20 -> E21 -> E22 -> E23 -> E24 -> E25 -> E26 -> E27 -> E28 -> E29 -> E30 -> E31 -> E32 -> E33 -> E34 -> E35 -> E36 -> E37 -> E38 -> E39 -> E40 -> E41 -> E42 -> E43 -> E44 -> E45 -> E46 -> E47 -> E48 -> E49 -> E50",
+    "auditoría (base): cada etapa es una interacción candidata con la cobertura de 'riesgos_cubiertos_auditoria_completa'; para minimizar el número de auditorías la completa domina a las demás variaciones",
+    "auditoría ponderada: 50 candidatas (la auditoría completa de cada etapa con 'costo_auditoria' y cada variación con costo o cobertura distinta, con nombre 'etapa:variación'); importancias de 'categorias_riesgo[].importancia'"
+  ],
+  "version_codigo": "0.3.2",
+  "fecha": "2026-12-07T08:39:22",
+  "python": "3.12.10",
+  "plataforma": "Windows-11-10.0.26300-SP0",
+  "repeticiones": 1,
+  "auditoria": {
+    "instancia": {
+      "n": 50,
+      "r": 35,
+      "d": 10
+    },
+    "factible": true,
+    "tiempo_ms": {
+      "mediana": 0.1279,
+      "minimo": 0.1279,
+      "mediciones": [
+        0.1279
+      ]
+    },
+    "resultado": {
+      "interacciones_auditadas": [
+        "E04",
+        "E35",
+        "E43",
+        "E07",
+        "E26",
+        "E05"
+      ],
+      "numero_de_auditorias": 6,
+      "d_max_categorias_por_interaccion": 10,
+      "cota_H_d": 2.928968
+    },
+    "traza": {
+      "factibilidad_verificada": true,
+      "elecciones": [
+        {
+          "paso": 1,
+          "interaccion": "E04",
+          "categorias_nuevas": [
+            "R4",
+            "R9",
+            "R17",
+            "R20",
+            "R22",
+            "R23",
+            "R24",
+            "R25",
+            "R27",
+            "R28"
+          ],
+          "cantidad_nuevas": 10,
+          "categorias_restantes": 25
+        },
+        {
+          "paso": 2,
+          "interaccion": "E35",
+          "categorias_nuevas": [
+            "R1",
+            "R6",
+            "R11",
+            "R14",
+            "R29",
+            "R32",
+            "R33",
+            "R34",
+            "R35"
+          ],
+          "cantidad_nuevas": 9,
+          "categorias_restantes": 16
+        },
+        {
+          "paso": 3,
+          "interaccion": "E43",
+          "categorias_nuevas": [
+            "R3",
+            "R5",
+            "R8",
+            "R10",
+            "R16",
+            "R18",
+            "R19",
+            "R21"
+          ],
+          "cantidad_nuevas": 8,
+          "categorias_restantes": 8
+        },
+        {
+          "paso": 4,
+          "interaccion": "E07",
+          "categorias_nuevas": [
+            "R7",
+            "R12",
+            "R13",
+            "R15"
+          ],
+          "cantidad_nuevas": 4,
+          "categorias_restantes": 4
+        },
+        {
+          "paso": 5,
+          "interaccion": "E26",
+          "categorias_nuevas": [
+            "R2",
+            "R26",
+            "R31"
+          ],
+          "cantidad_nuevas": 3,
+          "categorias_restantes": 1
+        },
+        {
+          "paso": 6,
+          "interaccion": "E05",
+          "categorias_nuevas": [
+            "R30"
+          ],
+          "cantidad_nuevas": 1,
+          "categorias_restantes": 0
+        }
+      ],
+      "verificacion": {
+        "cubre_todas_las_categorias": true
+      }
+    },
+    "verificacion_exacta": "omitida (por categorías: r = 35 > 16; fuerza bruta: n = 50 > 20)"
+  },
+  "auditoria_ponderada": {
+    "instancia": {
+      "n": 50,
+      "r": 35,
+      "d": 10,
+      "d_ponderado": 10,
+      "W_importancia_total": 35,
+      "costos": {
+        "E01": 7,
+        "E02": 4,
+        "E03": 12,
+        "E04": 11,
+        "E05": 12,
+        "E06": 19,
+        "E07": 14,
+        "E08": 14,
+        "E09": 5,
+        "E10": 7,
+        "E11": 13,
+        "E12": 14,
+        "E13": 18,
+        "E14": 14,
+        "E15": 9,
+        "E16": 9,
+        "E17": 13,
+        "E18": 9,
+        "E19": 10,
+        "E20": 17,
+        "E21": 16,
+        "E22": 6,
+        "E23": 14,
+        "E24": 4,
+        "E25": 11,
+        "E26": 5,
+        "E27": 10,
+        "E28": 16,
+        "E29": 6,
+        "E30": 7,
+        "E31": 16,
+        "E32": 10,
+        "E33": 8,
+        "E34": 6,
+        "E35": 16,
+        "E36": 18,
+        "E37": 8,
+        "E38": 15,
+        "E39": 13,
+        "E40": 14,
+        "E41": 13,
+        "E42": 6,
+        "E43": 8,
+        "E44": 9,
+        "E45": 14,
+        "E46": 14,
+        "E47": 17,
+        "E48": 15,
+        "E49": 15,
+        "E50": 13
+      },
+      "importancias": {
+        "R1": 1,
+        "R2": 1,
+        "R3": 1,
+        "R4": 1,
+        "R5": 1,
+        "R6": 1,
+        "R7": 1,
+        "R8": 1,
+        "R9": 1,
+        "R10": 1,
+        "R11": 1,
+        "R12": 1,
+        "R13": 1,
+        "R14": 1,
+        "R15": 1,
+        "R16": 1,
+        "R17": 1,
+        "R18": 1,
+        "R19": 1,
+        "R20": 1,
+        "R21": 1,
+        "R22": 1,
+        "R23": 1,
+        "R24": 1,
+        "R25": 1,
+        "R26": 1,
+        "R27": 1,
+        "R28": 1,
+        "R29": 1,
+        "R30": 1,
+        "R31": 1,
+        "R32": 1,
+        "R33": 1,
+        "R34": 1,
+        "R35": 1
+      }
+    },
+    "factible": true,
+    "tiempo_ms": {
+      "mediana": 0.3356,
+      "minimo": 0.3356,
+      "mediciones": [
+        0.3356
+      ]
+    },
+    "resultado": {
+      "interacciones_auditadas": [
+        "E26",
+        "E22",
+        "E30",
+        "E29",
+        "E02",
+        "E10",
+        "E33",
+        "E09",
+        "E34",
+        "E43"
+      ],
+      "numero_de_auditorias": 10,
+      "costo_total": 62,
+      "d_ponderado_max_importancia_por_interaccion": 10,
+      "cota_H_d_ponderado": 2.928968
+    },
+    "traza": {
+      "factibilidad_verificada": true,
+      "elecciones": [
+        {
+          "paso": 1,
+          "interaccion": "E26",
+          "costo": 5,
+          "costo_acumulado": 5,
+          "categorias_nuevas": [
+            "R1",
+            "R2",
+            "R4",
+            "R5",
+            "R7",
+            "R16",
+            "R18",
+            "R23",
+            "R26",
+            "R31"
+          ],
+          "importancia_nueva": 10,
+          "costo_por_importancia": 0.5,
+          "categorias_restantes": 25
+        },
+        {
+          "paso": 2,
+          "interaccion": "E22",
+          "costo": 6,
+          "costo_acumulado": 11,
+          "categorias_nuevas": [
+            "R8",
+            "R9",
+            "R12",
+            "R13",
+            "R22",
+            "R24"
+          ],
+          "importancia_nueva": 6,
+          "costo_por_importancia": 1.0,
+          "categorias_restantes": 19
+        },
+        {
+          "paso": 3,
+          "interaccion": "E30",
+          "costo": 7,
+          "costo_acumulado": 18,
+          "categorias_nuevas": [
+            "R11",
+            "R15",
+            "R29",
+            "R30",
+            "R32",
+            "R33"
+          ],
+          "importancia_nueva": 6,
+          "costo_por_importancia": 1.166667,
+          "categorias_restantes": 13
+        },
+        {
+          "paso": 4,
+          "interaccion": "E29",
+          "costo": 6,
+          "costo_acumulado": 24,
+          "categorias_nuevas": [
+            "R3",
+            "R21",
+            "R27",
+            "R28"
+          ],
+          "importancia_nueva": 4,
+          "costo_por_importancia": 1.5,
+          "categorias_restantes": 9
+        },
+        {
+          "paso": 5,
+          "interaccion": "E02",
+          "costo": 4,
+          "costo_acumulado": 28,
+          "categorias_nuevas": [
+            "R14",
+            "R25"
+          ],
+          "importancia_nueva": 2,
+          "costo_por_importancia": 2.0,
+          "categorias_restantes": 7
+        },
+        {
+          "paso": 6,
+          "interaccion": "E10",
+          "costo": 7,
+          "costo_acumulado": 35,
+          "categorias_nuevas": [
+            "R10",
+            "R35"
+          ],
+          "importancia_nueva": 2,
+          "costo_por_importancia": 3.5,
+          "categorias_restantes": 5
+        },
+        {
+          "paso": 7,
+          "interaccion": "E33",
+          "costo": 8,
+          "costo_acumulado": 43,
+          "categorias_nuevas": [
+            "R17",
+            "R20"
+          ],
+          "importancia_nueva": 2,
+          "costo_por_importancia": 4.0,
+          "categorias_restantes": 3
+        },
+        {
+          "paso": 8,
+          "interaccion": "E09",
+          "costo": 5,
+          "costo_acumulado": 48,
+          "categorias_nuevas": [
+            "R6"
+          ],
+          "importancia_nueva": 1,
+          "costo_por_importancia": 5.0,
+          "categorias_restantes": 2
+        },
+        {
+          "paso": 9,
+          "interaccion": "E34",
+          "costo": 6,
+          "costo_acumulado": 54,
+          "categorias_nuevas": [
+            "R34"
+          ],
+          "importancia_nueva": 1,
+          "costo_por_importancia": 6.0,
+          "categorias_restantes": 1
+        },
+        {
+          "paso": 10,
+          "interaccion": "E43",
+          "costo": 8,
+          "costo_acumulado": 62,
+          "categorias_nuevas": [
+            "R19"
+          ],
+          "importancia_nueva": 1,
+          "costo_por_importancia": 8.0,
+          "categorias_restantes": 0
+        }
+      ],
+      "cota": {
+        "d_ponderado": 10,
+        "H_d_ponderado": 2.928968,
+        "W_importancia_total": 35,
+        "H_W": 4.146781
+      },
+      "verificacion": {
+        "cubre_todas_las_categorias": true
+      }
+    },
+    "verificacion_exacta": "omitida (por categorías: r = 35 > 16; fuerza bruta: n = 50 > 20)"
+  }
+}

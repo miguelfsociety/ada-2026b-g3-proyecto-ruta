@@ -13,7 +13,7 @@
     "auditoría (base): cada etapa es una interacción candidata con la cobertura de 'riesgos_cubiertos_auditoria_completa'; para minimizar el número de auditorías la completa domina a las demás variaciones"
   ],
   "version_codigo": "0.3.2",
-  "fecha": "2026-12-06T14:45:04",
+  "fecha": "2026-12-07T07:25:22",
   "python": "3.12.10",
   "plataforma": "Windows-11-10.0.26300-SP0",
   "repeticiones": 5,
@@ -26,48 +26,48 @@
     },
     "tiempos_ms": {
       "ruta_mas_larga": {
-        "mediana": 0.0075,
-        "minimo": 0.0069,
+        "mediana": 0.0126,
+        "minimo": 0.0115,
         "mediciones": [
-          0.0159,
-          0.0098,
-          0.0075,
-          0.007,
-          0.0069
+          0.0291,
+          0.0163,
+          0.0126,
+          0.0122,
+          0.0115
         ]
       },
       "exacto": {
-        "mediana": 0.1403,
-        "minimo": 0.1301,
+        "mediana": 0.2193,
+        "minimo": 0.2167,
         "mediciones": [
-          0.1711,
-          0.1403,
-          0.1416,
-          0.1318,
-          0.1301
+          0.2766,
+          0.2271,
+          0.2193,
+          0.2173,
+          0.2167
         ]
       },
       "voraz": {
-        "mediana": 0.0599,
-        "minimo": 0.0524,
+        "mediana": 0.0972,
+        "minimo": 0.0932,
         "mediciones": [
-          0.1365,
-          0.0602,
-          0.0599,
-          0.0531,
-          0.0524
+          0.2043,
+          0.1088,
+          0.0972,
+          0.096,
+          0.0932
         ]
       }
     },
     "tiempo_ms": {
-      "mediana": 0.1403,
-      "minimo": 0.1301,
+      "mediana": 0.2193,
+      "minimo": 0.2167,
       "mediciones": [
-        0.1711,
-        0.1403,
-        0.1416,
-        0.1318,
-        0.1301
+        0.2766,
+        0.2271,
+        0.2193,
+        0.2173,
+        0.2167
       ]
     },
     "resultado": {
@@ -114,7 +114,7 @@
         ],
         "duracion_minima": 48,
         "subconjuntos_evaluados": 367,
-        "tiempo_ms": 0.4046,
+        "tiempo_ms": 0.7857,
         "coincide_con_el_exacto": true
       }
     },

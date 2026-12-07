@@ -488,6 +488,72 @@ def test_control_tabla_4_1():
     assert _ids_dag(inst, fb) == ["C"] and fb.duracion == 28 and _optimo_dag(inst) == 28
 
 
+@pytest.mark.parametrize(("regla", "etapas", "duracion"), [
+    (0, ["B"], 35),
+    (1, ["C"], 28),
+    (2, ["C"], 28),
+    (3, ["C"], 28),
+])
+def test_reglas_sustentacion_control_tabla_4_1(regla, etapas, duracion):
+    inst = cargar_caso(CONTROL / "control_v3_tabla_4_1.json").aceleracion
+    sol = grafo.voraz_ruta_critica(inst, registrar_traza=True, regla=regla)
+    assert _ids_dag(inst, sol) == etapas
+    assert sol.duracion == duracion
+    assert sol.costo <= inst.presupuesto
+    assert len(sol.aceleradas) == len(set(sol.aceleradas))
+    assert sol.duracion == grafo.ruta_mas_larga(inst, set(sol.aceleradas)).duracion
+    assert sol.traza
+    if regla == 1:
+        assert sol.traza["intercambios_aceptados"] == [
+            {"quitar": "B", "agregar": "C", "duracion_despues": 28, "presupuesto_restante": 0}
+        ]
+    if regla == 2:
+        assert len(sol.traza["planes_finales"]) <= 2
+        assert sol.traza["plan_elegido"] == ["C"]
+    if regla == 3:
+        assert sol.traza["grupo_elegido"] == 2
+
+
+def test_regla_3_mitad_sin_candidatos_conserva_dag_completo():
+    inst = InstanciaAceleracion(
+        [Etapa(10, 5, 2, "A"), Etapa(5, 1, 4, "B")],
+        presupuesto=1,
+        aristas=[(0, 1)],
+    )
+    sol = grafo.voraz_ruta_critica(inst, registrar_traza=True, regla=3)
+    assert sol.aceleradas == [1]
+    assert sol.costo == 1
+    assert sol.duracion == 11
+    assert sol.duracion == grafo.ruta_mas_larga(inst, set(sol.aceleradas)).duracion
+    assert sol.traza["grupos"][0]["etapas_aceleradas"] == []
+    assert sol.traza["grupos"][1]["etapas_aceleradas"] == ["B"]
+
+
+@pytest.mark.parametrize(("regla", "etapas", "duracion"), [
+    (0, ["B"], 35),
+    (1, ["C"], 28),
+    (2, ["C"], 28),
+    (3, ["C"], 28),
+])
+def test_cli_selecciona_regla_paralelo(tmp_path, regla, etapas, duracion):
+    import json
+
+    salida = tmp_path / f"regla_{regla}"
+    assert ejecutar.main([
+        str(CONTROL / "control_v3_tabla_4_1.json"),
+        "--salida", str(salida),
+        "--repeticiones", "1",
+        "--regla-paralelo", str(regla),
+    ]) == 0
+    datos = json.loads((salida / "control_v3_tabla_4_1.json").read_text(encoding="utf-8"))
+    dag = datos["aceleracion_dag"]
+    assert dag["regla_paralelo"] == regla
+    assert dag["resultado"]["voraz"]["etapas_aceleradas_id"] == etapas
+    assert dag["resultado"]["voraz"]["duracion_minima"] == duracion
+    assert dag["resultado"]["exacto"]["etapas_aceleradas_id"] == ["C"]
+    assert dag["resultado"]["exacto"]["duracion_minima"] == 28
+
+
 def test_control_tabla_4_1_sobre_cadena(tmp_path):
     caso = cargar_caso(CONTROL / "control_v3_cadena.json")
     assert caso.aceleracion.es_cadena

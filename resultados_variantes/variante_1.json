@@ -14,7 +14,7 @@
     "auditoría ponderada: 10 candidatas (la auditoría completa de cada etapa con 'costo_auditoria' y cada variación con costo o cobertura distinta, con nombre 'etapa:variación'); importancias de 'categorias_riesgo[].importancia'"
   ],
   "version_codigo": "0.3.2",
-  "fecha": "2026-12-06T14:45:04",
+  "fecha": "2026-12-07T07:25:22",
   "python": "3.12.10",
   "plataforma": "Windows-11-10.0.26300-SP0",
   "repeticiones": 5,
@@ -26,14 +26,14 @@
     },
     "factible": true,
     "tiempo_ms": {
-      "mediana": 0.0116,
-      "minimo": 0.008,
+      "mediana": 0.0153,
+      "minimo": 0.0136,
       "mediciones": [
-        0.0238,
-        0.0116,
-        0.0087,
-        0.008,
-        0.0157
+        0.0368,
+        0.0192,
+        0.0153,
+        0.0142,
+        0.0136
       ]
     },
     "resultado": {
@@ -96,7 +96,7 @@
       ],
       "razon_voraz_sobre_optimo": 1.0,
       "cumple_cota_H_d": true,
-      "tiempo_ms": 0.0485
+      "tiempo_ms": 0.0824
     }
   },
   "auditoria_ponderada": {
@@ -131,14 +131,14 @@
     },
     "factible": true,
     "tiempo_ms": {
-      "mediana": 0.0158,
-      "minimo": 0.0151,
+      "mediana": 0.0311,
+      "minimo": 0.0289,
       "mediciones": [
-        0.0269,
-        0.018,
-        0.0158,
-        0.0153,
-        0.0151
+        0.0466,
+        0.0334,
+        0.0311,
+        0.0298,
+        0.0289
       ]
     },
     "resultado": {
@@ -229,7 +229,7 @@
       ],
       "razon_voraz_sobre_optimo": 1.076923,
       "cumple_cota_H_d_ponderado": true,
-      "tiempo_ms": 0.0519,
+      "tiempo_ms": 0.0866,
       "enumeracion": {
         "costo_optimo": 13,
         "seleccion_optima": [
@@ -239,7 +239,7 @@
         ],
         "subconjuntos_posibles": 1024,
         "coincide_el_costo": true,
-        "tiempo_ms": 0.3944
+        "tiempo_ms": 0.7387
       }
     }
   }

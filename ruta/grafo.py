@@ -547,16 +547,143 @@ def _mejor_para_acelerar(a, b, rango_a: int, rango_b: int) -> bool:
     return rango_a < rango_b
 
 
-def voraz_ruta_critica(inst: InstanciaAceleracion, registrar_traza: bool = False) -> SolucionDAG:
-    """Heurística sobre la ruta crítica con la regla del enunciado. O(n·(n + m)).
+def voraz_ruta_critica(inst: InstanciaAceleracion, registrar_traza: bool = False, regla: int = 0,
+                       _permitidas: set[int] | None = None) -> SolucionDAG:
+    """Heurística original O(n·(n + m)) y reglas locales de sustentación.
 
-    Cada paso: ruta más larga Θ(n + m), ruta crítica lexicográficamente menor
-    Θ(n + m) y elección entre sus etapas O(n). Cada paso acelera una etapa
-    distinta, así que hay a lo sumo n pasos. Las etapas con d = 0 no se
-    consideran (acelerarlas solo gasta presupuesto).
+    Cada paso original recalcula la ruta crítica y elige una etapa distinta.
+    Las etapas con d = 0 no se consideran. `regla=0` conserva el voraz original;
+    1, 2 y 3 aplican intercambio, beam de ancho dos y división en dos grupos.
     """
+    if regla not in (0, 1, 2, 3):
+        raise ValueError(f"regla debe ser 0, 1, 2 o 3; se recibió {regla}")
+
     est = estructura(inst)
     rango = rangos(inst)
+
+    if regla == 3 and _permitidas is None:
+        orden = sorted(range(inst.n), key=rango.__getitem__)
+        mitad = (len(orden) + 1) // 2
+        grupos = (set(orden[:mitad]), set(orden[mitad:]))
+        soluciones = [
+            voraz_ruta_critica(inst, registrar_traza=registrar_traza, _permitidas=grupo)
+            for grupo in grupos
+        ]
+        mejor_i = min(
+            range(len(soluciones)),
+            key=lambda i: (soluciones[i].duracion, soluciones[i].costo,
+                           tuple(rango[v] for v in soluciones[i].aceleradas)),
+        )
+        mejor = soluciones[mejor_i]
+        mejor.metodo = "voraz sobre la ruta crítica (regla 3: dos grupos)"
+        if registrar_traza:
+            mejor.traza = {
+                "regla": "dos grupos equilibrados por rango; cada búsqueda conserva el DAG completo",
+                "elecciones": mejor.traza.get("elecciones", []),
+                "grupos": [
+                    {"etapas_candidatas": _ids(inst, sorted(grupo, key=rango.__getitem__)),
+                     "etapas_aceleradas": _ids(inst, solucion.aceleradas),
+                     "costo": solucion.costo, "duracion": solucion.duracion,
+                     "elecciones": solucion.traza.get("elecciones", [])}
+                    for grupo, solucion in zip(grupos, soluciones)
+                ],
+                "grupo_elegido": mejor_i + 1,
+                "ruta_critica_final": _ids(
+                    inst, ruta_critica_lexicografica(inst, set(mejor.aceleradas), est,
+                                                    ruta_mas_larga(inst, set(mejor.aceleradas), est), rango)),
+                "motivo_de_parada": mejor.traza.get("motivo_de_parada", "la búsqueda del grupo terminó"),
+            }
+        return mejor
+
+    if regla == 2:
+        planes = [{"A": set(), "restante": inst.presupuesto, "pasos": [],
+                   "duracion": ruta_mas_larga(inst, frozenset(), est).duracion, "terminado": False}]
+        while any(not plan["terminado"] for plan in planes):
+            siguientes = []
+            for plan in planes:
+                if plan["terminado"]:
+                    siguientes.append(plan)
+                    continue
+                A_plan = plan["A"]
+                resultado_ruta = ruta_mas_larga(inst, A_plan, est)
+                ruta = ruta_critica_lexicografica(inst, A_plan, est, resultado_ruta, rango)
+                mejores = [-1, -1]
+                for v in ruta:
+                    et = inst.etapas[v]
+                    if v in A_plan or et.c > plan["restante"] or et.d <= 0:
+                        continue
+                    if mejores[0] < 0 or _mejor_para_acelerar(
+                            et, inst.etapas[mejores[0]], rango[v], rango[mejores[0]]):
+                        mejores[1] = mejores[0]
+                        mejores[0] = v
+                    elif mejores[1] < 0 or _mejor_para_acelerar(
+                            et, inst.etapas[mejores[1]], rango[v], rango[mejores[1]]):
+                        mejores[1] = v
+                elegibles = [v for v in mejores if v >= 0]
+                if not elegibles:
+                    plan["terminado"] = True
+                    siguientes.append(plan)
+                    continue
+                for v in elegibles:
+                    et = inst.etapas[v]
+                    nuevo_A = A_plan | {v}
+                    nuevo_restante = plan["restante"] - et.c
+                    nueva_duracion = ruta_mas_larga(inst, nuevo_A, est).duracion
+                    paso = {"paso": len(plan["pasos"]) + 1,
+                            "ruta_critica": _ids(inst, ruta),
+                            "duracion_antes": resultado_ruta.duracion,
+                            "candidatos": _ids(inst, elegibles),
+                            "etapa": _ids(inst, [v])[0],
+                            "costo": et.c, "reduccion_d": et.d,
+                            "razon_d_sobre_c": "infinita" if et.c == 0 else round(et.d / et.c, 6),
+                            "presupuesto_restante": nuevo_restante,
+                            "duracion_despues": nueva_duracion}
+                    siguientes.append({
+                        "A": nuevo_A,
+                        "restante": nuevo_restante,
+                        "pasos": plan["pasos"] + [paso],
+                        "duracion": nueva_duracion,
+                        "terminado": False,
+                    })
+
+            # Mantener dos planes por duración actual, costo y orden estable evita
+            # explorar todas las combinaciones.
+            siguientes.sort(key=lambda plan: (
+                plan["duracion"], inst.presupuesto - plan["restante"],
+                tuple(sorted(rango[v] for v in plan["A"])),
+            ))
+            planes = siguientes[:2]
+
+        mejor = min(
+            planes,
+            key=lambda plan: (plan["duracion"], inst.presupuesto - plan["restante"],
+                              tuple(sorted(rango[v] for v in plan["A"]))),
+        )
+        sol = SolucionDAG(
+            aceleradas=sorted(mejor["A"]),
+            costo=inst.presupuesto - mejor["restante"],
+            duracion=mejor["duracion"],
+            metodo="voraz sobre la ruta crítica (regla 2: dos candidatos)",
+        )
+        if registrar_traza:
+            sol.traza = {
+                "regla": "beam de ancho 2; cada plan expande sus dos mejores candidatas",
+                "elecciones": mejor["pasos"],
+                "ruta_critica_final": _ids(
+                    inst, ruta_critica_lexicografica(inst, set(sol.aceleradas), est,
+                                                    ruta_mas_larga(inst, set(sol.aceleradas), est), rango)),
+                "planes_finales": [
+                    {"etapas_aceleradas": _ids(inst, sorted(plan["A"])),
+                     "costo": inst.presupuesto - plan["restante"],
+                     "presupuesto_restante": plan["restante"],
+                     "duracion": plan["duracion"], "elecciones": plan["pasos"]}
+                    for plan in planes
+                ],
+                "plan_elegido": _ids(inst, sol.aceleradas),
+                "motivo_de_parada": "los planes conservados no tienen más candidatas factibles",
+            }
+        return sol
+
     A: set[int] = set()
     restante = inst.presupuesto
     pasos = []
@@ -566,7 +693,8 @@ def voraz_ruta_critica(inst: InstanciaAceleracion, registrar_traza: bool = False
         mejor = -1
         for v in ruta:
             et = inst.etapas[v]
-            if v in A or et.c > restante or et.d <= 0:
+            if v in A or et.c > restante or et.d <= 0 or (
+                    _permitidas is not None and v not in _permitidas):
                 continue
             if mejor < 0 or _mejor_para_acelerar(et, inst.etapas[mejor], rango[v], rango[mejor]):
                 mejor = v
@@ -584,9 +712,49 @@ def voraz_ruta_critica(inst: InstanciaAceleracion, registrar_traza: bool = False
                           "razon_d_sobre_c": "infinita" if et.c == 0 else round(et.d / et.c, 6),
                           "duracion_despues": _makespan(est, duraciones(inst, A)),
                           "presupuesto_restante": restante})
+
+    intercambios = []
+    if regla == 1:
+        while True:
+            duracion_actual = ruta_mas_larga(inst, A, est).duracion
+            mejor_intercambio = None
+            mejor_clave = None
+            for quitar in sorted(A, key=rango.__getitem__):
+                sin_quitar = A - {quitar}
+                costo_sin_quitar = sum(inst.etapas[i].c for i in sin_quitar)
+                ruta_sin_quitar_res = ruta_mas_larga(inst, sin_quitar, est)
+                ruta_sin_quitar = ruta_critica_lexicografica(
+                    inst, sin_quitar, est, ruta_sin_quitar_res, rango)
+                for agregar in sorted(ruta_sin_quitar, key=rango.__getitem__):
+                    et = inst.etapas[agregar]
+                    if (agregar == quitar or agregar in sin_quitar or et.d <= 0
+                            or et.c > inst.presupuesto - costo_sin_quitar):
+                        continue
+                    propuesta = sin_quitar | {agregar}
+                    duracion = ruta_mas_larga(inst, propuesta, est).duracion
+                    tolerancia = _EPS * max(1.0, abs(duracion_actual))
+                    if duracion >= duracion_actual - tolerancia:
+                        continue
+                    clave = (duracion, costo_sin_quitar + et.c, rango[quitar], rango[agregar])
+                    if mejor_clave is None or clave < mejor_clave:
+                        mejor_clave = clave
+                        mejor_intercambio = (propuesta, quitar, agregar, duracion)
+            if mejor_intercambio is None:
+                break
+            A, quitar, agregar, duracion = mejor_intercambio
+            restante = inst.presupuesto - sum(inst.etapas[i].c for i in A)
+            intercambios.append({
+                "quitar": _ids(inst, [quitar])[0],
+                "agregar": _ids(inst, [agregar])[0],
+                "duracion_despues": duracion,
+                "presupuesto_restante": restante,
+            })
+
     final = ruta_mas_larga(inst, A, est)
+    metodo = ("voraz sobre la ruta crítica (regla 1: intercambio)" if regla == 1
+              else "voraz sobre la ruta crítica (mayor d/c)")
     sol = SolucionDAG(aceleradas=sorted(A), costo=inst.presupuesto - restante, duracion=final.duracion,
-                      metodo="voraz sobre la ruta crítica (mayor d/c)")
+                      metodo=metodo)
     if registrar_traza:
         sol.traza = {"regla": "en la ruta crítica lexicográficamente menor, la etapa no acelerada que cabe "
                               "con mayor d/c; empates: mayor d y luego menor índice",
@@ -594,6 +762,11 @@ def voraz_ruta_critica(inst: InstanciaAceleracion, registrar_traza: bool = False
                      "ruta_critica_final": _ids(inst, ruta_critica_lexicografica(inst, A, est, final, rango)),
                      "motivo_de_parada": "ninguna etapa no acelerada de la ruta crítica cabe en el "
                                          f"presupuesto restante ({restante})"}
+        if regla == 1:
+            sol.traza["intercambios_aceptados"] = intercambios
+            sol.traza["regla"] = "voraz original seguido de intercambios que reducen estrictamente la duración"
+        if _permitidas is not None:
+            sol.traza["etapas_permitidas"] = _ids(inst, sorted(_permitidas, key=rango.__getitem__))
     return sol
 
 
@@ -610,14 +783,14 @@ class ResultadoDAG:
 
 
 def resolver_dag(inst: InstanciaAceleracion, max_n_exacta: int = MAX_N_EXACTA_DAG,
-                 registrar_traza: bool = False) -> ResultadoDAG:
+                 registrar_traza: bool = False, regla_voraz: int = 0) -> ResultadoDAG:
     """Primero la ruta más larga sin acelerar, después qué acelerar (exacto y voraz)."""
     est = estructura(inst)
     rango = rangos(inst)
     base = ruta_mas_larga(inst, frozenset(), est)
     ruta_base = ruta_critica_lexicografica(inst, frozenset(), est, base, rango)
     opt, metodo = exacta(inst, max_n_exacta, registrar_traza)
-    voraz = voraz_ruta_critica(inst, registrar_traza)
+    voraz = voraz_ruta_critica(inst, registrar_traza, regla=regla_voraz)
     res = ResultadoDAG(base.duracion, _ids(inst, ruta_base), opt, metodo, voraz)
     if registrar_traza:
         nombres = _ids(inst, range(inst.n))

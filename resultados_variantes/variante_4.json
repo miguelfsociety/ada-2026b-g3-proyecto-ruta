@@ -13,7 +13,7 @@
     "auditoría (base): cada etapa es una interacción candidata con la cobertura de 'riesgos_cubiertos_auditoria_completa'; para minimizar el número de auditorías la completa domina a las demás variaciones"
   ],
   "version_codigo": "0.3.2",
-  "fecha": "2026-12-06T14:45:04",
+  "fecha": "2026-12-07T07:25:22",
   "python": "3.12.10",
   "plataforma": "Windows-11-10.0.26300-SP0",
   "repeticiones": 5,
@@ -26,48 +26,48 @@
     },
     "tiempos_ms": {
       "ruta_mas_larga": {
-        "mediana": 0.008,
-        "minimo": 0.0073,
+        "mediana": 0.0142,
+        "minimo": 0.0132,
         "mediciones": [
-          0.0141,
-          0.0095,
-          0.008,
-          0.0075,
-          0.0073
+          0.0274,
+          0.0161,
+          0.0142,
+          0.0132,
+          0.0139
         ]
       },
       "exacto": {
-        "mediana": 0.8503,
-        "minimo": 0.8473,
+        "mediana": 1.4166,
+        "minimo": 1.3449,
         "mediciones": [
-          0.8618,
-          0.902,
-          0.8473,
-          0.8474,
-          0.8503
+          1.4166,
+          1.4193,
+          1.3494,
+          1.3449,
+          1.4449
         ]
       },
       "voraz": {
-        "mediana": 0.0719,
-        "minimo": 0.0694,
+        "mediana": 0.1313,
+        "minimo": 0.1299,
         "mediciones": [
-          0.0872,
-          0.0731,
-          0.0719,
-          0.07,
-          0.0694
+          0.2289,
+          0.1348,
+          0.1299,
+          0.1313,
+          0.1301
         ]
       }
     },
     "tiempo_ms": {
-      "mediana": 0.8503,
-      "minimo": 0.8473,
+      "mediana": 1.4166,
+      "minimo": 1.3449,
       "mediciones": [
-        0.8618,
-        0.902,
-        0.8473,
-        0.8474,
-        0.8503
+        1.4166,
+        1.4193,
+        1.3494,
+        1.3449,
+        1.4449
       ]
     },
     "resultado": {

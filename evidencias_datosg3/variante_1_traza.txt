@@ -1,0 +1,45 @@
+Caso: variante_1   (código v0.3.2, 2026-12-07T08:39:22, Python 3.12.10)
+Archivo: datosg3.json (formato docente)
+Variante declarada: auditoria_ponderada
+Partes ejecutadas: auditoria, auditoria_ponderada
+Notas de lectura:
+  - variante declarada: auditoria_ponderada
+  - formato docente: etapas ordenadas según el flujo E01 -> E02 -> E03 -> E04 -> E05 -> E06 -> E07 -> E08 -> E09 -> E10 -> E11 -> E12 -> E13 -> E14 -> E15 -> E16 -> E17 -> E18 -> E19 -> E20 -> E21 -> E22 -> E23 -> E24 -> E25 -> E26 -> E27 -> E28 -> E29 -> E30 -> E31 -> E32 -> E33 -> E34 -> E35 -> E36 -> E37 -> E38 -> E39 -> E40 -> E41 -> E42 -> E43 -> E44 -> E45 -> E46 -> E47 -> E48 -> E49 -> E50
+  - auditoría (base): cada etapa es una interacción candidata con la cobertura de 'riesgos_cubiertos_auditoria_completa'; para minimizar el número de auditorías la completa domina a las demás variaciones
+  - auditoría ponderada: 50 candidatas (la auditoría completa de cada etapa con 'costo_auditoria' y cada variación con costo o cobertura distinta, con nombre 'etapa:variación'); importancias de 'categorias_riesgo[].importancia'
+
+=== Parte 2: cobertura de auditoría (voraz) ===
+n = 50 interacciones, r = 35 categorías, d = 10
+Factibilidad verificada: la unión de todas las interacciones cubre las r categorías.
+Elecciones del voraz:
+  paso 1: interacción E04 cubre 10 nuevas ['R4', 'R9', 'R17', 'R20', 'R22', 'R23', 'R24', 'R25', 'R27', 'R28']; quedan 25
+  paso 2: interacción E35 cubre 9 nuevas ['R1', 'R6', 'R11', 'R14', 'R29', 'R32', 'R33', 'R34', 'R35']; quedan 16
+  paso 3: interacción E43 cubre 8 nuevas ['R3', 'R5', 'R8', 'R10', 'R16', 'R18', 'R19', 'R21']; quedan 8
+  paso 4: interacción E07 cubre 4 nuevas ['R7', 'R12', 'R13', 'R15']; quedan 4
+  paso 5: interacción E26 cubre 3 nuevas ['R2', 'R26', 'R31']; quedan 1
+  paso 6: interacción E05 cubre 1 nuevas ['R30']; quedan 0
+Interacciones auditadas: ['E04', 'E35', 'E43', 'E07', 'E26', 'E05'] (6 auditorías)
+Verificación: {'cubre_todas_las_categorias': True}
+Verificación exacta: omitida (por categorías: r = 35 > 16; fuerza bruta: n = 50 > 20)
+Tiempo voraz (ms): mediana = 0.1279, mínimo = 0.1279
+
+=== Variante 1: cobertura de auditoría ponderada (costo e importancia) ===
+n = 50 candidatas, r = 35 categorías, d_w = máx importancia por candidata = 10, W = 35
+Costos: {'E01': 7, 'E02': 4, 'E03': 12, 'E04': 11, 'E05': 12, 'E06': 19, 'E07': 14, 'E08': 14, 'E09': 5, 'E10': 7, 'E11': 13, 'E12': 14, 'E13': 18, 'E14': 14, 'E15': 9, 'E16': 9, 'E17': 13, 'E18': 9, 'E19': 10, 'E20': 17, 'E21': 16, 'E22': 6, 'E23': 14, 'E24': 4, 'E25': 11, 'E26': 5, 'E27': 10, 'E28': 16, 'E29': 6, 'E30': 7, 'E31': 16, 'E32': 10, 'E33': 8, 'E34': 6, 'E35': 16, 'E36': 18, 'E37': 8, 'E38': 15, 'E39': 13, 'E40': 14, 'E41': 13, 'E42': 6, 'E43': 8, 'E44': 9, 'E45': 14, 'E46': 14, 'E47': 17, 'E48': 15, 'E49': 15, 'E50': 13}
+Importancias: {'R1': 1, 'R2': 1, 'R3': 1, 'R4': 1, 'R5': 1, 'R6': 1, 'R7': 1, 'R8': 1, 'R9': 1, 'R10': 1, 'R11': 1, 'R12': 1, 'R13': 1, 'R14': 1, 'R15': 1, 'R16': 1, 'R17': 1, 'R18': 1, 'R19': 1, 'R20': 1, 'R21': 1, 'R22': 1, 'R23': 1, 'R24': 1, 'R25': 1, 'R26': 1, 'R27': 1, 'R28': 1, 'R29': 1, 'R30': 1, 'R31': 1, 'R32': 1, 'R33': 1, 'R34': 1, 'R35': 1}
+Elecciones del voraz (menor costo por unidad de importancia nueva):
+  paso 1: E26 costo 5 cubre ['R1', 'R2', 'R4', 'R5', 'R7', 'R16', 'R18', 'R23', 'R26', 'R31'] (importancia 10, costo/importancia = 0.5); costo acumulado 5; quedan 25
+  paso 2: E22 costo 6 cubre ['R8', 'R9', 'R12', 'R13', 'R22', 'R24'] (importancia 6, costo/importancia = 1.0); costo acumulado 11; quedan 19
+  paso 3: E30 costo 7 cubre ['R11', 'R15', 'R29', 'R30', 'R32', 'R33'] (importancia 6, costo/importancia = 1.166667); costo acumulado 18; quedan 13
+  paso 4: E29 costo 6 cubre ['R3', 'R21', 'R27', 'R28'] (importancia 4, costo/importancia = 1.5); costo acumulado 24; quedan 9
+  paso 5: E02 costo 4 cubre ['R14', 'R25'] (importancia 2, costo/importancia = 2.0); costo acumulado 28; quedan 7
+  paso 6: E10 costo 7 cubre ['R10', 'R35'] (importancia 2, costo/importancia = 3.5); costo acumulado 35; quedan 5
+  paso 7: E33 costo 8 cubre ['R17', 'R20'] (importancia 2, costo/importancia = 4.0); costo acumulado 43; quedan 3
+  paso 8: E09 costo 5 cubre ['R6'] (importancia 1, costo/importancia = 5.0); costo acumulado 48; quedan 2
+  paso 9: E34 costo 6 cubre ['R34'] (importancia 1, costo/importancia = 6.0); costo acumulado 54; quedan 1
+  paso 10: E43 costo 8 cubre ['R19'] (importancia 1, costo/importancia = 8.0); costo acumulado 62; quedan 0
+Interacciones auditadas: ['E26', 'E22', 'E30', 'E29', 'E02', 'E10', 'E33', 'E09', 'E34', 'E43']; costo total = 62
+Cota de Chvátal (1979): costo(voraz) <= H(d)·OPT, con d = 10 y H(d) = 2.928968 (todas las importancias valen 1, así que d_w = d)
+Verificación: {'cubre_todas_las_categorias': True}
+Verificación exacta: omitida (por categorías: r = 35 > 16; fuerza bruta: n = 50 > 20)
+Tiempo voraz (ms): mediana = 0.3356, mínimo = 0.3356

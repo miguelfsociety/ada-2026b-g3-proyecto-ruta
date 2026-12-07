@@ -1,4 +1,4 @@
-Caso: variante_3   (código v0.3.2, 2026-12-06T14:45:04, Python 3.12.10)
+Caso: variante_3   (código v0.3.2, 2026-12-07T07:25:22, Python 3.12.10)
 Archivo: casos_variantes/variante_3.json (formato docente)
 Variante declarada: paralelo_sin_cruce
 Partes ejecutadas: aceleracion_dag
@@ -47,4 +47,4 @@ Paso 2. Qué acelerar:
       E01 -> E02 -> E03 -> E04 -> E10
     parada: ninguna etapa no acelerada de la ruta crítica cabe en el presupuesto restante (3); verificación: {'costo_dentro_del_presupuesto': True, 'duracion_coincide_con_ruta_mas_larga': True}
   Razón voraz/óptimo (duración) = 1.1875
-Tiempos (ms): ruta_mas_larga mediana = 0.0075, mínimo = 0.0069; exacto mediana = 0.1403, mínimo = 0.1301; voraz mediana = 0.0599, mínimo = 0.0524
+Tiempos (ms): ruta_mas_larga mediana = 0.0126, mínimo = 0.0115; exacto mediana = 0.2193, mínimo = 0.2167; voraz mediana = 0.0972, mínimo = 0.0932
