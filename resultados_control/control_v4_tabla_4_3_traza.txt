@@ -1,0 +1,51 @@
+Caso: control_v4_tabla_4_3   (código v0.3.2, 2026-12-06T14:45:05, Python 3.12.10)
+Archivo: casos_control/control_v4_tabla_4_3.json (formato docente)
+Variante declarada: paralelo_con_cruces
+Partes ejecutadas: aceleracion_dag
+Notas de lectura:
+  - variante declarada: paralelo_con_cruces
+  - formato docente: el flujo es un grafo acíclico dirigido con 8 aristas (etapas en paralelo); orden topológico A, B, C, E, D, F
+  - el archivo lista las etapas en otro orden; se usa el orden del flujo
+  - auditoría (base): cada etapa es una interacción candidata con la cobertura de 'riesgos_cubiertos_auditoria_completa'; para minimizar el número de auditorías la completa domina a las demás variaciones
+
+=== Variante 3: etapas en paralelo (ruta más larga en el DAG y aceleración) ===
+n = 6 etapas, m = 8 aristas, presupuesto B = 7
+Orden topológico: A, B, C, E, D, F
+Paso 1. Ruta más larga sin acelerar (programación dinámica sobre el orden topológico, Θ(n + m)):
+  etapa   ES     EF     LS     holgura
+  A      0      5      0      0   crítica
+  B      5      13     5      0   crítica
+  C      5      13     5      0   crítica
+  E      13     21     13     0   crítica
+  D      13     15     19     6
+  F      21     25     21     0   crítica
+  Ruta crítica: A -> B -> E -> F; duración = 25
+  Rutas críticas: 2
+      A -> B -> E -> F
+      A -> C -> E -> F
+Paso 2. Qué acelerar:
+  Exacto (fuerza bruta sobre subconjuntos de etapas): acelerar ['A', 'E', 'F'], costo 7 <= B = 7; duración mínima = 15
+    el flujo no es serie-paralelo (hay aristas que cruzan entre ramas)
+    subconjuntos evaluados = 19 de 64
+    duración 25 -> 15; ruta crítica informada (lexicográficamente menor): A -> B -> E -> F
+    Rutas críticas después: 2
+      A -> B -> E -> F
+      A -> C -> E -> F
+    verificación: {'costo_dentro_del_presupuesto': True, 'duracion_coincide_con_ruta_mas_larga': True}
+  Voraz sobre la ruta crítica: acelerar ['B', 'F'], costo 6; duración = 22
+    regla: en la ruta crítica lexicográficamente menor, la etapa no acelerada que cabe con mayor d/c; empates: mayor d y luego menor índice
+    paso 1: ruta A -> B -> E -> F (duración 25); acelera F (c = 1, d = 3, d/c = 3.0) -> duración 22; queda 6
+    paso 2: ruta A -> B -> E -> F (duración 22); acelera B (c = 5, d = 7, d/c = 1.4) -> duración 22; queda 1
+    ruta crítica final: A -> C -> E -> F
+    Rutas críticas al parar: 1
+      A -> C -> E -> F
+    parada: ninguna etapa no acelerada de la ruta crítica cabe en el presupuesto restante (1); verificación: {'costo_dentro_del_presupuesto': True, 'duracion_coincide_con_ruta_mas_larga': True}
+  Razón voraz/óptimo (duración) = 1.466667
+  Tratar cada ruta crítica inicial como una cadena aislada (mochila de la Parte 1 solo con sus etapas):
+    A -> B -> E -> F: mochila acelera ['B', 'F'] (reducción 10); duración como cadena 15, duración del flujo completo 22
+      empate de la mochila: ['A', 'E', 'F'] (costo 7) -> flujo completo 15
+      empate de la mochila: ['B', 'F'] (costo 6) -> flujo completo 22
+    A -> C -> E -> F: mochila acelera ['C', 'E'] (reducción 11); duración como cadena 14, duración del flujo completo 20
+      empate de la mochila: ['A', 'C', 'F'] (costo 6) -> flujo completo 20
+      empate de la mochila: ['C', 'E'] (costo 7) -> flujo completo 20
+Tiempos (ms): ruta_mas_larga mediana = 0.0053, mínimo = 0.0048; exacto mediana = 0.0433, mínimo = 0.0423; voraz mediana = 0.0294, mínimo = 0.0265

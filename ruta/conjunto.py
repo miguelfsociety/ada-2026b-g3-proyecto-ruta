@@ -33,6 +33,7 @@ la diferencia de duración mide lo que cuesta usar el voraz.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, field
 
 from . import aceleracion, auditoria, grafo
@@ -139,6 +140,53 @@ def aproximado(flujo: InstanciaAceleracion, aud: InstanciaAuditoria, B: int,
     """Voraz ponderado de cobertura + aceleración óptima con lo que sobra."""
     voraz = auditoria.voraz_ponderado(aud)
     return _plan(flujo, aud, B, voraz.indices, "voraz ponderado (Chvátal)", True, max_n_dag, registrar_traza)
+
+
+MAX_FILA_TRAZA = 500
+
+
+def perdida_por_ultima_fila(flujo: InstanciaAceleracion, aud: InstanciaAuditoria, B: int,
+                            costo_minimo: int, costo_voraz: int) -> dict | None:
+    """Reducción de tiempo que se pierde si la cobertura la hace el voraz, leída de DP[n][·].
+
+    Con una sola tabla de la mochila con presupuesto B - a* (a* = costo de la
+    cobertura mínima), su última fila K(b) = DP[n][b] da la mejor reducción
+    para todo b <= B - a*. Como el voraz cuesta a_v >= a*, a la mochila le
+    quedan B - a_v <= B - a* y la pérdida es K(B - a*) - K(B - a_v), sin
+    resolver otra mochila. Además, por la cota a_v <= H(d)·a* (Chvátal; con
+    importancias es H(d_w)), la pérdida nunca supera K(B - a*) - K(B - ⌊H(d)·a*⌋):
+    eso es lo que garantiza la teoría antes de correr el voraz.
+    Θ(n·B) tiempo y Θ(B) memoria. None si el flujo no es una cadena o a* > B.
+    """
+    if not flujo.es_cadena or costo_minimo > B:
+        return None
+    b_exacto, b_voraz = B - costo_minimo, B - costo_voraz
+    fila = aceleracion.ultima_fila(flujo, b_exacto)
+    H = auditoria.armonico(aud.d_ponderado)
+    ponderada = any(w != 1 for w in aud.importancias)
+    cota = H * costo_minimo
+    b_peor = B - math.floor(cota + 1e-9)
+    salida = {
+        "fila_DP_n": fila if len(fila) <= MAX_FILA_TRAZA else "omitida por tamaño",
+        "cota_usada": "H(d_w)" if ponderada else "H(d)",
+        "H": round(H, 6),
+        "costo_cobertura_minima": costo_minimo,
+        "costo_cobertura_voraz": costo_voraz,
+        "cota_costo_voraz": round(cota, 6),
+        "presupuesto_mochila_exacto": b_exacto,
+        "reduccion_exacta": fila[b_exacto],
+    }
+    if b_voraz < 0:
+        return salida | {"presupuesto_mochila_voraz": b_voraz,
+                         "reduccion_voraz": None, "reduccion_perdida": None,
+                         "nota": "la auditoría voraz no cabe en B"}
+    salida |= {"presupuesto_mochila_voraz": b_voraz, "reduccion_voraz": fila[b_voraz],
+               "reduccion_perdida": fila[b_exacto] - fila[b_voraz]}
+    if b_peor >= 0:
+        salida["perdida_maxima_segun_cota"] = fila[b_exacto] - fila[min(b_peor, b_exacto)]
+    else:
+        salida["perdida_maxima_segun_cota"] = "la cota permite que la auditoría voraz no quepa en B"
+    return salida
 
 
 def _etapa_de(nombre_candidata: str) -> str:

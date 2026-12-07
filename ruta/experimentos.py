@@ -28,6 +28,10 @@ Salida en la carpeta indicada:
     resumen.txt           constante ajustada y cocientes por experimento
     <experimento>.png     tiempo medido y c·T(n) contra n (si hay matplotlib)
     <experimento>_memoria.png  memoria medida y c·M(n) contra n
+    perdida_conjunto.csv  variante 2: reducción de tiempo que se pierde al auditar con el voraz
+    perdida_conjunto.png  pérdida media medida y pérdida máxima que permite la cota H(d)
+    calidad_ponderada.csv/.png  variante 1: costo del voraz contra el óptimo por enumeración y H(d)
+    calidad_dag.csv/.png  variantes 3 y 4: duración de la heurística contra el óptimo por enumeración
 """
 
 from __future__ import annotations
@@ -110,8 +114,13 @@ def _fuerza_bruta_dag(n: int, semilla: int):
 
 
 def _voraz_dag(n: int, semilla: int):
-    caso = caso_desde_dict(generar_caso("e", n, 0, 0, 0, semilla, flujo="general"))
-    inst = caso.aceleracion.con_presupuesto(_sumar_c(caso.aceleracion.etapas) // 2)
+    # Peor caso: cadena con aristas de salto (i -> i+1 e i -> i+2, m = 2n - 3). Todas las
+    # etapas están en la ruta crítica, el presupuesto alcanza para todas y d >= 1, así que
+    # la heurística hace n pasos de Θ(n + m).
+    caso = caso_desde_dict(generar_caso("e", n, 0, 0, 0, semilla))
+    etapas = [replace(e, d=max(e.d, 1)) for e in caso.aceleracion.etapas]
+    aristas = [(i, i + 1) for i in range(n - 1)] + [(i, i + 2) for i in range(n - 2)]
+    inst = InstanciaAceleracion(etapas, _sumar_c(etapas), aristas)
     return (lambda: grafo.voraz_ruta_critica(inst)), {"n": n, "m": inst.m}
 
 
@@ -143,6 +152,174 @@ def _conjunto(n: int, semilla: int):
 
 _NM = lambda p: p["n"] + p["m"]   # noqa: E731
 
+TAMANOS_PERDIDA, TAMANOS_PERDIDA_RAPIDO, SEMILLAS_PERDIDA = [10, 20, 40, 80, 160], [5, 10, 15, 20, 25], 30
+
+
+def analisis_perdida_conjunto(rapido: bool, semillas: int = SEMILLAS_PERDIDA) -> list[dict]:
+    """Variante 2: cuánta reducción de tiempo se pierde si la cobertura la hace el voraz.
+
+    Por cada tamaño n (cadena de n etapas, n candidatas de auditoría con costo,
+    r = 10 categorías) y semilla: a* = costo de la cobertura mínima, a_v = costo
+    del voraz y B = a* + Σc/2. Con la última fila K(b) = DP[n][b] de una sola
+    mochila con presupuesto B - a* se leen la pérdida real K(B - a*) - K(B - a_v)
+    y la mayor pérdida que permite la cota a_v <= H(d)·a*.
+    """
+    filas = []
+    for n in (TAMANOS_PERDIDA_RAPIDO if rapido else TAMANOS_PERDIDA):
+        perdidas, cotas, relativas, excesos = [], [], [], []
+        for semilla in range(semillas):
+            caso = caso_desde_dict(generar_caso("p", n, 0, n, 10, 1000 * n + semilla, p=0.2,
+                                                costos_auditoria=True))
+            aud = caso.auditoria_ponderada or caso.auditoria
+            if not auditoria.verificar_factibilidad(aud)[0]:
+                continue
+            a_opt = auditoria.costo_de(aud, auditoria.optimo_exacto_ponderado(aud)[0])
+            a_vz = auditoria.voraz_ponderado(aud).costo
+            B = a_opt + _sumar_c(caso.flujo.etapas) // 2
+            pf = conjunto.perdida_por_ultima_fila(caso.flujo, aud, B, a_opt, a_vz)
+            perdidas.append(pf["reduccion_perdida"])
+            cota = pf["perdida_maxima_segun_cota"]
+            cotas.append(cota if isinstance(cota, (int, float)) else pf["reduccion_exacta"])
+            relativas.append(pf["reduccion_perdida"] / pf["reduccion_exacta"] if pf["reduccion_exacta"] else 0.0)
+            excesos.append(a_vz / a_opt if a_opt else 1.0)
+        filas.append({
+            "n": n, "instancias": len(perdidas),
+            "exceso_auditoria_medio_av_sobre_aopt": round(statistics.mean(excesos), 4),
+            "exceso_auditoria_maximo": round(max(excesos), 4),
+            "perdida_media": round(statistics.mean(perdidas), 4),
+            "perdida_maxima": max(perdidas),
+            "perdida_relativa_media": round(statistics.mean(relativas), 4),
+            "fraccion_con_perdida": round(sum(1 for x in perdidas if x > 0) / len(perdidas), 4),
+            "perdida_media_permitida_por_la_cota": round(statistics.mean(cotas), 4),
+            "cumple_la_cota": all(x <= c for x, c in zip(perdidas, cotas)),
+        })
+    return filas
+
+
+def _graficar_perdida(filas: list[dict], destino: Path) -> bool:
+    try:
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+    except ImportError:
+        return False
+    x = [f["n"] for f in filas]
+    fig, ax = plt.subplots(figsize=(6.4, 4.2))
+    ax.plot(x, [f["perdida_media"] for f in filas], "o-", label="pérdida media medida")
+    ax.plot(x, [f["perdida_maxima"] for f in filas], "s--", label="pérdida máxima medida")
+    ax.plot(x, [f["perdida_media_permitida_por_la_cota"] for f in filas], "^:",
+            label="pérdida que permite la cota H(d)·a*")
+    ax.set_xlabel("n (etapas = candidatas de auditoría)")
+    ax.set_ylabel("reducción de tiempo perdida")
+    ax.set_title("Variante 2: costo de auditar con el voraz")
+    ax.grid(alpha=0.3)
+    ax.legend()
+    fig.tight_layout()
+    fig.savefig(destino, dpi=120)
+    plt.close(fig)
+    return True
+
+TAMANOS_CALIDAD, TAMANOS_CALIDAD_RAPIDO, SEMILLAS_CALIDAD = [6, 8, 10, 12, 14], [4, 5, 6, 7, 8], 30
+
+
+def analisis_calidad_ponderada(rapido: bool, semillas: int = SEMILLAS_CALIDAD) -> list[dict]:
+    """Variante 1: costo del voraz ponderado contra el costo óptimo calculado por enumeración.
+
+    Por cada n (candidatas, r = 8 categorías) y semilla: costo del voraz, costo
+    óptimo por fuerza bruta sobre los 2^n subconjuntos (`exacta_ponderada`) y la
+    cota H(d) de Chvátal (H(d_w) si las importancias no son todas 1). Las
+    semillas pares usan importancias distintas de 1.
+    """
+    filas = []
+    for n in (TAMANOS_CALIDAD_RAPIDO if rapido else TAMANOS_CALIDAD):
+        razones, cotas, holguras = [], [], []
+        for s in range(semillas):
+            caso = caso_desde_dict(generar_caso("q", 0, 0, n, 8, 5000 * n + s, p=0.3, costos_auditoria=True,
+                                                importancias=s % 2 == 0))
+            aud = caso.auditoria_ponderada or caso.auditoria
+            opt = auditoria.costo_de(aud, auditoria.exacta_ponderada(aud, max_n=n))
+            vz = auditoria.voraz_ponderado(aud).costo
+            cota = auditoria.armonico(aud.d_ponderado)
+            razones.append(vz / opt)
+            cotas.append(cota)
+            holguras.append(cota - vz / opt)
+        filas.append({
+            "n": n, "r": 8, "instancias": len(razones),
+            "razon_media_voraz_sobre_optimo": round(statistics.mean(razones), 4),
+            "razon_maxima": round(max(razones), 4),
+            "fraccion_optima": round(sum(1 for x in razones if x <= 1 + 1e-9) / len(razones), 4),
+            "cota_H_media": round(statistics.mean(cotas), 4),
+            "cota_H_minima": round(min(cotas), 4),
+            "holgura_minima_cota_menos_razon": round(min(holguras), 4),
+            "cumple_la_cota": all(h >= -1e-9 for h in holguras),
+        })
+    return filas
+
+
+def analisis_calidad_dag(rapido: bool, semillas: int = SEMILLAS_CALIDAD) -> list[dict]:
+    """Variantes 3 y 4: duración de la heurística sobre la ruta crítica contra el óptimo.
+
+    Por cada tipo de flujo (serie-paralelo, sin cruces; general, con cruces), n y
+    semilla: B = Σc/3, óptimo por enumeración (`exacta_fuerza_bruta`) y
+    heurística. Se reporta la razón duración(heurística)/duración(óptimo), que es
+    >= 1, y la fracción de la reducción óptima que logra la heurística.
+    """
+    filas = []
+    for flujo in ("serie_paralelo", "general"):
+        for n in (TAMANOS_CALIDAD_RAPIDO if rapido else TAMANOS_CALIDAD):
+            razones, fracciones = [], []
+            for s in range(semillas):
+                caso = caso_desde_dict(generar_caso("q", n, 0, 0, 0, 7000 * n + s, flujo=flujo))
+                inst = caso.aceleracion.con_presupuesto(_sumar_c(caso.aceleracion.etapas) // 3)
+                base = grafo.ruta_mas_larga(inst).duracion
+                opt = grafo.exacta_fuerza_bruta(inst, max_n=n).duracion
+                heur = grafo.voraz_ruta_critica(inst).duracion
+                razones.append(heur / opt)
+                fracciones.append((base - heur) / (base - opt) if base > opt else 1.0)
+            filas.append({
+                "flujo": flujo, "n": n, "instancias": len(razones),
+                "razon_media_heuristica_sobre_optimo": round(statistics.mean(razones), 4),
+                "razon_maxima": round(max(razones), 4),
+                "fraccion_optima": round(sum(1 for x in razones if x <= 1 + 1e-9) / len(razones), 4),
+                "fraccion_media_de_la_reduccion_optima": round(statistics.mean(fracciones), 4),
+            })
+    return filas
+
+
+def _graficar_calidad(filas: list[dict], destino: Path, titulo: str, clave_razon: str,
+                      series: dict[str, list[dict]], cota: str | None = None) -> bool:
+    try:
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+    except ImportError:
+        return False
+    fig, ax = plt.subplots(figsize=(6.4, 4.2))
+    for nombre, fs in series.items():
+        x = [f["n"] for f in fs]
+        ax.plot(x, [f[clave_razon] for f in fs], "o-", label=f"razón media{nombre}")
+        ax.plot(x, [f["razon_maxima"] for f in fs], "s--", label=f"razón máxima{nombre}")
+    if cota:
+        ax.plot([f["n"] for f in filas], [f[cota] for f in filas], "^:", label="cota H(d) mínima de la muestra")
+    ax.axhline(1.0, color="gray", lw=0.8)
+    ax.set_xlabel("n")
+    ax.set_ylabel("heurística / óptimo")
+    ax.set_title(titulo)
+    ax.grid(alpha=0.3)
+    ax.legend(fontsize=8)
+    fig.tight_layout()
+    fig.savefig(destino, dpi=120)
+    plt.close(fig)
+    return True
+
+
+def _escribir_csv(filas: list[dict], destino: Path) -> None:
+    with open(destino, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=list(filas[0]))
+        w.writeheader()
+        w.writerows(filas)
+
+
 EXPERIMENTOS = [
     Experimento("mochila_cadena", "Parte 1: programación dinámica (Mochila 0/1) en una cadena",
                 "n (etapas)", [100, 200, 400, 800, 1600], [10, 20, 40, 80, 160],
@@ -167,9 +344,9 @@ EXPERIMENTOS = [
                 "n (etapas)", [8, 10, 12, 14, 16], [4, 5, 6, 7, 8],
                 _fuerza_bruta_dag, lambda p: 2 ** p["n"] * (p["n"] + p["m"]), "2^n·(n+m)", escala_log=True,
                 memoria=_NM, formula_memoria="n + m"),
-    Experimento("voraz_dag", "Variante 3: voraz sobre la ruta crítica (cota superior)",
+    Experimento("voraz_dag", "Variante 3: heurística sobre la ruta crítica (peor caso: n pasos)",
                 "n (etapas)", [25, 50, 100, 200, 400], [5, 10, 20, 40, 80],
-                _voraz_dag, lambda p: p["n"] ** 2 * (p["n"] + p["m"]), "n²·(n+m)",
+                _voraz_dag, lambda p: p["n"] * (p["n"] + p["m"]), "n·(n+m)",
                 memoria=_NM, formula_memoria="n + m"),
     Experimento("voraz_ponderado", "Variante 1: voraz de cobertura ponderada (n = r)",
                 "n = r", [50, 100, 200, 400, 800], [5, 10, 20, 40, 80],
@@ -329,6 +506,59 @@ def main(argv: list[str] | None = None) -> int:
                            f"memoria = {f['memoria_pico_bytes']:>11,} B")
         resumen.append("")
         print(f"[OK] {exp.nombre} ({time.perf_counter() - inicio:.1f} s)")
+
+    if not args.solo or "perdida_conjunto" in args.solo:
+        inicio = time.perf_counter()
+        filas_p = analisis_perdida_conjunto(args.rapido)
+        with open(salida / "perdida_conjunto.csv", "w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, fieldnames=list(filas_p[0]))
+            w.writeheader()
+            w.writerows(filas_p)
+        _graficar_perdida(filas_p, salida / "perdida_conjunto.png")
+        resumen.append("perdida_conjunto: Variante 2, reducción de tiempo perdida al auditar con el voraz "
+                       f"({SEMILLAS_PERDIDA} instancias por tamaño, B = a* + Σc/2, leída de DP[n][·])")
+        for f in filas_p:
+            resumen.append(f"  n = {f['n']:>4}: a_v/a* medio = {f['exceso_auditoria_medio_av_sobre_aopt']}, "
+                           f"pérdida media = {f['perdida_media']} (máx. {f['perdida_maxima']}, "
+                           f"{f['perdida_relativa_media']:.1%} de la reducción óptima), con pérdida = "
+                           f"{f['fraccion_con_perdida']:.0%}, la cota permite en promedio "
+                           f"{f['perdida_media_permitida_por_la_cota']}; cumple la cota: {f['cumple_la_cota']}")
+        resumen.append("")
+        print(f"[OK] perdida_conjunto ({time.perf_counter() - inicio:.1f} s)")
+
+    if not args.solo or "calidad_ponderada" in args.solo:
+        filas_q = analisis_calidad_ponderada(args.rapido)
+        _escribir_csv(filas_q, salida / "calidad_ponderada.csv")
+        _graficar_calidad(filas_q, salida / "calidad_ponderada.png",
+                          "Variante 1: costo del voraz / costo óptimo (enumeración)",
+                          "razon_media_voraz_sobre_optimo", {"": filas_q}, cota="cota_H_minima")
+        resumen.append("calidad_ponderada: Variante 1, costo del voraz contra el óptimo por enumeración "
+                       f"({SEMILLAS_CALIDAD} instancias por tamaño, r = 8)")
+        for f in filas_q:
+            resumen.append(f"  n = {f['n']:>3}: razón media = {f['razon_media_voraz_sobre_optimo']}, máxima = "
+                           f"{f['razon_maxima']}, óptimo en {f['fraccion_optima']:.0%}; H(d) mínima = "
+                           f"{f['cota_H_minima']}, menor holgura = {f['holgura_minima_cota_menos_razon']}; "
+                           f"cumple la cota: {f['cumple_la_cota']}")
+        resumen.append("")
+        print("[OK] calidad_ponderada")
+
+    if not args.solo or "calidad_dag" in args.solo:
+        filas_d = analisis_calidad_dag(args.rapido)
+        _escribir_csv(filas_d, salida / "calidad_dag.csv")
+        _graficar_calidad(filas_d, salida / "calidad_dag.png",
+                          "Variantes 3 y 4: duración heurística / duración óptima",
+                          "razon_media_heuristica_sobre_optimo",
+                          {f" ({t})": [f for f in filas_d if f["flujo"] == t]
+                           for t in ("serie_paralelo", "general")})
+        resumen.append("calidad_dag: Variantes 3 y 4, heurística sobre la ruta crítica contra el óptimo por "
+                       f"enumeración ({SEMILLAS_CALIDAD} instancias por tamaño, B = Σc/3)")
+        for f in filas_d:
+            resumen.append(f"  {f['flujo']:>14}, n = {f['n']:>3}: razón media = "
+                           f"{f['razon_media_heuristica_sobre_optimo']}, máxima = {f['razon_maxima']}, óptimo en "
+                           f"{f['fraccion_optima']:.0%}, logra en promedio "
+                           f"{f['fraccion_media_de_la_reduccion_optima']:.0%} de la reducción óptima")
+        resumen.append("")
+        print("[OK] calidad_dag")
 
     campos = ["experimento", "tamano", "parametros", "T_teorica", "tiempo_mediana_ms", "tiempo_min_ms",
               "cociente_tiempo_sobre_T", "c_ajustada", "pendiente_log_log_medida", "pendiente_log_log_teorica",

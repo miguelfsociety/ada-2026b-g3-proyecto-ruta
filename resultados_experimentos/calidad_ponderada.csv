@@ -1,0 +1,6 @@
+n,r,instancias,razon_media_voraz_sobre_optimo,razon_maxima,fraccion_optima,cota_H_media,cota_H_minima,holgura_minima_cota_menos_razon,cumple_la_cota
+6,8,30,1.0507,1.2727,0.6333,2.7222,1.8333,0.7083,True
+8,8,30,1.0341,1.2917,0.7,2.6458,1.8333,0.7917,True
+10,8,30,1.0776,1.375,0.4667,2.6424,1.8333,0.7381,True
+12,8,30,1.0832,1.4167,0.5,2.7263,1.8333,0.5256,True
+14,8,30,1.1066,1.5,0.5333,2.6758,1.8333,0.6167,True

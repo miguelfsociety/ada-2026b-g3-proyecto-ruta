@@ -280,6 +280,7 @@ def voraz_ponderado(inst: InstanciaAuditoria, registrar_traza: bool = False) -> 
     no_cubiertas = (1 << inst.r) - 1
     elegidas: list[int] = []
     pasos = []
+    acumulado = 0
     while no_cubiertas:
         mejor_j, mejor_c, mejor_w = -1, 0, 0
         for j in range(inst.n):
@@ -293,11 +294,13 @@ def voraz_ponderado(inst: InstanciaAuditoria, registrar_traza: bool = False) -> 
         nuevas = m[mejor_j] & no_cubiertas
         no_cubiertas &= ~m[mejor_j]
         elegidas.append(mejor_j)
+        acumulado += mejor_c
         if registrar_traza:
             pasos.append({
                 "paso": len(elegidas),
                 "interaccion": inst.nombres_interacciones[mejor_j],
                 "costo": mejor_c,
+                "costo_acumulado": acumulado,
                 "categorias_nuevas": _nombres_categorias(inst, nuevas),
                 "importancia_nueva": mejor_w,
                 "costo_por_importancia": round(mejor_c / mejor_w, 6),

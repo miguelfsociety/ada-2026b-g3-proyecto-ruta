@@ -1,0 +1,415 @@
+{
+  "caso": "control_v3_cadena",
+  "archivo": "casos_control/control_v3_cadena.json",
+  "formato": "docente",
+  "variante": "paralelo_sin_cruce",
+  "partes": [
+    "aceleracion",
+    "aceleracion_dag"
+  ],
+  "notas_lectura": [
+    "variante declarada: paralelo_sin_cruce",
+    "formato docente: etapas ordenadas según el flujo A -> B -> C -> D",
+    "auditoría (base): cada etapa es una interacción candidata con la cobertura de 'riesgos_cubiertos_auditoria_completa'; para minimizar el número de auditorías la completa domina a las demás variaciones"
+  ],
+  "version_codigo": "0.3.2",
+  "fecha": "2026-12-06T14:45:04",
+  "python": "3.12.10",
+  "plataforma": "Windows-11-10.0.26300-SP0",
+  "repeticiones": 5,
+  "aceleracion": {
+    "instancia": {
+      "n": 4,
+      "presupuesto": 4,
+      "duracion_normal": 39
+    },
+    "tiempo_ms": {
+      "mediana": 0.0051,
+      "minimo": 0.0035,
+      "mediciones": [
+        0.023,
+        0.0088,
+        0.0051,
+        0.0042,
+        0.0035
+      ]
+    },
+    "resultado": {
+      "etapas_aceleradas": [
+        3
+      ],
+      "etapas_aceleradas_id": [
+        "C"
+      ],
+      "costo_total": 4,
+      "presupuesto": 4,
+      "reduccion_total": 11,
+      "duracion_normal": 39,
+      "duracion_minima": 28
+    },
+    "traza": {
+      "presupuesto_efectivo": 4,
+      "dimension_tabla": [
+        5,
+        5
+      ],
+      "celdas_calculadas": 20,
+      "celdas_donde_la_etapa_cabe": 5,
+      "decisiones_reconstruccion": [
+        {
+          "etapa": 4,
+          "id": "D",
+          "b": 4,
+          "DP[i][b]": 11,
+          "DP[i-1][b]": 11,
+          "decision": "no acelerar",
+          "b_siguiente": 4
+        },
+        {
+          "etapa": 3,
+          "id": "C",
+          "b": 4,
+          "DP[i][b]": 11,
+          "DP[i-1][b]": 4,
+          "decision": "acelerar",
+          "b_siguiente": 0
+        },
+        {
+          "etapa": 2,
+          "id": "B",
+          "b": 0,
+          "DP[i][b]": 0,
+          "DP[i-1][b]": 0,
+          "decision": "no acelerar",
+          "b_siguiente": 0
+        },
+        {
+          "etapa": 1,
+          "id": "A",
+          "b": 0,
+          "DP[i][b]": 0,
+          "DP[i-1][b]": 0,
+          "decision": "no acelerar",
+          "b_siguiente": 0
+        }
+      ],
+      "verificacion": {
+        "costo_dentro_del_presupuesto": true,
+        "reduccion_coincide_con_tabla": true,
+        "d_menor_o_igual_t": true
+      },
+      "tabla_DP": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          4,
+          4,
+          4,
+          4
+        ],
+        [
+          0,
+          4,
+          4,
+          4,
+          11
+        ],
+        [
+          0,
+          4,
+          4,
+          4,
+          11
+        ]
+      ],
+      "decisiones_tabla": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    }
+  },
+  "aceleracion_dag": {
+    "instancia": {
+      "n": 4,
+      "m": 3,
+      "presupuesto": 4,
+      "suma_de_duraciones": 39
+    },
+    "tiempos_ms": {
+      "ruta_mas_larga": {
+        "mediana": 0.0062,
+        "minimo": 0.0043,
+        "mediciones": [
+          0.0309,
+          0.0139,
+          0.0062,
+          0.0046,
+          0.0043
+        ]
+      },
+      "exacto": {
+        "mediana": 0.0315,
+        "minimo": 0.0272,
+        "mediciones": [
+          0.0638,
+          0.0381,
+          0.0315,
+          0.0283,
+          0.0272
+        ]
+      },
+      "voraz": {
+        "mediana": 0.0232,
+        "minimo": 0.0196,
+        "mediciones": [
+          0.1086,
+          0.0294,
+          0.0232,
+          0.0199,
+          0.0196
+        ]
+      }
+    },
+    "tiempo_ms": {
+      "mediana": 0.0315,
+      "minimo": 0.0272,
+      "mediciones": [
+        0.0638,
+        0.0381,
+        0.0315,
+        0.0283,
+        0.0272
+      ]
+    },
+    "resultado": {
+      "duracion_sin_acelerar": 39,
+      "ruta_critica_sin_acelerar": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "metodo_exacto": "programación dinámica sobre la descomposición serie-paralelo",
+      "voraz": {
+        "metodo": "voraz sobre la ruta crítica (mayor d/c)",
+        "etapas_aceleradas_id": [
+          "B"
+        ],
+        "costo_total": 1,
+        "presupuesto": 4,
+        "duracion_minima": 35
+      },
+      "exacto": {
+        "metodo": "programación dinámica sobre la descomposición serie-paralelo",
+        "etapas_aceleradas_id": [
+          "C"
+        ],
+        "costo_total": 4,
+        "presupuesto": 4,
+        "duracion_minima": 28
+      },
+      "razon_voraz_sobre_optimo": 1.25,
+      "verificacion_fuerza_bruta": {
+        "etapas_aceleradas_id": [
+          "C"
+        ],
+        "duracion_minima": 28,
+        "subconjuntos_evaluados": 3,
+        "tiempo_ms": 0.0192,
+        "coincide_con_el_exacto": true
+      }
+    },
+    "traza": {
+      "orden_topologico": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "ruta_mas_larga_sin_acelerar": {
+        "duracion": 39,
+        "ruta_critica": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "rutas_criticas": [
+          [
+            "A",
+            "B",
+            "C",
+            "D"
+          ]
+        ],
+        "numero_de_rutas_criticas": 1,
+        "etapas": [
+          {
+            "id": "A",
+            "ES": 0,
+            "EF": 10,
+            "LS": 0,
+            "holgura": 0
+          },
+          {
+            "id": "B",
+            "ES": 10,
+            "EF": 21,
+            "LS": 10,
+            "holgura": 0
+          },
+          {
+            "id": "C",
+            "ES": 21,
+            "EF": 33,
+            "LS": 21,
+            "holgura": 0
+          },
+          {
+            "id": "D",
+            "ES": 33,
+            "EF": 39,
+            "LS": 33,
+            "holgura": 0
+          }
+        ]
+      },
+      "exacto": {
+        "presupuesto_efectivo": 4,
+        "reducciones_en_serie": 8,
+        "reducciones_en_paralelo": 0,
+        "convoluciones_calculadas": 3,
+        "f_flujo_completo": [
+          39,
+          35,
+          35,
+          35,
+          28
+        ],
+        "aceleradas_antes_de_podar": [
+          "C"
+        ],
+        "ruta_critica_despues": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "rutas_criticas_despues": [
+          [
+            "A",
+            "B",
+            "C",
+            "D"
+          ]
+        ],
+        "numero_de_rutas_criticas_despues": 1,
+        "verificacion": {
+          "costo_dentro_del_presupuesto": true,
+          "duracion_coincide_con_ruta_mas_larga": true
+        }
+      },
+      "voraz": {
+        "regla": "en la ruta crítica lexicográficamente menor, la etapa no acelerada que cabe con mayor d/c; empates: mayor d y luego menor índice",
+        "elecciones": [
+          {
+            "paso": 1,
+            "ruta_critica": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            "duracion_antes": 39,
+            "etapa": "B",
+            "costo": 1,
+            "reduccion_d": 4,
+            "razon_d_sobre_c": 4.0,
+            "duracion_despues": 35,
+            "presupuesto_restante": 3
+          }
+        ],
+        "ruta_critica_final": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "motivo_de_parada": "ninguna etapa no acelerada de la ruta crítica cabe en el presupuesto restante (3)",
+        "ruta_critica_despues": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "rutas_criticas_despues": [
+          [
+            "A",
+            "B",
+            "C",
+            "D"
+          ]
+        ],
+        "numero_de_rutas_criticas_despues": 1,
+        "verificacion": {
+          "costo_dentro_del_presupuesto": true,
+          "duracion_coincide_con_ruta_mas_larga": true
+        }
+      }
+    },
+    "comparacion_con_mochila": {
+      "ruta_mas_larga_sin_acelerar": 39,
+      "suma_de_duraciones": 39,
+      "coincide_ruta_con_suma": true,
+      "aceleradas_mochila": [
+        "C"
+      ],
+      "duracion_mochila": 28,
+      "aceleradas_enumeracion": [
+        "C"
+      ],
+      "duracion_enumeracion": 28,
+      "coincide_el_subconjunto": true,
+      "coincide_la_duracion": true
+    }
+  }
+}

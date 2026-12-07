@@ -1,0 +1,6 @@
+n,instancias,exceso_auditoria_medio_av_sobre_aopt,exceso_auditoria_maximo,perdida_media,perdida_maxima,perdida_relativa_media,fraccion_con_perdida,perdida_media_permitida_por_la_cota,cumple_la_cota
+10,30,1.0364,1.1579,0.7333,5,0.0156,0.2667,29.8,True
+20,30,1.0677,1.2273,0.8,4,0.0087,0.4,14.9667,True
+40,30,1.074,1.2857,0.5667,3,0.0033,0.3667,7.6667,True
+80,30,1.1228,1.6,0.3,2,0.0008,0.2667,4.3333,True
+160,30,1.0422,1.4,0.0667,1,0.0001,0.0667,3.6,True

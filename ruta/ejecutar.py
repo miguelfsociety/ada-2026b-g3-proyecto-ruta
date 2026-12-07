@@ -35,7 +35,7 @@ from pathlib import Path
 from . import __version__
 from . import aceleracion, auditoria, conjunto, grafo
 from .io_casos import ErrorDeFormato, cargar_caso, listar_casos
-from .modelos import Caso
+from .modelos import Caso, InstanciaAceleracion
 
 
 def _medir(funcion, repeticiones: int) -> dict:
@@ -122,9 +122,89 @@ def _parte_aceleracion_dag(caso: Caso, repeticiones: int, max_n_dag: int) -> dic
         resultado["exacto"] = grafo.solucion_como_dict(inst, res.exacto)
         resultado["razon_voraz_sobre_optimo"] = (round(res.voraz.duracion / res.exacto.duracion, 6)
                                                  if res.exacto.duracion else 1.0)
+        if res.metodo_exacto == grafo.METODO_SERIE_PARALELO and 0 <= max_n_dag and inst.n <= max_n_dag:
+            # el enunciado pide también la enumeración de subconjuntos, O(2^n·(n + m))
+            inicio = time.perf_counter()
+            fb = grafo.exacta_fuerza_bruta(inst, max_n_dag, registrar_traza=True)
+            resultado["verificacion_fuerza_bruta"] = {
+                "etapas_aceleradas_id": grafo.solucion_como_dict(inst, fb)["etapas_aceleradas_id"],
+                "duracion_minima": fb.duracion,
+                "subconjuntos_evaluados": fb.traza["subconjuntos_evaluados"],
+                "tiempo_ms": round((time.perf_counter() - inicio) * 1000.0, 6),
+                "coincide_con_el_exacto": abs(fb.duracion - res.exacto.duracion) <= 1e-9,
+            }
+    if caso.variante == "paralelo_con_cruces":
+        resultado["mochila_por_rama"] = _mochila_por_rama(inst)
     salida["resultado"] = resultado
     salida["traza"] = res.traza
     return salida
+
+
+MAX_ETAPAS_RAMA = 16
+
+
+def _mochila_por_rama(inst) -> list[dict]:
+    """Variante con cruces: qué pasa si cada ruta crítica inicial se trata como una cadena aislada.
+
+    Para cada ruta crítica sin acelerar se resuelve la mochila de la Parte 1
+    solo con sus etapas y presupuesto B. La duración de esa "cadena" es la que
+    creería quien ignora el resto del grafo; la del flujo completo, con las
+    mismas etapas aceleradas, se recalcula con la ruta más larga. Si la ruta
+    tiene a lo sumo MAX_ETAPAS_RAMA etapas, se listan también todos los
+    subconjuntos de reducción máxima (empates de la mochila).
+    """
+    salida = []
+    nombre = lambda v: inst.etapas[v].nombre or str(v + 1)   # noqa: E731
+    rutas, _ = grafo.rutas_criticas(inst)
+    for ruta in rutas:
+        sub = InstanciaAceleracion([inst.etapas[v] for v in ruta], inst.presupuesto)
+        r = aceleracion.resolver(sub)
+        elegidas = [ruta[i - 1] for i in r.etapas_aceleradas]
+        fila = {"ruta": [nombre(v) for v in ruta],
+                "mochila_sobre_la_ruta": sorted(nombre(v) for v in elegidas),
+                "reduccion": r.reduccion,
+                "duracion_como_cadena": r.duracion_minima,
+                "duracion_del_flujo_completo": grafo.ruta_mas_larga(inst, set(elegidas)).duracion}
+        if len(ruta) <= MAX_ETAPAS_RAMA:
+            empates = []
+            for k in range(1 << len(ruta)):
+                sel = [ruta[i] for i in range(len(ruta)) if k >> i & 1]
+                if (sum(inst.etapas[v].c for v in sel) <= inst.presupuesto
+                        and abs(sum(inst.etapas[v].d for v in sel) - r.reduccion) <= 1e-9):
+                    empates.append({"aceleradas": sorted(nombre(v) for v in sel),
+                                    "costo": sum(inst.etapas[v].c for v in sel),
+                                    "duracion_del_flujo_completo": grafo.ruta_mas_larga(inst, set(sel)).duracion})
+            fila["subconjuntos_optimos_empatados"] = sorted(empates, key=lambda e: e["aceleradas"])
+        salida.append(fila)
+    return salida
+
+
+def _comparar_con_mochila(mochila: dict, dag: dict) -> None:
+    """Flujo en cadena con variante paralela: el DAG debe dar lo mismo que la mochila.
+
+    La ruta más larga sin acelerar debe ser la suma de las duraciones, y la
+    enumeración de subconjuntos debe acelerar las mismas etapas que la mochila
+    (con la misma duración).
+    """
+    if "resultado" not in mochila or "resultado" not in dag:
+        return
+    m, r = mochila["resultado"], dag["resultado"]
+    enum = r.get("verificacion_fuerza_bruta") or (
+        r["exacto"] if "exacto" in r and r["exacto"]["metodo"] == grafo.METODO_FUERZA_BRUTA_DAG else None)
+    if enum is None:
+        return
+    acel_m = m.get("etapas_aceleradas_id", [str(i) for i in m["etapas_aceleradas"]])
+    dag["comparacion_con_mochila"] = {
+        "ruta_mas_larga_sin_acelerar": r["duracion_sin_acelerar"],
+        "suma_de_duraciones": dag["instancia"]["suma_de_duraciones"],
+        "coincide_ruta_con_suma": abs(r["duracion_sin_acelerar"] - dag["instancia"]["suma_de_duraciones"]) <= 1e-9,
+        "aceleradas_mochila": acel_m,
+        "duracion_mochila": m["duracion_minima"],
+        "aceleradas_enumeracion": enum["etapas_aceleradas_id"],
+        "duracion_enumeracion": enum["duracion_minima"],
+        "coincide_el_subconjunto": sorted(acel_m) == sorted(enum["etapas_aceleradas_id"]),
+        "coincide_la_duracion": abs(m["duracion_minima"] - enum["duracion_minima"]) <= 1e-9,
+    }
 
 
 def _parte_auditoria_ponderada(caso: Caso, repeticiones: int, max_n_exacta: int,
@@ -158,6 +238,18 @@ def _parte_auditoria_ponderada(caso: Caso, repeticiones: int, max_n_exacta: int,
             "cumple_cota_H_d_ponderado": res.costo <= res.cota_H * c_opt + 1e-9,
             "tiempo_ms": round(t_exacta, 6),
         }
+        if metodo != auditoria.METODO_POND_FUERZA_BRUTA and 0 <= max_n_exacta and inst.n <= max_n_exacta:
+            # la guía pide comparar contra el óptimo calculado por enumeración
+            inicio = time.perf_counter()
+            enum = auditoria.exacta_ponderada(inst, max_n_exacta)
+            c_enum = auditoria.costo_de(inst, enum)
+            salida["verificacion_exacta"]["enumeracion"] = {
+                "costo_optimo": c_enum,
+                "seleccion_optima": [inst.nombres_interacciones[j] for j in enum],
+                "subconjuntos_posibles": 2 ** inst.n,
+                "coincide_el_costo": c_enum == c_opt,
+                "tiempo_ms": round((time.perf_counter() - inicio) * 1000.0, 6),
+            }
     else:
         salida["verificacion_exacta"] = metodo
     return salida
@@ -208,8 +300,19 @@ def _parte_conjunto(caso: Caso, repeticiones: int, max_n_exacta: int, max_r_exac
                 "presupuesto_que_pierde_la_aceleracion": exacto.presupuesto_aceleracion - aprox.presupuesto_aceleracion,
                 "duracion_extra_por_usar_el_voraz": aprox.duracion_minima - exacto.duracion_minima,
             }
+        if exacto.factible:
+            fila = conjunto.perdida_por_ultima_fila(flujo, aud, B, exacto.costo_auditoria, aprox.costo_auditoria)
+            if fila is not None:
+                fila["coincide_con_el_plan_exacto"] = (
+                    abs(exacto.duracion_normal - fila["reduccion_exacta"] - exacto.duracion_minima) <= 1e-9)
+                if aprox.factible and fila["reduccion_voraz"] is not None:
+                    fila["coincide_con_el_plan_voraz"] = (
+                        abs(aprox.duracion_normal - fila["reduccion_voraz"] - aprox.duracion_minima) <= 1e-9)
+                resultado["perdida_ultima_fila_DP"] = fila
     else:
-        resultado["exacto"] = "omitido: no hay un método exacto de cobertura viable (ver --max-r-exacta)"
+        resultado["exacto"] = ("omitido: la cobertura exacta no es viable en esta instancia (ver --max-r-exacta "
+                               "y --max-n-exacta); se reporta solo la solución voraz y la comparación "
+                               "contra a* no se hizo")
     salida["resultado"] = resultado
     salida["traza"] = traza
     return salida
@@ -219,16 +322,23 @@ def _parte_conjunto(caso: Caso, repeticiones: int, max_n_exacta: int, max_r_exac
 PARTES_POR_VARIANTE = {
     "auditoria_ponderada": {"auditoria", "auditoria_ponderada"},
     "presupuesto_conjunto": {"presupuesto_conjunto"},
-    "paralelo_sin_cruce": {"aceleracion_dag"},
-    "paralelo_con_cruces": {"aceleracion_dag"},
+    "paralelo_sin_cruce": {"aceleracion", "aceleracion_dag"},
+    "paralelo_con_cruces": {"aceleracion", "aceleracion_dag"},
 }
+VARIANTES_PARALELO = ("paralelo_sin_cruce", "paralelo_con_cruces")
 
 
 def partes_a_ejecutar(caso: Caso) -> list[str]:
     """Partes aplicables al caso; si declara una variante conocida, solo las de esa variante."""
     aplicables = []
     if caso.aceleracion is not None:
-        aplicables.append("aceleracion" if caso.aceleracion.es_cadena else "aceleracion_dag")
+        if not caso.aceleracion.es_cadena:
+            aplicables.append("aceleracion_dag")
+        else:
+            aplicables.append("aceleracion")
+            if caso.variante in VARIANTES_PARALELO:
+                # control de la guía: sobre una cadena, el DAG debe dar lo mismo que la mochila
+                aplicables.append("aceleracion_dag")
     if caso.auditoria is not None:
         aplicables.append("auditoria")
     if caso.auditoria_ponderada is not None:
@@ -264,6 +374,8 @@ def ejecutar_caso(caso: Caso, repeticiones: int, max_n_exacta: int,
         salida["aceleracion"] = _parte_aceleracion(caso, repeticiones)
     if "aceleracion_dag" in partes:
         salida["aceleracion_dag"] = _parte_aceleracion_dag(caso, repeticiones, max_n_dag)
+        if "aceleracion" in partes:
+            _comparar_con_mochila(salida["aceleracion"], salida["aceleracion_dag"])
     if "auditoria" in partes:
         salida["auditoria"] = _parte_auditoria(caso, repeticiones, max_n_exacta, max_r_exacta)
     if "auditoria_ponderada" in partes:
@@ -327,20 +439,47 @@ def _legible_dag(a: dict) -> list[str]:
             if tx.get("motivo"):
                 L.append(f"    {tx['motivo']}")
             L.append(f"    subconjuntos evaluados = {tx['subconjuntos_evaluados']} de {tx['subconjuntos_posibles']}")
+        L.append(f"    duración {res['duracion_sin_acelerar']} -> {ex['duracion_minima']}; ruta crítica informada "
+                 f"(lexicográficamente menor): {' -> '.join(tx['ruta_critica_despues'])}")
         L += _rutas_legibles("    Rutas críticas después", tx, "_despues")
         L.append(f"    verificación: {tx.get('verificacion')}")
+        fb = res.get("verificacion_fuerza_bruta")
+        if fb:
+            L.append(f"    Fuerza bruta (enumeración de subconjuntos, {fb['subconjuntos_evaluados']} evaluados): "
+                     f"acelerar {fb['etapas_aceleradas_id']}, duración {fb['duracion_minima']}; coincide con el "
+                     f"exacto: {fb['coincide_con_el_exacto']}")
     else:
         L.append(f"  Exacto: {res['metodo_exacto']}")
     vz, tv = res["voraz"], tr["voraz"]
     L.append(f"  Voraz sobre la ruta crítica: acelerar {vz['etapas_aceleradas_id']}, costo {vz['costo_total']}; "
              f"duración = {vz['duracion_minima']}")
+    L.append(f"    regla: {tv['regla']}")
     for p in tv["elecciones"]:
-        L.append(f"    paso {p['paso']}: {p['etapa']} (costo {p['costo']}) reduce {p['reduccion_ruta_critica']}"
-                 f" -> duración {p['duracion']}; queda {p['presupuesto_restante']}")
+        L.append(f"    paso {p['paso']}: ruta {' -> '.join(p['ruta_critica'])} (duración {p['duracion_antes']}); "
+                 f"acelera {p['etapa']} (c = {p['costo']}, d = {p['reduccion_d']}, d/c = {p['razon_d_sobre_c']})"
+                 f" -> duración {p['duracion_despues']}; queda {p['presupuesto_restante']}")
+    L.append(f"    ruta crítica final: {' -> '.join(tv['ruta_critica_final'])}")
     L += _rutas_legibles("    Rutas críticas al parar", tv, "_despues")
     L.append(f"    parada: {tv['motivo_de_parada']}; verificación: {tv['verificacion']}")
     if "razon_voraz_sobre_optimo" in res:
         L.append(f"  Razón voraz/óptimo (duración) = {res['razon_voraz_sobre_optimo']}")
+    if res.get("mochila_por_rama"):
+        L.append("  Tratar cada ruta crítica inicial como una cadena aislada (mochila de la Parte 1 solo con sus etapas):")
+        for f in res["mochila_por_rama"]:
+            L.append(f"    {' -> '.join(f['ruta'])}: mochila acelera {f['mochila_sobre_la_ruta']} (reducción "
+                     f"{f['reduccion']}); duración como cadena {f['duracion_como_cadena']}, duración del flujo "
+                     f"completo {f['duracion_del_flujo_completo']}")
+            for e in f.get("subconjuntos_optimos_empatados", []):
+                L.append(f"      empate de la mochila: {e['aceleradas']} (costo {e['costo']}) -> flujo completo "
+                         f"{e['duracion_del_flujo_completo']}")
+    cm = a.get("comparacion_con_mochila")
+    if cm:
+        L.append(f"  Flujo en cadena: ruta más larga = {cm['ruta_mas_larga_sin_acelerar']}, suma de duraciones = "
+                 f"{cm['suma_de_duraciones']}; coincide: {cm['coincide_ruta_con_suma']}")
+        L.append(f"  Mochila de la Parte 1: acelerar {cm['aceleradas_mochila']}, duración {cm['duracion_mochila']}; "
+                 f"enumeración del DAG: acelerar {cm['aceleradas_enumeracion']}, duración "
+                 f"{cm['duracion_enumeracion']}; coincide el subconjunto: {cm['coincide_el_subconjunto']}, "
+                 f"coincide la duración: {cm['coincide_la_duracion']}")
     L.append(f"Tiempos (ms): {_tiempos_texto(a)}")
     return L + [""]
 
@@ -358,15 +497,24 @@ def _legible_ponderada(a: dict) -> list[str]:
     for p in tr["elecciones"]:
         L.append(f"  paso {p['paso']}: {p['interaccion']} costo {p['costo']} cubre {p['categorias_nuevas']} "
                  f"(importancia {p['importancia_nueva']}, costo/importancia = {p['costo_por_importancia']}); "
-                 f"quedan {p['categorias_restantes']}")
+                 f"costo acumulado {p['costo_acumulado']}; quedan {p['categorias_restantes']}")
     L.append(f"Interacciones auditadas: {res['interacciones_auditadas']}; costo total = {res['costo_total']}")
-    L.append(f"Cota adaptada: H(d_w) = {tr['cota']['H_d_ponderado']} (<= H(W) = {tr['cota']['H_W']}); "
-             f"verificación: {tr['verificacion']}")
+    if all(w == 1 for w in ins["importancias"].values()):
+        L.append(f"Cota de Chvátal (1979): costo(voraz) <= H(d)·OPT, con d = {ins['d_ponderado']} y "
+                 f"H(d) = {tr['cota']['H_d_ponderado']} (todas las importancias valen 1, así que d_w = d)")
+    else:
+        L.append(f"Cota adaptada (Chvátal, 1979, con cada categoría repetida w_k veces): costo(voraz) <= "
+                 f"H(d_w)·OPT, H(d_w) = {tr['cota']['H_d_ponderado']} (<= H(W) = {tr['cota']['H_W']})")
+    L.append(f"Verificación: {tr['verificacion']}")
     ve = a["verificacion_exacta"]
     if isinstance(ve, dict):
         L.append(f"Óptimo exacto ({ve['metodo']}): costo {ve['costo_optimo']} -> {ve['seleccion_optima']}; "
                  f"razón voraz/óptimo = {ve['razon_voraz_sobre_optimo']}; cumple la cota: "
                  f"{ve['cumple_cota_H_d_ponderado']}")
+        en = ve.get("enumeracion")
+        if en:
+            L.append(f"Óptimo por enumeración ({en['subconjuntos_posibles']} subconjuntos): costo {en['costo_optimo']} "
+                     f"-> {en['seleccion_optima']}; coincide el costo: {en['coincide_el_costo']}")
     else:
         L.append(f"Verificación exacta: {ve}")
     L.append(f"Tiempo voraz (ms): mediana = {a['tiempo_ms']['mediana']}, mínimo = {a['tiempo_ms']['minimo']}")
@@ -424,6 +572,21 @@ def _legible_conjunto(a: dict) -> list[str]:
         L.append(f"  El voraz gasta {cmp['sobrecosto_de_auditoria_del_voraz']} más en auditoría, la aceleración "
                  f"pierde {cmp['presupuesto_que_pierde_la_aceleracion']} de presupuesto y la duración aumenta "
                  f"{cmp['duracion_extra_por_usar_el_voraz']}")
+    pf = res.get("perdida_ultima_fila_DP")
+    if pf:
+        L.append("  Pérdida leída de la última fila de la programación dinámica, K(b) = DP[n][b]:")
+        L.append(f"    DP[n][b], b = 0..{pf['presupuesto_mochila_exacto']}: {pf['fila_DP_n']}")
+        L.append(f"    cobertura mínima a* = {pf['costo_cobertura_minima']} -> K({pf['presupuesto_mochila_exacto']}) = "
+                 f"{pf['reduccion_exacta']}")
+        if pf["reduccion_voraz"] is None:
+            L.append(f"    voraz a_v = {pf['costo_cobertura_voraz']}: {pf['nota']}")
+        else:
+            L.append(f"    voraz a_v = {pf['costo_cobertura_voraz']} -> K({pf['presupuesto_mochila_voraz']}) = "
+                     f"{pf['reduccion_voraz']}; reducción de tiempo perdida = {pf['reduccion_perdida']}")
+        L.append(f"    cota: a_v <= {pf['cota_usada']}·a* = {pf['H']}·{pf['costo_cobertura_minima']} = "
+                 f"{pf['cota_costo_voraz']}; pérdida máxima que permite la cota = {pf['perdida_maxima_segun_cota']}")
+        L.append(f"    coincide con los planes: exacto {pf.get('coincide_con_el_plan_exacto')}, "
+                 f"voraz {pf.get('coincide_con_el_plan_voraz', '-')}")
     L.append(f"Tiempos (ms): {_tiempos_texto(a)}")
     return L + [""]
 

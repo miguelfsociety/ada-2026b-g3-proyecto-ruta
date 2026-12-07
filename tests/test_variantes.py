@@ -85,7 +85,10 @@ def test_variante_3_paralelo_sin_cruce():
     assert grafo.exacta_fuerza_bruta(inst).duracion == 48
     res = grafo.resolver_dag(inst, registrar_traza=True)
     assert res.metodo_exacto == grafo.METODO_SERIE_PARALELO
-    assert res.voraz.duracion == 52   # el voraz se detiene cuando dos ramas quedan empatadas
+    # el voraz elige por d/c nominal: en el paso 3 acelera E03, que no acorta nada (otra rama empata)
+    assert res.voraz.duracion == 57 and res.voraz.costo == 17
+    assert grafo.solucion_como_dict(inst, res.voraz)["etapas_aceleradas_id"] == ["E02", "E03", "E06", "E07"]
+    assert [p["etapa"] for p in res.traza["voraz"]["elecciones"]] == ["E02", "E07", "E03", "E06"]
     assert all(res.traza["exacto"]["verificacion"].values())
 
 
@@ -97,6 +100,8 @@ def test_variante_4_paralelo_con_cruces():
     opt, metodo = grafo.exacta(inst)
     assert metodo == grafo.METODO_FUERZA_BRUTA_DAG and opt.duracion == 49 and opt.costo <= 24
     assert _optimo_dag(inst) == 49
+    voraz = grafo.voraz_ruta_critica(inst)
+    assert voraz.duracion == 52 and voraz.costo == 24
 
 
 def test_ejecucion_de_las_variantes(tmp_path):
@@ -357,6 +362,16 @@ def test_experimentos_rapidos(tmp_path):
     assert "memoria_pico_bytes" in filas[0] and "M_teorica" in filas[0]
     assert {"mochila_B", "serie_paralelo_B"} <= {e.nombre for e in experimentos.EXPERIMENTOS}
     assert all(len(e.tamanos) >= 5 and e.tamanos == sorted(e.tamanos) for e in experimentos.EXPERIMENTOS)
+    for nombre in ("perdida_conjunto", "calidad_ponderada", "calidad_dag"):
+        assert (tmp_path / f"{nombre}.csv").exists()
+
+
+def test_calidad_contra_el_exacto():
+    from ruta import experimentos
+    filas = experimentos.analisis_calidad_ponderada(rapido=True, semillas=10)
+    assert len(filas) == 5 and all(f["cumple_la_cota"] and f["razon_maxima"] >= 1 for f in filas)
+    filas = experimentos.analisis_calidad_dag(rapido=True, semillas=10)
+    assert len(filas) == 10 and all(f["razon_media_heuristica_sobre_optimo"] >= 1 for f in filas)
 
 
 # ------------------------------------------------------------ Casos borde (aportes de la rama feat/variantes)
@@ -366,7 +381,7 @@ def test_todas_las_rutas_criticas_variante_3():
     nombres = lambda rutas: [[inst.etapas[v].nombre for v in r] for r in rutas]   # noqa: E731
     rutas, total = grafo.rutas_criticas(inst)
     assert total == 1 and nombres(rutas) == [["E01", "E02", "E03", "E04", "E10"]]
-    # después del óptimo quedan dos rutas empatadas: por eso el voraz se detiene
+    # después del óptimo quedan dos rutas empatadas
     opt = grafo.exacta_serie_paralelo(inst)
     rutas, total = grafo.rutas_criticas(inst, set(opt.aceleradas))
     assert total == 2 and nombres(rutas) == [["E01", "E02", "E03", "E04", "E10"],
@@ -450,3 +465,163 @@ def test_trazas_muestran_rutas_y_verificacion(tmp_path):
     assert "Rutas críticas después: 2" in v3 and "E01 -> E05 -> E06 -> E07 -> E10" in v3
     v2 = (tmp_path / "variante_2_traza.txt").read_text(encoding="utf-8")
     assert "Hipótesis: auditar y acelerar" in v2 and "coincide con el exacto: True" in v2
+
+
+# ------------------------------------------------------------ Casos de control de la guía (segunda entrega)
+
+CONTROL = Path(__file__).resolve().parent.parent / "casos_control"
+
+
+def _ids_dag(inst, sol):
+    return grafo.solucion_como_dict(inst, sol)["etapas_aceleradas_id"]
+
+
+def test_control_tabla_4_1():
+    # Segunda_Entrega_2026B.pdf, Tabla 4.1: A -> B, A -> C, B -> C, C -> D con B = 4
+    inst = cargar_caso(CONTROL / "control_v3_tabla_4_1.json").aceleracion
+    assert not inst.es_cadena and inst.presupuesto == 4
+    assert grafo.ruta_mas_larga(inst).duracion == 39
+    res = grafo.resolver_dag(inst, registrar_traza=True)
+    assert _ids_dag(inst, res.voraz) == ["B"] and res.voraz.duracion == 35
+    assert _ids_dag(inst, res.exacto) == ["C"] and res.exacto.duracion == 28
+    fb = grafo.exacta_fuerza_bruta(inst)
+    assert _ids_dag(inst, fb) == ["C"] and fb.duracion == 28 and _optimo_dag(inst) == 28
+
+
+def test_control_tabla_4_1_sobre_cadena(tmp_path):
+    caso = cargar_caso(CONTROL / "control_v3_cadena.json")
+    assert caso.aceleracion.es_cadena
+    assert ejecutar.partes_a_ejecutar(caso) == ["aceleracion", "aceleracion_dag"]
+    mochila = aceleracion.resolver(caso.aceleracion)
+    assert mochila.ids_etapas_aceleradas == ["C"] and mochila.duracion_minima == 28
+    assert grafo.ruta_mas_larga(caso.aceleracion).duracion == caso.aceleracion.duracion_normal == 39
+    assert ejecutar.main([str(CONTROL), "--salida", str(tmp_path), "--repeticiones", "1"]) == 0
+    texto = (tmp_path / "control_v3_cadena_traza.txt").read_text(encoding="utf-8")
+    assert "suma de duraciones = 39; coincide: True" in texto
+    assert "coincide el subconjunto: True, coincide la duración: True" in texto
+    texto = (tmp_path / "control_v3_tabla_4_1_traza.txt").read_text(encoding="utf-8")
+    assert "Voraz sobre la ruta crítica: acelerar ['B'], costo 1; duración = 35" in texto
+    assert "acelerar ['C'], duración 28; coincide con el exacto: True" in texto
+
+
+def test_control_tablas_4_2_y_4_3(tmp_path):
+    # Equipos de tres: el grafo con cruces, B = 7
+    caso = cargar_caso(CONTROL / "control_v4_tabla_4_3.json")
+    inst = caso.aceleracion
+    nombres = lambda r: [inst.etapas[v].nombre for v in r]   # noqa: E731
+    assert grafo.exacta_serie_paralelo(inst) is None and grafo.ruta_mas_larga(inst).duracion == 25
+    res = grafo.resolver_dag(inst, registrar_traza=True)
+    assert _ids_dag(inst, res.voraz) == ["B", "F"] and res.voraz.duracion == 22
+    assert res.traza["voraz"]["ruta_critica_final"] == ["A", "C", "E", "F"]
+    assert res.metodo_exacto == grafo.METODO_FUERZA_BRUTA_DAG
+    assert _ids_dag(inst, res.exacto) == ["A", "E", "F"] and res.exacto.costo == 7 and res.exacto.duracion == 15
+    assert res.traza["exacto"]["ruta_critica_despues"] == ["A", "B", "E", "F"]
+    assert _optimo_dag(inst) == 15
+    # longitudes de las cuatro rutas (Tabla 4.3)
+    por_nombre = {e.nombre: i for i, e in enumerate(inst.etapas)}
+    def largo(ruta, acel):
+        return sum(inst.etapas[por_nombre[x]].t - (inst.etapas[por_nombre[x]].d if x in acel else 0) for x in ruta)
+    rutas = ["ABDF", "ABEF", "ACEF", "ACDF"]
+    assert [largo(r, "") for r in rutas] == [19, 25, 25, 19]
+    assert [largo(r, "BF") for r in rutas] == [9, 15, 22, 16]
+    assert [largo(r, "AEF") for r in rutas] == [14, 15, 15, 14]
+    assert nombres(grafo.ruta_critica_lexicografica(inst)) == ["A", "B", "E", "F"]
+    # la mochila sobre A -> C -> E -> F da 14 como cadena, pero el flujo completo mide 20
+    salida = ejecutar._mochila_por_rama(inst)
+    acef = next(f for f in salida if f["ruta"] == ["A", "C", "E", "F"])
+    assert acef["duracion_como_cadena"] == 14 and acef["duracion_del_flujo_completo"] == 20
+    assert {"aceleradas": ["A", "C", "F"], "costo": 6, "duracion_del_flujo_completo": 20} in         acef["subconjuntos_optimos_empatados"]
+
+
+def test_variante_1_traza_con_costo_acumulado_y_enumeracion(tmp_path):
+    assert ejecutar.main([str(VARIANTES / "variante_1.json"), "--salida", str(tmp_path),
+                          "--repeticiones", "1"]) == 0
+    import json
+    datos = json.loads((tmp_path / "variante_1.json").read_text(encoding="utf-8"))
+    pasos = datos["auditoria_ponderada"]["traza"]["elecciones"]
+    assert [p["costo_acumulado"] for p in pasos] == [3, 7, 9, 14]
+    en = datos["auditoria_ponderada"]["verificacion_exacta"]["enumeracion"]
+    assert en["costo_optimo"] == 13 and en["coincide_el_costo"]
+
+
+def test_desempates_de_la_heuristica():
+    # una sola ruta X -> Y -> Z; Y y Z empatan en d/c = 2: gana la de mayor d (Z)
+    inst = InstanciaAceleracion([Etapa(5, 9, 1, "X"), Etapa(5, 1, 2, "Y"), Etapa(9, 2, 4, "Z")], 2,
+                                aristas=[(0, 1), (1, 2)])
+    assert grafo.voraz_ruta_critica(inst).aceleradas == [2]
+    # mismo d/c y mismo d: gana el menor índice (por nombre, aunque el orden interno sea otro)
+    inst = InstanciaAceleracion([Etapa(5, 1, 2, "E02"), Etapa(5, 1, 2, "E01")], 1, aristas=[(1, 0)])
+    assert grafo.voraz_ruta_critica(inst).aceleradas == [1]
+    # c = 0 es razón infinita
+    inst = InstanciaAceleracion([Etapa(5, 1, 4, "A"), Etapa(5, 0, 1, "B")], 1, aristas=[(0, 1)])
+    assert grafo.voraz_ruta_critica(inst).aceleradas == [0, 1]
+
+
+def test_ruta_lexicografica_entre_empatadas():
+    # A -> {B, C} -> D con B y C empatadas: la ruta lexicográficamente menor pasa por B
+    inst = InstanciaAceleracion([Etapa(1, 1, 0, "A"), Etapa(3, 1, 0, "C"), Etapa(3, 1, 0, "B"),
+                                 Etapa(1, 1, 0, "D")], 0, aristas=[(0, 1), (0, 2), (1, 3), (2, 3)])
+    assert [inst.etapas[v].nombre for v in grafo.ruta_critica_lexicografica(inst)] == ["A", "B", "D"]
+
+
+@pytest.mark.parametrize("semilla", range(40))
+def test_ruta_lexicografica_igual_a_enumeracion(semilla):
+    rng = random.Random(1300 + semilla)
+    caso = caso_desde_dict(generar_caso("t", rng.randint(1, 12), 10, 1, 1, semilla,
+                                        flujo=rng.choice(["serie_paralelo", "general"])))
+    inst = caso.aceleracion
+    # duraciones enteras pequeñas para forzar empates
+    inst = InstanciaAceleracion([Etapa(rng.randint(1, 3), e.c, 0, e.nombre) for e in inst.etapas], 0,
+                                aristas=inst.aristas)
+    rango = grafo.rangos(inst)
+    rutas, total = grafo.rutas_criticas(inst, maximo=10 ** 6)
+    assert len(rutas) == total
+    esperada = min(rutas, key=lambda r: [rango[v] for v in r])
+    assert grafo.ruta_critica_lexicografica(inst) == esperada
+
+
+@pytest.mark.parametrize("semilla", range(30))
+def test_voraz_sigue_la_regla_del_enunciado(semilla):
+    """Referencia independiente: rutas por enumeración y elección por (d/c, d, -rango)."""
+    from fractions import Fraction
+    rng = random.Random(1700 + semilla)
+    caso = caso_desde_dict(generar_caso("t", rng.randint(1, 9), rng.randint(0, 30), 1, 1, semilla,
+                                        flujo=rng.choice(["serie_paralelo", "general"])))
+    inst = caso.aceleracion
+    rango = grafo.rangos(inst)
+    A, restante = set(), inst.presupuesto
+    while True:
+        rutas, _ = grafo.rutas_criticas(inst, A, maximo=10 ** 6)
+        ruta = min(rutas, key=lambda r: [rango[v] for v in r])
+        cand = [v for v in ruta if v not in A and inst.etapas[v].c <= restante and inst.etapas[v].d > 0]
+        if not cand:
+            break
+        clave = lambda v: (Fraction(inst.etapas[v].d) / inst.etapas[v].c if inst.etapas[v].c else   # noqa: E731
+                           float("inf"), inst.etapas[v].d, -rango[v])
+        v = max(cand, key=clave)
+        A.add(v)
+        restante -= inst.etapas[v].c
+    voraz = grafo.voraz_ruta_critica(inst)
+    assert set(voraz.aceleradas) == A
+    assert voraz.duracion == _ruta_mas_larga_recursiva(inst, frozenset(A))
+
+
+# ------------------------------------------------------------ Variante 2: última fila de la DP
+
+@pytest.mark.parametrize("semilla", range(20))
+def test_ultima_fila_igual_a_mochilas(semilla):
+    caso = caso_desde_dict(generar_caso("t", random.Random(semilla).randint(1, 12), 25, 1, 1, semilla))
+    inst = caso.aceleracion
+    fila = aceleracion.ultima_fila(inst, 40)
+    assert len(fila) == 41
+    for b in range(41):
+        assert fila[b] == aceleracion.resolver(inst.con_presupuesto(b)).reduccion
+
+
+def test_variante_2_perdida_por_ultima_fila():
+    caso = cargar_caso(VARIANTES / "variante_2.json")
+    aud = caso.auditoria_ponderada
+    pf = conjunto.perdida_por_ultima_fila(caso.flujo, aud, 30, 7, 10)
+    assert pf["reduccion_exacta"] == 31 and pf["reduccion_voraz"] == 27 and pf["reduccion_perdida"] == 4
+    assert pf["presupuesto_mochila_exacto"] == 23 and pf["presupuesto_mochila_voraz"] == 20
+    assert pf["cota_usada"] == "H(d)" and pf["perdida_maxima_segun_cota"] >= pf["reduccion_perdida"]

@@ -1,0 +1,11 @@
+flujo,n,instancias,razon_media_heuristica_sobre_optimo,razon_maxima,fraccion_optima,fraccion_media_de_la_reduccion_optima
+serie_paralelo,6,30,1.0129,1.1552,0.8333,0.9685
+serie_paralelo,8,30,1.0357,1.2222,0.8,0.9363
+serie_paralelo,10,30,1.0222,1.129,0.7,0.9613
+serie_paralelo,12,30,1.0101,1.0811,0.7333,0.9793
+serie_paralelo,14,30,1.0101,1.093,0.7667,0.9798
+general,6,30,1.0285,1.2632,0.7667,0.9296
+general,8,30,1.0148,1.1143,0.8333,0.9607
+general,10,30,1.0246,1.1429,0.7,0.9482
+general,12,30,1.0096,1.08,0.8,0.985
+general,14,30,1.0162,1.122,0.7,0.9717

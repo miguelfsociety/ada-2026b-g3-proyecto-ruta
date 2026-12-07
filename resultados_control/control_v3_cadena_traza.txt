@@ -1,0 +1,68 @@
+Caso: control_v3_cadena   (código v0.3.2, 2026-12-06T14:45:04, Python 3.12.10)
+Archivo: casos_control/control_v3_cadena.json (formato docente)
+Variante declarada: paralelo_sin_cruce
+Partes ejecutadas: aceleracion, aceleracion_dag
+Notas de lectura:
+  - variante declarada: paralelo_sin_cruce
+  - formato docente: etapas ordenadas según el flujo A -> B -> C -> D
+  - auditoría (base): cada etapa es una interacción candidata con la cobertura de 'riesgos_cubiertos_auditoria_completa'; para minimizar el número de auditorías la completa domina a las demás variaciones
+
+=== Parte 1: aceleración de la cadena (programación dinámica) ===
+n = 4 etapas, presupuesto B = 4, duración normal = 39
+Presupuesto efectivo B' = 4; tabla 5 x 5; celdas calculadas = 20; celdas donde la etapa cabe = 5
+Tabla DP[i][b] (mayor reducción con etapas 1..i y presupuesto b):
+      b =  0  1  2  3  4
+  i = 0    0  0  0  0  0
+  i = 1    0  0  0  0  0
+  i = 2    0  4  4  4  4
+  i = 3    0  4  4  4 11
+  i = 4    0  4  4  4 11
+Decisiones (1 = el máximo eligió acelerar la etapa i; fila 0 sin decisión):
+      b = 0 1 2 3 4
+  i = 0   0 0 0 0 0
+  i = 1   0 0 0 0 0
+  i = 2   0 1 1 1 1
+  i = 3   0 0 0 0 1
+  i = 4   0 0 0 0 0
+Reconstrucción (de la última etapa a la primera):
+  etapa   4 (D): b = 4, DP[i][b] = 11, DP[i-1][b] = 11 -> no acelerar (b siguiente = 4)
+  etapa   3 (C): b = 4, DP[i][b] = 11, DP[i-1][b] = 4 -> acelerar (b siguiente = 0)
+  etapa   2 (B): b = 0, DP[i][b] = 0, DP[i-1][b] = 0 -> no acelerar (b siguiente = 0)
+  etapa   1 (A): b = 0, DP[i][b] = 0, DP[i-1][b] = 0 -> no acelerar (b siguiente = 0)
+Etapas aceleradas: ['C'] (posiciones [3])
+Costo total = 4 <= B = 4; reducción = 11; duración mínima = 28
+Verificación: {'costo_dentro_del_presupuesto': True, 'reduccion_coincide_con_tabla': True, 'd_menor_o_igual_t': True}
+Tiempo (ms): mediana = 0.0051, mínimo = 0.0035
+
+=== Variante 3: etapas en paralelo (ruta más larga en el DAG y aceleración) ===
+n = 4 etapas, m = 3 aristas, presupuesto B = 4
+Orden topológico: A, B, C, D
+Paso 1. Ruta más larga sin acelerar (programación dinámica sobre el orden topológico, Θ(n + m)):
+  etapa   ES     EF     LS     holgura
+  A      0      10     0      0   crítica
+  B      10     21     10     0   crítica
+  C      21     33     21     0   crítica
+  D      33     39     33     0   crítica
+  Ruta crítica: A -> B -> C -> D; duración = 39
+  Rutas críticas: 1
+      A -> B -> C -> D
+Paso 2. Qué acelerar:
+  Exacto (programación dinámica sobre la descomposición serie-paralelo): acelerar ['C'], costo 4 <= B = 4; duración mínima = 28
+    reducciones en serie = 8, en paralelo = 0, convoluciones = 3
+    f(b) del flujo completo, b = 0..B': [39, 35, 35, 35, 28]
+    duración 39 -> 28; ruta crítica informada (lexicográficamente menor): A -> B -> C -> D
+    Rutas críticas después: 1
+      A -> B -> C -> D
+    verificación: {'costo_dentro_del_presupuesto': True, 'duracion_coincide_con_ruta_mas_larga': True}
+    Fuerza bruta (enumeración de subconjuntos, 3 evaluados): acelerar ['C'], duración 28; coincide con el exacto: True
+  Voraz sobre la ruta crítica: acelerar ['B'], costo 1; duración = 35
+    regla: en la ruta crítica lexicográficamente menor, la etapa no acelerada que cabe con mayor d/c; empates: mayor d y luego menor índice
+    paso 1: ruta A -> B -> C -> D (duración 39); acelera B (c = 1, d = 4, d/c = 4.0) -> duración 35; queda 3
+    ruta crítica final: A -> B -> C -> D
+    Rutas críticas al parar: 1
+      A -> B -> C -> D
+    parada: ninguna etapa no acelerada de la ruta crítica cabe en el presupuesto restante (3); verificación: {'costo_dentro_del_presupuesto': True, 'duracion_coincide_con_ruta_mas_larga': True}
+  Razón voraz/óptimo (duración) = 1.25
+  Flujo en cadena: ruta más larga = 39, suma de duraciones = 39; coincide: True
+  Mochila de la Parte 1: acelerar ['C'], duración 28; enumeración del DAG: acelerar ['C'], duración 28; coincide el subconjunto: True, coincide la duración: True
+Tiempos (ms): ruta_mas_larga mediana = 0.0062, mínimo = 0.0043; exacto mediana = 0.0315, mínimo = 0.0272; voraz mediana = 0.0232, mínimo = 0.0196

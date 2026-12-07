@@ -1,4 +1,4 @@
-Caso: variante_2   (código v0.3.1, 2026-12-06T11:02:57, Python 3.12.10)
+Caso: variante_2   (código v0.3.2, 2026-12-06T14:45:04, Python 3.12.10)
 Archivo: casos_variantes/variante_2.json (formato docente)
 Variante declarada: presupuesto_conjunto
 Partes ejecutadas: presupuesto_conjunto
@@ -44,4 +44,10 @@ Primero la cobertura (obligatoria) y luego la aceleración con lo que sobra:
     (riesgos nuevos en orden de etapa; una etapa auditada sin riesgos nuevos es una auditoría redundante: otras ya cubren lo que ella cubre)
   Verificación por enumeración (1024 auditorías x 1024 aceleraciones): duración óptima 89; coincide con el exacto: True
   El voraz gasta 3 más en auditoría, la aceleración pierde 3 de presupuesto y la duración aumenta 4
-Tiempos (ms): exacto mediana = 0.0498, mínimo = 0.0473; aproximado mediana = 0.0305, mínimo = 0.028
+  Pérdida leída de la última fila de la programación dinámica, K(b) = DP[n][b]:
+    DP[n][b], b = 0..23: [0, 0, 3, 4, 5, 7, 8, 10, 11, 12, 14, 15, 16, 18, 19, 20, 22, 23, 24, 26, 27, 28, 29, 31]
+    cobertura mínima a* = 7 -> K(23) = 31
+    voraz a_v = 10 -> K(20) = 27; reducción de tiempo perdida = 4
+    cota: a_v <= H(d)·a* = 2.083333·7 = 14.583333; pérdida máxima que permite la cota = 9
+    coincide con los planes: exacto True, voraz True
+Tiempos (ms): exacto mediana = 0.0512, mínimo = 0.0469; aproximado mediana = 0.0275, mínimo = 0.0266
