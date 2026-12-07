@@ -1,0 +1,3 @@
+caso,parte,version_codigo,n,B_o_r,resultado,tiempo_mediana_ms,tiempo_min_ms,detalle
+variante_1,auditoria,0.3.1,10,8,3,0.0154,0.0136,"auditar ['E01', 'E06', 'E05']; óptimo 3 (programación dinámica sobre subconjuntos de categorías)"
+variante_1,auditoria_ponderada,0.3.1,10,8,14,0.0303,0.0288,"voraz auditar ['E03', 'E01', 'E05', 'E09']; óptimo costo 13 ['E01', 'E05', 'E06'] (programación dinámica de costo mínimo sobre subconjuntos de categorías)"

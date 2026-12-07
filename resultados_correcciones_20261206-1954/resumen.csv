@@ -1,0 +1,6 @@
+caso,parte,version_codigo,n,B_o_r,resultado,tiempo_mediana_ms,tiempo_min_ms,detalle
+variante_1,auditoria,0.3.1,10,8,3,0.0322,0.0322,"auditar ['E01', 'E06', 'E05']; óptimo 3 (programación dinámica sobre subconjuntos de categorías)"
+variante_1,auditoria_ponderada,0.3.1,10,8,14,0.0431,0.0431,"voraz auditar ['E03', 'E01', 'E05', 'E09']; óptimo costo 13 ['E01', 'E05', 'E06'] (programación dinámica de costo mínimo sobre subconjuntos de categorías)"
+variante_2,presupuesto_conjunto,0.3.1,10,30,89,0.1664,0.1664,"exacto: auditar ['E01', 'E02'] (7) + acelerar ['E01', 'E02', 'E03', 'E04', 'E05', 'E06'] (23) -> 89; voraz: auditar ['E03', 'E01', 'E02'] (10) + acelerar ['E01', 'E02', 'E03', 'E04', 'E05'] (20) -> 93"
+variante_3,aceleracion_dag,0.3.1,10,20,48,0.5002,0.5002,"sin acelerar 69; exacto acelerar ['E01', 'E02', 'E07', 'E10'] costo 19 (programación dinámica sobre la descomposición serie-paralelo); voraz 48 acelerando ['E01', 'E02', 'E07', 'E10']"
+variante_4,aceleracion_dag,0.3.1,10,24,49,2.0178,2.0178,"sin acelerar 75; exacto acelerar ['E01', 'E06', 'E07', 'E09', 'E08', 'E10'] costo 23 (fuerza bruta sobre subconjuntos de etapas); voraz 52 acelerando ['E01', 'E02', 'E07', 'E09', 'E08', 'E10']"

@@ -1,0 +1,2 @@
+caso,parte,version_codigo,n,B_o_r,resultado,tiempo_mediana_ms,tiempo_min_ms,detalle
+variante_4,aceleracion_dag,0.3.1,10,24,49,2.5756,2.177,"sin acelerar 75; exacto acelerar ['E01', 'E06', 'E07', 'E09', 'E08', 'E10'] costo 23 (fuerza bruta sobre subconjuntos de etapas); voraz 52 acelerando ['E01', 'E02', 'E07', 'E09', 'E08', 'E10']"

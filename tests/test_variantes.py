@@ -1,5 +1,6 @@
 """Pruebas de las variantes (segunda entrega). Ejecutar con:  python -m pytest -q"""
 
+import json
 import random
 from functools import lru_cache
 from itertools import combinations
@@ -13,6 +14,22 @@ from ruta.io_casos import ErrorDeFormato, cargar_caso, caso_desde_dict
 from ruta.modelos import Etapa, InstanciaAceleracion, InstanciaAuditoria
 
 VARIANTES = Path(__file__).resolve().parent.parent / "casos_variantes"
+ORIGINALES_MONITOR = Path(__file__).resolve().parent.parent / "g3"
+
+
+@pytest.mark.parametrize("numero", range(1, 5))
+def test_json_originales_monitor_equivalen_a_los_casos_regresion(numero):
+    original = ORIGINALES_MONITOR / f"variante_{numero}.json"
+    regresion = VARIANTES / f"variante_{numero}.json"
+    datos_originales = json.loads(original.read_text(encoding="utf-8-sig"))
+    datos_regresion = json.loads(regresion.read_text(encoding="utf-8-sig"))
+    assert datos_originales == datos_regresion
+
+    caso = cargar_caso(original)
+    assert caso.formato == "docente"
+    assert caso.flujo.n == len(datos_originales["etapas"])
+    assert caso.flujo.m == len(datos_originales["flujo"])
+    assert caso.auditoria.r == len(datos_originales["categorias_riesgo"])
 
 
 def _subconjuntos(n):
@@ -67,6 +84,9 @@ def test_variante_2_presupuesto_conjunto():
     assert ex.presupuesto_aceleracion == 23 and ex.duracion_minima == 89
     assert ap.auditadas == ["E03", "E01", "E02"] and ap.costo_auditoria == 10
     assert ap.presupuesto_aceleracion == 20 and ap.duracion_minima == 93
+    assert ex.presupuesto_total == 30
+    assert ex.ultima_fila_dp[-1] == ex.reduccion_temporal == 31
+    assert ap.ultima_fila_dp[-1] == ap.reduccion_temporal == 27
     assert ex.costo_auditoria + ex.costo_aceleracion <= 30
     assert ap.costo_auditoria + ap.costo_aceleracion <= 30
 
@@ -85,7 +105,7 @@ def test_variante_3_paralelo_sin_cruce():
     assert grafo.exacta_fuerza_bruta(inst).duracion == 48
     res = grafo.resolver_dag(inst, registrar_traza=True)
     assert res.metodo_exacto == grafo.METODO_SERIE_PARALELO
-    assert res.voraz.duracion == 52   # el voraz se detiene cuando dos ramas quedan empatadas
+    assert res.voraz.duracion == 48
     assert all(res.traza["exacto"]["verificacion"].values())
 
 
@@ -366,7 +386,7 @@ def test_todas_las_rutas_criticas_variante_3():
     nombres = lambda rutas: [[inst.etapas[v].nombre for v in r] for r in rutas]   # noqa: E731
     rutas, total = grafo.rutas_criticas(inst)
     assert total == 1 and nombres(rutas) == [["E01", "E02", "E03", "E04", "E10"]]
-    # después del óptimo quedan dos rutas empatadas: por eso el voraz se detiene
+    # después del óptimo quedan dos rutas críticas empatadas
     opt = grafo.exacta_serie_paralelo(inst)
     rutas, total = grafo.rutas_criticas(inst, set(opt.aceleradas))
     assert total == 2 and nombres(rutas) == [["E01", "E02", "E03", "E04", "E10"],
@@ -387,12 +407,81 @@ def test_rutas_criticas_cuenta_sin_listar_todas():
                for r in rutas)
 
 
+def test_rutas_lexicograficas_no_siguen_el_orden_de_indices():
+    inst = InstanciaAceleracion(
+        [Etapa(10, 1, 0, "Z"), Etapa(10, 1, 0, "A"),
+         Etapa(10, 1, 0, "B"), Etapa(10, 1, 0, "D")],
+        0,
+        aristas=[(0, 3), (1, 3), (2, 3)],
+    )
+    base = grafo.ruta_mas_larga(inst)
+    rutas, total = grafo.rutas_criticas(inst)
+    assert base.ruta_critica == [1, 3]
+    assert total == 3
+    assert [[inst.etapas[v].nombre for v in ruta] for ruta in rutas] == [
+        ["A", "D"], ["B", "D"], ["Z", "D"],
+    ]
+
+
 def test_empate_de_rutas_con_duraciones_decimales():
     # 0.1 + 0.2 no es exactamente 0.3 en punto flotante; el empate se detecta con tolerancia
     inst = InstanciaAceleracion([Etapa(0.1, 1, 0), Etapa(0.2, 1, 0), Etapa(0.3, 1, 0)], 0,
                                 aristas=[(0, 1)])
     _, total = grafo.rutas_criticas(inst)
     assert total == 2 and len(grafo.ruta_mas_larga(inst).criticas) == 3
+
+
+def test_desempate_d_sobre_c_mayor_razon():
+    inst = InstanciaAceleracion(
+        [Etapa(10, 2, 4, "A"), Etapa(10, 4, 5, "B")],
+        4,
+        aristas=[(0, 1)],
+    )
+    res = grafo.voraz_ruta_critica(inst, registrar_traza=True)
+    assert res.aceleradas == [0]
+    assert res.traza["elecciones"][0]["etapa"] == "A"
+
+
+def test_desempate_d_sobre_c_empate_por_mayor_d():
+    inst = InstanciaAceleracion(
+        [Etapa(10, 2, 4, "A"), Etapa(10, 3, 6, "B")],
+        3,
+        aristas=[(0, 1)],
+    )
+    res = grafo.voraz_ruta_critica(inst, registrar_traza=True)
+    assert res.aceleradas == [1]
+    assert res.traza["elecciones"][0]["etapa"] == "B"
+
+
+def test_desempate_d_sobre_c_empate_por_menor_indice():
+    inst = InstanciaAceleracion(
+        [Etapa(10, 2, 4, "A"), Etapa(10, 2, 4, "B")],
+        2,
+        aristas=[(0, 1)],
+    )
+    res = grafo.voraz_ruta_critica(inst, registrar_traza=True)
+    assert res.aceleradas == [0]
+    assert res.traza["elecciones"][0]["etapa"] == "A"
+
+
+def test_desempate_d_sobre_c_costo_cero_y_decimal():
+    costo_cero = InstanciaAceleracion(
+        [Etapa(10, 0, 3, "A"), Etapa(10, 5, 10, "B")],
+        5,
+        aristas=[(0, 1)],
+    )
+    res = grafo.voraz_ruta_critica(costo_cero, registrar_traza=True)
+    assert res.aceleradas[0] == 0
+    assert res.traza["elecciones"][0]["razon_d_sobre_c"] == "infinito"
+
+    decimales = InstanciaAceleracion(
+        [Etapa(10.0, 0.5, 0.3, "A"), Etapa(10.0, 0.75, 0.5, "B")],
+        1.0,
+        aristas=[(0, 1)],
+    )
+    res_decimal = grafo.voraz_ruta_critica(decimales, registrar_traza=True)
+    assert res_decimal.aceleradas == [1]
+    assert res_decimal.traza["elecciones"][0]["etapa"] == "B"
 
 
 def test_reduccion_cero_y_presupuesto_cero():

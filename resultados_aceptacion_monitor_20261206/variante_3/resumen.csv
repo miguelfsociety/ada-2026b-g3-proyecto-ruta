@@ -1,0 +1,2 @@
+caso,parte,version_codigo,n,B_o_r,resultado,tiempo_mediana_ms,tiempo_min_ms,detalle
+variante_3,aceleracion_dag,0.3.1,10,20,48,0.2472,0.2286,"sin acelerar 69; exacto acelerar ['E01', 'E02', 'E07', 'E10'] costo 19 (programación dinámica sobre la descomposición serie-paralelo); voraz 48 acelerando ['E01', 'E02', 'E07', 'E10']"

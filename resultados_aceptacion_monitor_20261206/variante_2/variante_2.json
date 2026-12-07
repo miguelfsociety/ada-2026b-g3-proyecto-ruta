@@ -1,0 +1,580 @@
+{
+  "caso": "variante_2",
+  "archivo": "g3/variante_2.json",
+  "formato": "docente",
+  "variante": "presupuesto_conjunto",
+  "partes": [
+    "presupuesto_conjunto"
+  ],
+  "notas_lectura": [
+    "variante declarada: presupuesto_conjunto",
+    "formato docente: etapas ordenadas según el flujo E01 -> E02 -> E03 -> E04 -> E05 -> E06 -> E07 -> E08 -> E09 -> E10",
+    "sin 'presupuesto_aceleracion_B': la aceleración solo se decide con el presupuesto conjunto",
+    "auditoría (base): cada etapa es una interacción candidata con la cobertura de 'riesgos_cubiertos_auditoria_completa'; para minimizar el número de auditorías la completa domina a las demás variaciones",
+    "auditoría ponderada: 10 candidatas (la auditoría completa de cada etapa con 'costo_auditoria' y cada variación con costo o cobertura distinta, con nombre 'etapa:variación'); importancias de 'categorias_riesgo[].importancia'"
+  ],
+  "version_codigo": "0.3.1",
+  "fecha": "2026-12-06T22:13:47",
+  "python": "3.12.10",
+  "plataforma": "Windows-11-10.0.26300-SP0",
+  "repeticiones": 5,
+  "presupuesto_conjunto": {
+    "instancia": {
+      "n_etapas": 10,
+      "m_aristas": 9,
+      "flujo_es_cadena": true,
+      "n_interacciones": 10,
+      "r": 6,
+      "presupuesto_conjunto": 30
+    },
+    "tiempos_ms": {
+      "exacto": {
+        "mediana": 0.165,
+        "minimo": 0.1602,
+        "mediciones": [
+          0.2235,
+          0.1743,
+          0.165,
+          0.1602,
+          0.1644
+        ]
+      },
+      "aproximado": {
+        "mediana": 0.1036,
+        "minimo": 0.0998,
+        "mediciones": [
+          0.1323,
+          0.1053,
+          0.1007,
+          0.1036,
+          0.0998
+        ]
+      }
+    },
+    "tiempo_ms": {
+      "mediana": 0.165,
+      "minimo": 0.1602,
+      "mediciones": [
+        0.2235,
+        0.1743,
+        0.165,
+        0.1602,
+        0.1644
+      ]
+    },
+    "resultado": {
+      "hipotesis": "auditar y acelerar una misma etapa son acciones independientes: pueden elegirse ambas, sus costos se suman y ninguna cambia el efecto de la otra",
+      "aproximado": {
+        "metodo_auditoria": "voraz ponderado (Chvátal)",
+        "interacciones_auditadas": [
+          "E03",
+          "E01",
+          "E02"
+        ],
+        "costo_auditoria": 10,
+        "factible": true,
+        "presupuesto_total": 30,
+        "presupuesto_para_acelerar": 20,
+        "metodo_aceleracion": "programación dinámica (Mochila 0/1)",
+        "etapas_aceleradas_id": [
+          "E01",
+          "E02",
+          "E03",
+          "E04",
+          "E05"
+        ],
+        "costo_aceleracion": 20,
+        "costo_total": 30,
+        "ultima_fila_dp": [
+          0,
+          0,
+          3,
+          4,
+          5,
+          7,
+          8,
+          10,
+          11,
+          12,
+          14,
+          15,
+          16,
+          18,
+          19,
+          20,
+          22,
+          23,
+          24,
+          26,
+          27
+        ],
+        "reduccion_temporal": 27,
+        "duracion_normal": 120,
+        "duracion_minima": 93
+      },
+      "exacto": {
+        "metodo_auditoria": "programación dinámica de costo mínimo sobre subconjuntos de categorías",
+        "interacciones_auditadas": [
+          "E01",
+          "E02"
+        ],
+        "costo_auditoria": 7,
+        "factible": true,
+        "presupuesto_total": 30,
+        "presupuesto_para_acelerar": 23,
+        "metodo_aceleracion": "programación dinámica (Mochila 0/1)",
+        "etapas_aceleradas_id": [
+          "E01",
+          "E02",
+          "E03",
+          "E04",
+          "E05",
+          "E06"
+        ],
+        "costo_aceleracion": 23,
+        "costo_total": 30,
+        "ultima_fila_dp": [
+          0,
+          0,
+          3,
+          4,
+          5,
+          7,
+          8,
+          10,
+          11,
+          12,
+          14,
+          15,
+          16,
+          18,
+          19,
+          20,
+          22,
+          23,
+          24,
+          26,
+          27,
+          28,
+          29,
+          31
+        ],
+        "reduccion_temporal": 31,
+        "duracion_normal": 120,
+        "duracion_minima": 89
+      },
+      "verificacion_por_enumeracion": {
+        "metodo": "enumeración de auditorías y aceleraciones",
+        "factible": true,
+        "auditorias_enumeradas": 1024,
+        "aceleraciones_enumeradas": 1024,
+        "duracion_optima": 89,
+        "tiempo_ms": 18.9632,
+        "coincide_con_el_exacto": true
+      },
+      "comparacion": {
+        "presupuesto_total_B": 30,
+        "costo_cobertura_optima_C_asterisco": 7,
+        "presupuesto_restante_B_asterisco": 23,
+        "costo_cobertura_voraz_Cv": 10,
+        "presupuesto_restante_Bv": 20,
+        "sobrecosto_de_auditoria_del_voraz": 3,
+        "presupuesto_que_pierde_la_aceleracion": 3,
+        "reduccion_temporal_optima_con_B_asterisco": 31,
+        "reduccion_temporal_con_Bv": 27,
+        "reduccion_temporal_perdida": 4,
+        "duracion_extra_por_usar_el_voraz": 4
+      }
+    },
+    "traza": {
+      "aproximado": {
+        "decisiones_reconstruccion": [
+          {
+            "etapa": 10,
+            "id": "E10",
+            "b": 20,
+            "DP[i][b]": 27,
+            "DP[i-1][b]": 27,
+            "decision": "no acelerar",
+            "b_siguiente": 20
+          },
+          {
+            "etapa": 9,
+            "id": "E09",
+            "b": 20,
+            "DP[i][b]": 27,
+            "DP[i-1][b]": 27,
+            "decision": "no acelerar",
+            "b_siguiente": 20
+          },
+          {
+            "etapa": 8,
+            "id": "E08",
+            "b": 20,
+            "DP[i][b]": 27,
+            "DP[i-1][b]": 27,
+            "decision": "no acelerar",
+            "b_siguiente": 20
+          },
+          {
+            "etapa": 7,
+            "id": "E07",
+            "b": 20,
+            "DP[i][b]": 27,
+            "DP[i-1][b]": 27,
+            "decision": "no acelerar",
+            "b_siguiente": 20
+          },
+          {
+            "etapa": 6,
+            "id": "E06",
+            "b": 20,
+            "DP[i][b]": 27,
+            "DP[i-1][b]": 27,
+            "decision": "no acelerar",
+            "b_siguiente": 20
+          },
+          {
+            "etapa": 5,
+            "id": "E05",
+            "b": 20,
+            "DP[i][b]": 27,
+            "DP[i-1][b]": 19,
+            "decision": "acelerar",
+            "b_siguiente": 14
+          },
+          {
+            "etapa": 4,
+            "id": "E04",
+            "b": 14,
+            "DP[i][b]": 19,
+            "DP[i-1][b]": 16,
+            "decision": "acelerar",
+            "b_siguiente": 12
+          },
+          {
+            "etapa": 3,
+            "id": "E03",
+            "b": 12,
+            "DP[i][b]": 16,
+            "DP[i-1][b]": 9,
+            "decision": "acelerar",
+            "b_siguiente": 7
+          },
+          {
+            "etapa": 2,
+            "id": "E02",
+            "b": 7,
+            "DP[i][b]": 9,
+            "DP[i-1][b]": 5,
+            "decision": "acelerar",
+            "b_siguiente": 4
+          },
+          {
+            "etapa": 1,
+            "id": "E01",
+            "b": 4,
+            "DP[i][b]": 5,
+            "DP[i-1][b]": 0,
+            "decision": "acelerar",
+            "b_siguiente": 0
+          }
+        ],
+        "decisiones_por_etapa": [
+          {
+            "etapa": "E01",
+            "auditar": "E01",
+            "acelerar": true,
+            "costo_auditoria": 3,
+            "costo_aceleracion": 4,
+            "riesgos_nuevos": [
+              "R1",
+              "R2",
+              "R3"
+            ],
+            "reduccion": 5
+          },
+          {
+            "etapa": "E02",
+            "auditar": "E02",
+            "acelerar": true,
+            "costo_auditoria": 4,
+            "costo_aceleracion": 3,
+            "riesgos_nuevos": [
+              "R4",
+              "R5",
+              "R6"
+            ],
+            "reduccion": 4
+          },
+          {
+            "etapa": "E03",
+            "auditar": "E03",
+            "acelerar": true,
+            "costo_auditoria": 3,
+            "costo_aceleracion": 5,
+            "riesgos_nuevos": [],
+            "reduccion": 7
+          },
+          {
+            "etapa": "E04",
+            "auditar": "",
+            "acelerar": true,
+            "costo_auditoria": 0,
+            "costo_aceleracion": 2,
+            "riesgos_nuevos": [],
+            "reduccion": 3
+          },
+          {
+            "etapa": "E05",
+            "auditar": "",
+            "acelerar": true,
+            "costo_auditoria": 0,
+            "costo_aceleracion": 6,
+            "riesgos_nuevos": [],
+            "reduccion": 8
+          },
+          {
+            "etapa": "E06",
+            "auditar": "",
+            "acelerar": false,
+            "costo_auditoria": 0,
+            "costo_aceleracion": 0,
+            "riesgos_nuevos": [],
+            "reduccion": 0
+          },
+          {
+            "etapa": "E07",
+            "auditar": "",
+            "acelerar": false,
+            "costo_auditoria": 0,
+            "costo_aceleracion": 0,
+            "riesgos_nuevos": [],
+            "reduccion": 0
+          },
+          {
+            "etapa": "E08",
+            "auditar": "",
+            "acelerar": false,
+            "costo_auditoria": 0,
+            "costo_aceleracion": 0,
+            "riesgos_nuevos": [],
+            "reduccion": 0
+          },
+          {
+            "etapa": "E09",
+            "auditar": "",
+            "acelerar": false,
+            "costo_auditoria": 0,
+            "costo_aceleracion": 0,
+            "riesgos_nuevos": [],
+            "reduccion": 0
+          },
+          {
+            "etapa": "E10",
+            "auditar": "",
+            "acelerar": false,
+            "costo_auditoria": 0,
+            "costo_aceleracion": 0,
+            "riesgos_nuevos": [],
+            "reduccion": 0
+          }
+        ]
+      },
+      "exacto": {
+        "decisiones_reconstruccion": [
+          {
+            "etapa": 10,
+            "id": "E10",
+            "b": 23,
+            "DP[i][b]": 31,
+            "DP[i-1][b]": 31,
+            "decision": "no acelerar",
+            "b_siguiente": 23
+          },
+          {
+            "etapa": 9,
+            "id": "E09",
+            "b": 23,
+            "DP[i][b]": 31,
+            "DP[i-1][b]": 31,
+            "decision": "no acelerar",
+            "b_siguiente": 23
+          },
+          {
+            "etapa": 8,
+            "id": "E08",
+            "b": 23,
+            "DP[i][b]": 31,
+            "DP[i-1][b]": 31,
+            "decision": "no acelerar",
+            "b_siguiente": 23
+          },
+          {
+            "etapa": 7,
+            "id": "E07",
+            "b": 23,
+            "DP[i][b]": 31,
+            "DP[i-1][b]": 31,
+            "decision": "no acelerar",
+            "b_siguiente": 23
+          },
+          {
+            "etapa": 6,
+            "id": "E06",
+            "b": 23,
+            "DP[i][b]": 31,
+            "DP[i-1][b]": 27,
+            "decision": "acelerar",
+            "b_siguiente": 20
+          },
+          {
+            "etapa": 5,
+            "id": "E05",
+            "b": 20,
+            "DP[i][b]": 27,
+            "DP[i-1][b]": 19,
+            "decision": "acelerar",
+            "b_siguiente": 14
+          },
+          {
+            "etapa": 4,
+            "id": "E04",
+            "b": 14,
+            "DP[i][b]": 19,
+            "DP[i-1][b]": 16,
+            "decision": "acelerar",
+            "b_siguiente": 12
+          },
+          {
+            "etapa": 3,
+            "id": "E03",
+            "b": 12,
+            "DP[i][b]": 16,
+            "DP[i-1][b]": 9,
+            "decision": "acelerar",
+            "b_siguiente": 7
+          },
+          {
+            "etapa": 2,
+            "id": "E02",
+            "b": 7,
+            "DP[i][b]": 9,
+            "DP[i-1][b]": 5,
+            "decision": "acelerar",
+            "b_siguiente": 4
+          },
+          {
+            "etapa": 1,
+            "id": "E01",
+            "b": 4,
+            "DP[i][b]": 5,
+            "DP[i-1][b]": 0,
+            "decision": "acelerar",
+            "b_siguiente": 0
+          }
+        ],
+        "decisiones_por_etapa": [
+          {
+            "etapa": "E01",
+            "auditar": "E01",
+            "acelerar": true,
+            "costo_auditoria": 3,
+            "costo_aceleracion": 4,
+            "riesgos_nuevos": [
+              "R1",
+              "R2",
+              "R3"
+            ],
+            "reduccion": 5
+          },
+          {
+            "etapa": "E02",
+            "auditar": "E02",
+            "acelerar": true,
+            "costo_auditoria": 4,
+            "costo_aceleracion": 3,
+            "riesgos_nuevos": [
+              "R4",
+              "R5",
+              "R6"
+            ],
+            "reduccion": 4
+          },
+          {
+            "etapa": "E03",
+            "auditar": "",
+            "acelerar": true,
+            "costo_auditoria": 0,
+            "costo_aceleracion": 5,
+            "riesgos_nuevos": [],
+            "reduccion": 7
+          },
+          {
+            "etapa": "E04",
+            "auditar": "",
+            "acelerar": true,
+            "costo_auditoria": 0,
+            "costo_aceleracion": 2,
+            "riesgos_nuevos": [],
+            "reduccion": 3
+          },
+          {
+            "etapa": "E05",
+            "auditar": "",
+            "acelerar": true,
+            "costo_auditoria": 0,
+            "costo_aceleracion": 6,
+            "riesgos_nuevos": [],
+            "reduccion": 8
+          },
+          {
+            "etapa": "E06",
+            "auditar": "",
+            "acelerar": true,
+            "costo_auditoria": 0,
+            "costo_aceleracion": 3,
+            "riesgos_nuevos": [],
+            "reduccion": 4
+          },
+          {
+            "etapa": "E07",
+            "auditar": "",
+            "acelerar": false,
+            "costo_auditoria": 0,
+            "costo_aceleracion": 0,
+            "riesgos_nuevos": [],
+            "reduccion": 0
+          },
+          {
+            "etapa": "E08",
+            "auditar": "",
+            "acelerar": false,
+            "costo_auditoria": 0,
+            "costo_aceleracion": 0,
+            "riesgos_nuevos": [],
+            "reduccion": 0
+          },
+          {
+            "etapa": "E09",
+            "auditar": "",
+            "acelerar": false,
+            "costo_auditoria": 0,
+            "costo_aceleracion": 0,
+            "riesgos_nuevos": [],
+            "reduccion": 0
+          },
+          {
+            "etapa": "E10",
+            "auditar": "",
+            "acelerar": false,
+            "costo_auditoria": 0,
+            "costo_aceleracion": 0,
+            "riesgos_nuevos": [],
+            "reduccion": 0
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,50 @@
+Caso: variante_2   (código v0.3.1, 2026-12-06T19:58:30, Python 3.12.10)
+Archivo: casos_variantes/variante_2.json (formato docente)
+Variante declarada: presupuesto_conjunto
+Partes ejecutadas: presupuesto_conjunto
+Notas de lectura:
+  - variante declarada: presupuesto_conjunto
+  - formato docente: etapas ordenadas según el flujo E01 -> E02 -> E03 -> E04 -> E05 -> E06 -> E07 -> E08 -> E09 -> E10
+  - sin 'presupuesto_aceleracion_B': la aceleración solo se decide con el presupuesto conjunto
+  - auditoría (base): cada etapa es una interacción candidata con la cobertura de 'riesgos_cubiertos_auditoria_completa'; para minimizar el número de auditorías la completa domina a las demás variaciones
+  - auditoría ponderada: 10 candidatas (la auditoría completa de cada etapa con 'costo_auditoria' y cada variación con costo o cobertura distinta, con nombre 'etapa:variación'); importancias de 'categorias_riesgo[].importancia'
+
+=== Variante 2: presupuesto conjunto para acelerar y auditar ===
+10 etapas (cadena), 10 interacciones, r = 6, presupuesto conjunto B = 30
+Hipótesis: auditar y acelerar una misma etapa son acciones independientes: pueden elegirse ambas, sus costos se suman y ninguna cambia el efecto de la otra
+Primero la cobertura (obligatoria) y luego la aceleración con lo que sobra:
+  Exacto (cobertura de costo mínimo): auditar ['E01', 'E02'] (programación dinámica de costo mínimo sobre subconjuntos de categorías), costo 7
+    quedan 23 para acelerar (programación dinámica (Mochila 0/1)): ['E01', 'E02', 'E03', 'E04', 'E05', 'E06'], costo 23
+    costo total = 30; duración 120 -> 89
+    DP[n][Brest] = 31; última fila DP[n][b] conservada para b=0..23
+    etapa   auditar             acelerar  c.aud  c.acel  riesgos nuevos
+    E01     E01                 sí        3      4       R1, R2, R3
+    E02     E02                 sí        4      3       R4, R5, R6
+    E03     -                   sí        0      5       -
+    E04     -                   sí        0      2       -
+    E05     -                   sí        0      6       -
+    E06     -                   sí        0      3       -
+    E07     -                   -         0      0       -
+    E08     -                   -         0      0       -
+    E09     -                   -         0      0       -
+    E10     -                   -         0      0       -
+  Aproximado (voraz de cobertura): auditar ['E03', 'E01', 'E02'] (voraz ponderado (Chvátal)), costo 10
+    quedan 20 para acelerar (programación dinámica (Mochila 0/1)): ['E01', 'E02', 'E03', 'E04', 'E05'], costo 20
+    costo total = 30; duración 120 -> 93
+    DP[n][Brest] = 27; última fila DP[n][b] conservada para b=0..20
+    etapa   auditar             acelerar  c.aud  c.acel  riesgos nuevos
+    E01     E01                 sí        3      4       R1, R2, R3
+    E02     E02                 sí        4      3       R4, R5, R6
+    E03     E03                 sí        3      5       -
+    E04     -                   sí        0      2       -
+    E05     -                   sí        0      6       -
+    E06     -                   -         0      0       -
+    E07     -                   -         0      0       -
+    E08     -                   -         0      0       -
+    E09     -                   -         0      0       -
+    E10     -                   -         0      0       -
+    (riesgos nuevos en orden de etapa; una etapa auditada sin riesgos nuevos es una auditoría redundante: otras ya cubren lo que ella cubre)
+  Verificación por enumeración (1024 auditorías x 1024 aceleraciones): duración óptima 89; coincide con el exacto: True
+  El voraz gasta 3 más en auditoría, la aceleración pierde 3 de presupuesto y la duración aumenta 4
+  B=30; C*=7, B*=23; Cv=10, Bv=20; DP[n][B*]=31, DP[n][Bv]=27; reducción perdida=4
+Tiempos (ms): exacto mediana = 0.1664, mínimo = 0.1664; aproximado mediana = 0.0807, mínimo = 0.0807

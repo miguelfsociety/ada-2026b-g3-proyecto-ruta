@@ -54,6 +54,9 @@ class PlanConjunto:
     costo_aceleracion: int = 0
     duracion_normal: float = 0
     duracion_minima: float | None = None
+    presupuesto_total: int = 0
+    ultima_fila_dp: list[float] = field(default_factory=list)
+    reduccion_temporal: float | None = None
     traza: dict = field(default_factory=dict)
 
     @property
@@ -70,11 +73,14 @@ class PlanConjunto:
         if not self.factible:
             return salida | {"motivo": f"la auditoría cuesta {self.costo_auditoria} > B = {B}"}
         return salida | {
+            "presupuesto_total": self.presupuesto_total,
             "presupuesto_para_acelerar": self.presupuesto_aceleracion,
             "metodo_aceleracion": self.metodo_aceleracion,
             "etapas_aceleradas_id": self.aceleradas,
             "costo_aceleracion": self.costo_aceleracion,
             "costo_total": self.costo_auditoria + self.costo_aceleracion,
+            "ultima_fila_dp": self.ultima_fila_dp,
+            "reduccion_temporal": self.reduccion_temporal,
             "duracion_normal": self.duracion_normal,
             "duracion_minima": self.duracion_minima,
         }
@@ -98,6 +104,8 @@ def acelerar(flujo: InstanciaAceleracion, presupuesto: int, exacto: bool = True,
                 "aceleradas": res.ids_etapas_aceleradas or [str(i) for i in res.etapas_aceleradas],
                 "costo": res.costo, "duracion_normal": res.duracion_normal,
                 "duracion_minima": res.duracion_minima,
+                "ultima_fila_dp": res.ultima_fila_dp,
+                "reduccion_temporal": res.reduccion_maxima_ultima_fila,
                 "traza": {"decisiones_reconstruccion": res.traza.get("decisiones_reconstruccion", [])}
                 if registrar_traza else {}}
     base = grafo.ruta_mas_larga(inst).duracion
@@ -114,12 +122,15 @@ def _plan(flujo: InstanciaAceleracion, aud: InstanciaAuditoria, B: int, seleccio
           metodo_aud: str, exacto: bool, max_n_dag: int, registrar_traza: bool) -> PlanConjunto:
     costo_aud = auditoria.costo_de(aud, seleccion)
     plan = PlanConjunto(metodo_aud, [aud.nombres_interacciones[j] for j in seleccion], costo_aud,
-                        B - costo_aud if costo_aud <= B else None)
+                        B - costo_aud if costo_aud <= B else None,
+                        presupuesto_total=B)
     if not plan.factible:
         return plan
     a = acelerar(flujo, plan.presupuesto_aceleracion, exacto, max_n_dag, registrar_traza)
     plan.metodo_aceleracion, plan.aceleradas, plan.costo_aceleracion = a["metodo"], a["aceleradas"], a["costo"]
     plan.duracion_normal, plan.duracion_minima = a["duracion_normal"], a["duracion_minima"]
+    plan.ultima_fila_dp = a.get("ultima_fila_dp", [])
+    plan.reduccion_temporal = a.get("reduccion_temporal")
     plan.traza = a["traza"]
     return plan
 

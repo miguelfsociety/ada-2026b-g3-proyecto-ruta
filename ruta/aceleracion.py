@@ -40,6 +40,8 @@ class ResultadoAceleracion:
     presupuesto: int
     presupuesto_efectivo: int
     traza: dict = field(default_factory=dict)
+    ultima_fila_dp: list[float] = field(default_factory=list)
+    reduccion_maxima_ultima_fila: float = 0
     # Identificadores de las etapas aceleradas (p. ej. "E02"), si las etapas tienen nombre
     ids_etapas_aceleradas: list[str] = field(default_factory=list)
 
@@ -51,6 +53,7 @@ class ResultadoAceleracion:
             "costo_total": self.costo,
             "presupuesto": self.presupuesto,
             "reduccion_total": self.reduccion,
+            "reduccion_maxima_ultima_fila": self.reduccion_maxima_ultima_fila,
             "duracion_normal": self.duracion_normal,
             "duracion_minima": self.duracion_minima,
         }
@@ -112,12 +115,16 @@ def resolver(inst: InstanciaAceleracion, registrar_traza: bool = False) -> Resul
         presupuesto=B, presupuesto_efectivo=Bef,
         ids_etapas_aceleradas=([inst.etapas[i - 1].nombre for i in A]
                                if all(e.nombre for e in inst.etapas) else []),
+        ultima_fila_dp=list(DP[n]),
+        reduccion_maxima_ultima_fila=DP[n][Bef],
     )
 
     if registrar_traza:
         suma_d = sum(d[i - 1] for i in A)
         traza = {
             "presupuesto_efectivo": Bef,
+            "ultima_fila_dp": list(DP[n]),
+            "reduccion_maxima_ultima_fila": DP[n][Bef],
             "dimension_tabla": [n + 1, Bef + 1],
             "celdas_calculadas": n * (Bef + 1),
             "celdas_donde_la_etapa_cabe": celdas_donde_cabe,

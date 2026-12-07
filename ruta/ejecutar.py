@@ -204,8 +204,17 @@ def _parte_conjunto(caso: Caso, repeticiones: int, max_n_exacta: int, max_r_exac
                 f"omitida: más de {conjunto.MAX_N_VERIFICACION} etapas o candidatas de auditoría")
         if exacto.factible and aprox.factible:
             resultado["comparacion"] = {
+                "presupuesto_total_B": B,
+                "costo_cobertura_optima_C_asterisco": exacto.costo_auditoria,
+                "presupuesto_restante_B_asterisco": exacto.presupuesto_aceleracion,
+                "costo_cobertura_voraz_Cv": aprox.costo_auditoria,
+                "presupuesto_restante_Bv": aprox.presupuesto_aceleracion,
                 "sobrecosto_de_auditoria_del_voraz": aprox.costo_auditoria - exacto.costo_auditoria,
                 "presupuesto_que_pierde_la_aceleracion": exacto.presupuesto_aceleracion - aprox.presupuesto_aceleracion,
+                "reduccion_temporal_optima_con_B_asterisco": exacto.reduccion_temporal,
+                "reduccion_temporal_con_Bv": aprox.reduccion_temporal,
+                "reduccion_temporal_perdida": (None if exacto.reduccion_temporal is None or aprox.reduccion_temporal is None
+                                               else exacto.reduccion_temporal - aprox.reduccion_temporal),
                 "duracion_extra_por_usar_el_voraz": aprox.duracion_minima - exacto.duracion_minima,
             }
     else:
@@ -379,9 +388,15 @@ def _legible_plan(nombre: str, p: dict | str) -> list[str]:
     L = [f"  {nombre}: auditar {p['interacciones_auditadas']} ({p['metodo_auditoria']}), costo {p['costo_auditoria']}"]
     if not p["factible"]:
         return L + [f"    infactible: {p['motivo']}"]
-    return L + [f"    quedan {p['presupuesto_para_acelerar']} para acelerar ({p['metodo_aceleracion']}): "
-                f"{p['etapas_aceleradas_id']}, costo {p['costo_aceleracion']}",
-                f"    costo total = {p['costo_total']}; duración {p['duracion_normal']} -> {p['duracion_minima']}"]
+    L += [f"    quedan {p['presupuesto_para_acelerar']} para acelerar ({p['metodo_aceleracion']}): "
+          f"{p['etapas_aceleradas_id']}, costo {p['costo_aceleracion']}",
+          f"    costo total = {p['costo_total']}; duración {p['duracion_normal']} -> {p['duracion_minima']}"]
+    if p.get("reduccion_temporal") is not None:
+        L.append(
+            f"    DP[n][Brest] = {p['reduccion_temporal']}; "
+            f"última fila DP[n][b] conservada para b=0..{len(p.get('ultima_fila_dp', [])) - 1}"
+        )
+    return L
 
 
 def _tabla_decisiones(filas: list[dict] | None) -> list[str]:
@@ -424,6 +439,15 @@ def _legible_conjunto(a: dict) -> list[str]:
         L.append(f"  El voraz gasta {cmp['sobrecosto_de_auditoria_del_voraz']} más en auditoría, la aceleración "
                  f"pierde {cmp['presupuesto_que_pierde_la_aceleracion']} de presupuesto y la duración aumenta "
                  f"{cmp['duracion_extra_por_usar_el_voraz']}")
+        if cmp.get("reduccion_temporal_perdida") is not None:
+            L.append(
+                f"  B={cmp['presupuesto_total_B']}; C*={cmp['costo_cobertura_optima_C_asterisco']}, "
+                f"B*={cmp['presupuesto_restante_B_asterisco']}; "
+                f"Cv={cmp['costo_cobertura_voraz_Cv']}, Bv={cmp['presupuesto_restante_Bv']}; "
+                f"DP[n][B*]={cmp['reduccion_temporal_optima_con_B_asterisco']}, "
+                f"DP[n][Bv]={cmp['reduccion_temporal_con_Bv']}; "
+                f"reducción perdida={cmp['reduccion_temporal_perdida']}"
+            )
     L.append(f"Tiempos (ms): {_tiempos_texto(a)}")
     return L + [""]
 

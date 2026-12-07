@@ -1,0 +1,35 @@
+Caso: variante_1   (código v0.3.1, 2026-12-06T22:13:47, Python 3.12.10)
+Archivo: g3/variante_1.json (formato docente)
+Variante declarada: auditoria_ponderada
+Partes ejecutadas: auditoria, auditoria_ponderada
+Notas de lectura:
+  - variante declarada: auditoria_ponderada
+  - formato docente: etapas ordenadas según el flujo E01 -> E02 -> E03 -> E04 -> E05 -> E06 -> E07 -> E08 -> E09 -> E10
+  - auditoría (base): cada etapa es una interacción candidata con la cobertura de 'riesgos_cubiertos_auditoria_completa'; para minimizar el número de auditorías la completa domina a las demás variaciones
+  - auditoría ponderada: 10 candidatas (la auditoría completa de cada etapa con 'costo_auditoria' y cada variación con costo o cobertura distinta, con nombre 'etapa:variación'); importancias de 'categorias_riesgo[].importancia'
+
+=== Parte 2: cobertura de auditoría (voraz) ===
+n = 10 interacciones, r = 8 categorías, d = 3
+Factibilidad verificada: la unión de todas las interacciones cubre las r categorías.
+Elecciones del voraz:
+  paso 1: interacción E01 cubre 3 nuevas ['R1', 'R2', 'R3']; quedan 5
+  paso 2: interacción E06 cubre 3 nuevas ['R6', 'R7', 'R8']; quedan 2
+  paso 3: interacción E05 cubre 2 nuevas ['R4', 'R5']; quedan 0
+Interacciones auditadas: ['E01', 'E06', 'E05'] (3 auditorías)
+Verificación: {'cubre_todas_las_categorias': True}
+Óptimo exacto (programación dinámica sobre subconjuntos de categorías): 3 -> ['E01', 'E05', 'E06']; razón voraz/óptimo = 1.0; cota H(d) = 1.833333; cumple la cota: True
+Tiempo voraz (ms): mediana = 0.0154, mínimo = 0.0136
+
+=== Variante 1: cobertura de auditoría ponderada (costo e importancia) ===
+n = 10 candidatas, r = 8 categorías, d_w = máx importancia por candidata = 3, W = 8
+Costos: {'E01': 4, 'E02': 5, 'E03': 3, 'E04': 6, 'E05': 2, 'E06': 7, 'E07': 4, 'E08': 3, 'E09': 5, 'E10': 4}
+Importancias: {'R1': 1, 'R2': 1, 'R3': 1, 'R4': 1, 'R5': 1, 'R6': 1, 'R7': 1, 'R8': 1}
+Elecciones del voraz (menor costo por unidad de importancia nueva):
+  paso 1: E03 costo 3 cubre ['R3', 'R5', 'R6'] (importancia 3, costo/importancia = 1.0); quedan 5
+  paso 2: E01 costo 4 cubre ['R1', 'R2'] (importancia 2, costo/importancia = 2.0); quedan 3
+  paso 3: E05 costo 2 cubre ['R4'] (importancia 1, costo/importancia = 2.0); quedan 2
+  paso 4: E09 costo 5 cubre ['R7', 'R8'] (importancia 2, costo/importancia = 2.5); quedan 0
+Interacciones auditadas: ['E03', 'E01', 'E05', 'E09']; costo total = 14
+Cota adaptada: H(d_w) = 1.833333 (<= H(W) = 2.717857); verificación: {'cubre_todas_las_categorias': True}
+Óptimo exacto (programación dinámica de costo mínimo sobre subconjuntos de categorías): costo 13 -> ['E01', 'E05', 'E06']; razón voraz/óptimo = 1.076923; cumple la cota: True
+Tiempo voraz (ms): mediana = 0.0303, mínimo = 0.0288

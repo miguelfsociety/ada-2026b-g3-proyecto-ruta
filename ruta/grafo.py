@@ -25,8 +25,9 @@ más larga y después se decide qué acelerar:
      subconjuntos que caben en el presupuesto y calcula la ruta más larga de
      cada uno: O(2^n·(n + m)).
    - `voraz_ruta_critica`: heurística polinomial. Mientras quede presupuesto,
-     entre las etapas críticas no aceleradas que caben, acelera la de mayor
-     reducción real de la ruta crítica por unidad de costo. Hasta n rondas,
+     entre las etapas críticas no aceleradas que caben, acelera por mayor d/c,
+     luego mayor d y después menor índice. La reducción real g se calcula para
+     medir el efecto y no sustituye d_i. Hasta n rondas,
      cada una con hasta n evaluaciones de Θ(n + m): O(n²·(n + m)). No da
      garantía: si hay dos rutas críticas empatadas, acelerar una sola etapa no
      reduce nada y el voraz se detiene aunque quede presupuesto.
@@ -36,6 +37,7 @@ from __future__ import annotations
 
 from collections import deque
 from dataclasses import dataclass, field
+from fractions import Fraction
 
 from .aceleracion import PresupuestoDemasiadoGrande
 from .modelos import InstanciaAceleracion
@@ -160,11 +162,30 @@ def ruta_mas_larga(inst: InstanciaAceleracion, aceleradas=frozenset(),
         LS[v] = LF[v] - dur[v]
     ruta = []
     if n:
-        v = max(range(n), key=lambda k: (EF[k], -k))   # la de menor índice entre las que terminan último
-        while v >= 0:
-            ruta.append(v)
-            v = mejor_pred[v]
-        ruta.reverse()
+        ajustados = [[u for u in est.pred[v] if abs(EF[u] - ES[v]) <= _EPS * max(1.0, abs(total))]
+                     for v in range(n)]
+        mejor_prefijo: list[tuple[tuple[str, ...], tuple[int, ...]] | None] = [None] * n
+        for v in est.orden:
+            identificador = inst.etapas[v].nombre or str(v + 1)
+            if not ajustados[v]:
+                mejor_prefijo[v] = ((identificador,), (v,))
+            else:
+                candidatos = []
+                for u in ajustados[v]:
+                    prefijo = mejor_prefijo[u]
+                    if prefijo is not None:
+                        nombres, indices = prefijo
+                        candidatos.append((nombres + (identificador,), indices + (v,)))
+                if candidatos:
+                    mejor_prefijo[v] = min(candidatos,
+                                           key=lambda ruta_datos: (ruta_datos[0], ruta_datos[1]))
+        finales = [v for v in range(n)
+                   if abs(EF[v] - total) <= _EPS * max(1.0, abs(total))]
+        candidatos_finales = [mejor_prefijo[v] for v in finales if mejor_prefijo[v] is not None]
+        if candidatos_finales:
+            _, ruta_indices = min(candidatos_finales,
+                                  key=lambda ruta_datos: (ruta_datos[0], ruta_datos[1]))
+            ruta = list(ruta_indices)
     return ResultadoRuta(total, ruta, ES, EF, LS, [LS[v] - ES[v] for v in range(n)])
 
 
@@ -200,7 +221,10 @@ def rutas_criticas(inst: InstanciaAceleracion, aceleradas=frozenset(), est: Estr
             rutas.append(invertida[::-1])
             continue
         pendientes.extend((u, invertida + [u]) for u in sorted(ajustados[v], reverse=True))
-    rutas.sort()
+    rutas.sort(key=lambda ruta: (
+        tuple(inst.etapas[v].nombre or str(v + 1) for v in ruta),
+        tuple(ruta),
+    ))
     return rutas, total
 
 
@@ -476,8 +500,51 @@ def exacta(inst: InstanciaAceleracion, max_n: int = MAX_N_EXACTA_DAG,
 
 # ---------------------------------------------------------------- voraz
 
+def _fraccion_decimal(valor: float | int) -> Fraction:
+    """Convierte decimales sin depender de las aproximaciones binarias."""
+    return Fraction(str(valor))
+
+
+def _prioriza_aceleracion(inst: InstanciaAceleracion, candidato: int, actual: int) -> bool:
+    """Aplica d/c, luego d, luego menor índice, usando fracciones exactas."""
+    ec = inst.etapas[candidato]
+    ea = inst.etapas[actual]
+
+    if ec.c == 0 and ea.c != 0:
+        return True
+    if ec.c != 0 and ea.c == 0:
+        return False
+
+    if ec.c == 0 and ea.c == 0:
+        rc = None
+        ra = None
+    else:
+        rc = _fraccion_decimal(ec.d) / _fraccion_decimal(ec.c)
+        ra = _fraccion_decimal(ea.d) / _fraccion_decimal(ea.c)
+
+    if rc is not None and ra is not None and rc != ra:
+        return rc > ra
+    if rc is None and ra is None:
+        pass
+    elif rc is None:
+        return True
+    elif ra is None:
+        return False
+
+    dc = _fraccion_decimal(ec.d)
+    da = _fraccion_decimal(ea.d)
+    if dc != da:
+        return dc > da
+    return candidato < actual
+
+
 def voraz_ruta_critica(inst: InstanciaAceleracion, registrar_traza: bool = False) -> SolucionDAG:
-    """Heurística: acelerar etapas críticas por reducción real / costo. O(n²·(n + m))."""
+    """Heurística sobre d_i/c_i, con desempates d_i e índice. O(n²·(n + m)).
+
+    d_i es la reducción intrínseca declarada en la instancia
+    (`reduccion_tiempo_si_acelera`); la reducción real g usada en la traza se
+    calcula aparte probando la aceleración y midiendo el grafo completo.
+    """
     est = estructura(inst)
     A: set[int] = set()
     restante = inst.presupuesto
@@ -496,16 +563,22 @@ def voraz_ruta_critica(inst: InstanciaAceleracion, registrar_traza: bool = False
             g = L - L2
             if g <= _EPS:
                 continue
-            # g / c_v > mejor_g / c_mejor, sin dividir (c puede ser 0)
-            if mejor_v < 0 or g * inst.etapas[mejor_v].c > mejor_g * et.c:
+            if mejor_v < 0 or _prioriza_aceleracion(inst, v, mejor_v):
                 mejor_v, mejor_g, mejor_L = v, g, L2
         if mejor_v < 0:
             break
         A.add(mejor_v)
         restante -= inst.etapas[mejor_v].c
         if registrar_traza:
+            etapa_elegida = inst.etapas[mejor_v]
+            razon = ("infinito" if etapa_elegida.c == 0
+                     else round(float(_fraccion_decimal(etapa_elegida.d) /
+                                       _fraccion_decimal(etapa_elegida.c)), 6))
             pasos.append({"paso": len(pasos) + 1, "etapa": _ids(inst, [mejor_v])[0],
-                          "costo": inst.etapas[mejor_v].c, "reduccion_ruta_critica": mejor_g,
+                          "costo": etapa_elegida.c, "d_intrinseco": etapa_elegida.d,
+                          "razon_d_sobre_c": razon,
+                          "reduccion_marginal_ruta_critica": mejor_g,
+                          "reduccion_ruta_critica": mejor_g,
                           "duracion": mejor_L, "presupuesto_restante": restante})
         L = mejor_L
     sol = SolucionDAG(aceleradas=sorted(A), costo=inst.presupuesto - restante, duracion=L,

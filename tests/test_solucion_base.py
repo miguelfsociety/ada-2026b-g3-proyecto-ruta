@@ -32,6 +32,8 @@ def test_ejemplo_formalizacion():
     assert res.etapas_aceleradas == [2, 3]
     assert res.reduccion == 8 and res.duracion_minima == 15 and res.costo == 6
     assert res.traza["tabla_DP"][4] == [0, 0, 3, 3, 5, 5, 8]
+    assert res.ultima_fila_dp == res.traza["ultima_fila_dp"]
+    assert res.reduccion_maxima_ultima_fila == res.reduccion == 8
 
 
 def test_ejemplo_reduccion_mochila():

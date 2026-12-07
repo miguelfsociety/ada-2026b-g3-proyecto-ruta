@@ -93,6 +93,17 @@ Ejecutar los casos de prueba de las variantes (`casos_variantes/`, uno por varia
 python -m ruta.ejecutar casos_variantes --salida resultados_variantes
 ```
 
+Los cuatro JSON originales del monitor se pueden ejecutar individualmente en PowerShell. Cada salida queda separada y contiene JSON de resultado, traza legible y resumen CSV:
+
+```powershell
+.\.venv\Scripts\python.exe -m ruta.ejecutar g3\variante_1.json --salida resultados_aceptacion_monitor\variante_1 --repeticiones 5
+.\.venv\Scripts\python.exe -m ruta.ejecutar g3\variante_2.json --salida resultados_aceptacion_monitor\variante_2 --repeticiones 5
+.\.venv\Scripts\python.exe -m ruta.ejecutar g3\variante_3.json --salida resultados_aceptacion_monitor\variante_3 --repeticiones 5
+.\.venv\Scripts\python.exe -m ruta.ejecutar g3\variante_4.json --salida resultados_aceptacion_monitor\variante_4 --repeticiones 5
+```
+
+La variante 4 es una comprobación adicional para un equipo de dos integrantes, no un requisito obligatorio. El control de paralelo sin cruce con presupuesto B=4 permanece pendiente mientras no esté disponible la instancia original completa.
+
 Para un caso nuevo de la docente basta con copiar su archivo en una de esas carpetas (o pasar la ruta del archivo) y repetir el comando; no hay que modificar el código.
 
 Medir los tiempos contra T(n) y generar las gráficas en `resultados_experimentos/` (tarda menos de un minuto):
@@ -139,7 +150,13 @@ El caso del monitor de la primera entrega no declara variante y trae importancia
 
 ### Variante 1 — Cobertura ponderada (`ruta/auditoria.py`)
 
-Cada interacción j cuesta cⱼ ≥ 0 y cada categoría k tiene una importancia entera wₖ ≥ 1. Se busca la auditoría de **costo mínimo** que cubra las r categorías.
+Hay dos modelos documentados para no confundir importancia de riesgo con costo de interacción.
+
+**A. Modelo estándar sin importancias.** Los r riesgos son elementos de peso 1 y cada interacción j tiene costo cⱼ ≥ 0. El objetivo es cubrir todos los riesgos minimizando la suma de costos. El voraz elige la menor razón cⱼ / |Sⱼ ∩ U|, donde U son los riesgos todavía descubiertos. Si d = máxⱼ |Sⱼ|, para costos no negativos la garantía es costo(voraz) ≤ H(d) · OPT.
+
+**B. Extensión con importancias.** Cada categoría k tiene importancia entera positiva wₖ ≥ 1 y el criterio pasa a ser cⱼ / w(Sⱼ ∩ U), donde w(X) es la suma de importancias. Se define d_ponderado = máxⱼ w(Sⱼ). Bajo costos no negativos e importancias positivas, la garantía adaptada es costo(voraz) ≤ H(d_ponderado) · OPT. H(d) y H(d_ponderado) no son intercambiables.
+
+El formato propio sin costos ni importancias usa A. El formato docente usa B cuando declara costos o importancias distintas de los valores unitarios; en particular, los campos `costo_auditoria` y `variaciones_auditoria` crean interacciones con costos y `categorias_riesgo[].importancia` crea pesos por riesgo.
 
 - **Candidatas.** En el formato de la docente, cada etapa aporta su auditoría completa, con `costo_auditoria` o con el costo de su variación `completa`. Además, cada variación de `variaciones_auditoria` distinta de la completa es otra candidata, con nombre `E01:parcial`.
 - **Voraz** (`voraz_ponderado`):
@@ -166,6 +183,8 @@ Con un solo presupuesto B se elige qué auditar (S) y qué acelerar (A), con cos
 - **Traza.** Muestra una tabla etapa por etapa: qué se audita, qué se acelera, costos y riesgos nuevos. Una etapa auditada sin riesgos nuevos es una auditoría redundante del voraz.
 - **Verificación independiente.** Con hasta 16 etapas y 16 candidatas, `verificar_por_enumeracion` revisa todas las auditorías que cubren y todas las aceleraciones, sin usar la descomposición, y confirma el óptimo.
 - **Versión aproximada.** Usa el voraz ponderado de cobertura (C_v ≥ C*) y luego la misma aceleración con B − C_v. La traza muestra cuánto presupuesto pierde la aceleración por usar el voraz. Si ni la cobertura cabe en B, el caso es infactible.
+  - La salida separa `C*` y `Cv`, los presupuestos restantes `B* = B-C*` y `Bv=B-Cv`, y conserva la última fila DP de la mochila.
+  - En una cadena, la reducción perdida se reporta como `DP[n][B*] - DP[n][Bv]`; la duración extra se calcula como `duración_voraz - duración_exacta`.
 
 ### Variante 3 — Etapas en paralelo (`ruta/grafo.py`)
 
@@ -186,9 +205,10 @@ El flujo es un DAG con n etapas y m aristas. La duración ya no es la suma de la
      - Si la red no se reduce a una sola arista (hay cruces), el flujo no es serie-paralelo.
    - **Fuerza bruta** (`exacta_fuerza_bruta`), para cualquier DAG: revisa los subconjuntos que caben en B y calcula la ruta más larga de cada uno. Tiempo: O(2^n·(n + m)), con n ≤ `--max-n-exacta-dag`.
    - **Voraz sobre la ruta crítica** (`voraz_ruta_critica`):
-     - Mientras quede presupuesto, acelera la etapa crítica de mayor reducción real por unidad de costo.
+     - Mientras quede presupuesto, acelera la etapa crítica según `d_i/c_i`, con `d_i` igual a `reduccion_tiempo_si_acelera`; empates se resuelven por mayor `d_i` y luego menor índice.
+     - `g = duración_antes - duración_después` es una reducción marginal usada para verificar el efecto real y guardar la traza, no reemplaza a `d_i` en el desempate.
      - Tiempo: O(n²·(n + m)).
-     - No tiene garantía: cuando dos ramas quedan empatadas en la ruta crítica, acelerar una sola etapa no reduce nada y se detiene. En `variante_3` llega a 52 y el óptimo es 48.
+     - No tiene garantía general. En `variante_3` el nuevo desempate oficial alcanza 48 y coincide con el óptimo.
 
 ## Formatos de entrada
 
@@ -354,6 +374,10 @@ ada-2026b-g3-proyecto-ruta/
 └── requirements-dev.txt
 ```
 
+## Control B=4 pendiente
+
+El control obligatorio A→B, A→C, B→C, C→D con B=4 no está aprobado porque no se localizaron los datos completos originales. Faltan al menos las duraciones normales `t_i`, los costos de aceleración `c_i` y las reducciones intrínsecas `d_i` de las cuatro etapas. Tampoco se encontró una entrada o prueba que produzca simultáneamente `{B}`/duración 35 y `{C}`/duración 28. No se presenta ninguna instancia artificial como si fuera el control oficial.
+
 ## Casos incluidos
 
 | Caso | Propósito |
@@ -366,7 +390,7 @@ ada-2026b-g3-proyecto-ruta/
 | `casos_profesora/entrada_G3_mochila_20_nodos` | Caso de prueba del monitor: 20 etapas, B = 72, 12 categorías de riesgo; también presupuesto conjunto 100, importancias y auditorías parciales |
 | `casos_variantes/variante_1` | Auditoría ponderada por costo: el voraz cuesta 14 (E03, E01, E05, E09) y el óptimo 13 (E01, E05, E06) |
 | `casos_variantes/variante_2` | Presupuesto conjunto 30 en una cadena. Exacto: auditar E01 y E02 (7), quedan 23 para acelerar y la duración baja de 120 a 89. Voraz: la auditoría cuesta 10, quedan 20 y la duración queda en 93 |
-| `casos_variantes/variante_3` | Paralelo sin cruce (tres ramas entre E01 y E10), B = 20. Ruta crítica 69; óptimo serie-paralelo 48 acelerando E01, E02, E07 y E10; el voraz llega a 52 |
+| `casos_variantes/variante_3` | Paralelo sin cruce (tres ramas entre E01 y E10), B = 20. Ruta crítica 69; óptimo serie-paralelo 48 acelerando E01, E02, E07 y E10; el voraz llega a 48 con el desempate oficial |
 | `casos_variantes/variante_4` | Paralelo con cruces (no es serie-paralelo), B = 24. Ruta crítica 75; óptimo por fuerza bruta 49. Esta variante es solo para equipos de tres; se incluye porque el mismo código la resuelve |
 
 ## Limitaciones
